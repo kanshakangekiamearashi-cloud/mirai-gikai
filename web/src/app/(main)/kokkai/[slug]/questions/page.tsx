@@ -47,43 +47,42 @@ export default async function DietSessionQuestionsPage({ params }: Props) {
   ]);
 
   return (
-    <div className="bg-mirai-surface-muted">
-      {/* ヘッダーバンド（この版のブランドで描画） */}
-      <SessionHero label={`${session.name}の一般質問`} />
+    <HomeChatClient
+      currentDifficulty={currentDifficulty}
+      bills={bills.map((bill) => ({
+        name: chatBillName(bill),
+        summary: bill.bill_content?.summary,
+        tags: bill.tags?.map((tag) => tag.label) ?? [],
+      }))}
+    >
+      <div className="bg-mirai-surface-muted">
+        {/* ヘッダーバンド（この版のブランドで描画） */}
+        <SessionHero label={`${session.name}の一般質問`} />
 
-      <Container className="py-8">
-        <GeneralQuestionList
-          session={session}
-          questions={questions}
-          videos={videos}
-          difficultyLevel={currentDifficulty}
-        />
-      </Container>
+        <Container className="py-8">
+          <GeneralQuestionList
+            session={session}
+            questions={questions}
+            videos={videos}
+            difficultyLevel={currentDifficulty}
+          />
+        </Container>
 
-      {/* パンくずリスト */}
-      <Container className="py-8">
-        <nav className="flex items-center gap-2 text-[15px]">
-          <Link href={routes.home()} className="text-black">
-            TOP
-          </Link>
-          <ChevronRight className="h-5 w-5 text-black" />
-          <Link href={routes.kokkaiSessionBills(slug)} className="text-black">
-            {session.name}の議案
-          </Link>
-          <ChevronRight className="h-5 w-5 text-black" />
-          <span className="text-black">一般質問</span>
-        </nav>
-      </Container>
-
-      {/* チャットはトップと同じものを出す。一般質問・議員名簿・委員会の文脈で答える。 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={bills.map((bill) => ({
-          name: chatBillName(bill),
-          summary: bill.bill_content?.summary,
-          tags: bill.tags?.map((tag) => tag.label) ?? [],
-        }))}
-      />
-    </div>
+        {/* パンくずリスト */}
+        <Container className="py-8">
+          <nav className="flex items-center gap-2 text-[15px]">
+            <Link href={routes.home()} className="text-black">
+              TOP
+            </Link>
+            <ChevronRight className="h-5 w-5 text-black" />
+            <Link href={routes.kokkaiSessionBills(slug)} className="text-black">
+              {session.name}の議案
+            </Link>
+            <ChevronRight className="h-5 w-5 text-black" />
+            <span className="text-black">一般質問</span>
+          </nav>
+        </Container>
+      </div>
+    </HomeChatClient>
   );
 }

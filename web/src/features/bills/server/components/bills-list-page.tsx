@@ -95,7 +95,14 @@ export async function BillsListPage({
     billsListHref(params, patch);
 
   return (
-    <>
+    <HomeChatClient
+      currentDifficulty={currentDifficulty}
+      bills={bills.map((bill) => ({
+        name: chatBillName(bill),
+        summary: bill.bill_content?.summary,
+        tags: bill.tags?.map((tag) => tag.label) ?? [],
+      }))}
+    >
       <Container className="pt-24 pb-8 md:pt-8">
         <div className="mb-3">
           <Breadcrumb
@@ -267,17 +274,7 @@ export async function BillsListPage({
           </Link>
         </div>
       </Container>
-
-      {/* チャットはトップと同じものを出す。文脈は表示中の一覧に合わせる。 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={bills.map((bill) => ({
-          name: chatBillName(bill),
-          summary: bill.bill_content?.summary,
-          tags: bill.tags?.map((tag) => tag.label) ?? [],
-        }))}
-      />
-    </>
+    </HomeChatClient>
   );
 }
 

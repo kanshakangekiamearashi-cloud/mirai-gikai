@@ -80,7 +80,10 @@ export default async function Home() {
   };
 
   return (
-    <>
+    <HomeChatClient
+      currentDifficulty={currentDifficulty}
+      bills={shownBills.map(toBillChatContext)}
+    >
       {/* 東広島市議会の会期セクション */}
       <CurrentDietSession
         session={currentSession}
@@ -156,12 +159,6 @@ export default async function Home() {
         {/* 免責事項 */}
         <BillDisclaimer />
       </Container>
-
-      {/* チャット機能 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={shownBills.map(toBillChatContext)}
-      />
-    </>
+    </HomeChatClient>
   );
 }
