@@ -415,8 +415,34 @@ describe("buildMultiSessionCouncilDigest", () => {
     expect(digest).toContain("委員会（全1委員会）");
   });
 
-  it("すべて空の場合は空文字列を返す", () => {
-    expect(buildMultiSessionCouncilDigest([], [])).toBe("");
-    expect(buildMultiSessionCouncilDigest([makeSessionData()], [])).toBe("");
+  it("すべて空の場合は市の基本情報のセクションのみを返す", () => {
+    const expected = [
+      "### 市の基本情報",
+      "- 東広島市長：髙垣 廣德（たかがき ひろのり）。市の文書では髙垣廣徳・高垣 広徳とも表記される。現在3期目。",
+    ].join("\n");
+    expect(buildMultiSessionCouncilDigest([], [])).toBe(expected);
+    expect(buildMultiSessionCouncilDigest([makeSessionData()], [])).toBe(
+      expected
+    );
+  });
+
+  it("市の基本情報として市長名とふりがなを冒頭に含める", () => {
+    const digest = buildMultiSessionCouncilDigest(
+      [makeSessionData({ questions: [makeQuestion()] })],
+      makeSessionMembers(),
+      [makeCommittee()],
+      "令和8年第3回定例会"
+    );
+
+    expect(digest).toContain("### 市の基本情報");
+    expect(digest).toContain("髙垣 廣德（たかがき ひろのり）");
+    // 市の基本情報は収録会期の案内・会期セクション・名簿より前に出る
+    expect(digest.indexOf("### 市の基本情報")).toBe(0);
+    expect(digest.indexOf("### 市の基本情報")).toBeLessThan(
+      digest.indexOf("収録会期：")
+    );
+    expect(digest.indexOf("### 市の基本情報")).toBeLessThan(
+      digest.indexOf("議員名簿（令和8年第3回定例会・全29名）")
+    );
   });
 });
