@@ -419,11 +419,43 @@ describe("buildMultiSessionCouncilDigest", () => {
     const expected = [
       "### 市の基本情報",
       "- 東広島市長：髙垣 廣德（たかがき ひろのり）。市の文書では髙垣廣徳・高垣 広徳とも表記される。現在3期目。",
+      "- 副市長：川口 一成／教育長：市場 一也（いちば かずや、2期目（任期は令和9年3月31日まで））",
+      "- 人口：190,361人、世帯数：93,187世帯（住民基本台帳、令和8年3月31日現在）",
+      "- 面積：635.15 km²／市制施行：昭和49年（1974年）4月20日",
+      "- 市の木：松／市の花：つつじ",
+      "- 市役所本庁所在地：東広島市西条栄町8番29号",
+      "- 提携都市：姉妹都市 北広島市（北海道）、親善都市 マリリア市（ブラジル）、友好都市 徳陽市（中国）",
+      "- 議員定数：30人（現員29人・欠員1人（令和8年1月23日現在の議員名簿による））／議員の任期：令和5年4月27日〜令和9年4月26日",
+      "- 令和8年度一般会計当初予算額：1,089億2千万円（108,920,000千円）",
+      "- 政務活動費（令和7年度、会派へ議員1人当たり月額25,000円を交付）：交付総額 9,000,000円、支出 8,723,264円、返還 73,458円、自己負担 96,722円",
     ].join("\n");
     expect(buildMultiSessionCouncilDigest([], [])).toBe(expected);
     expect(buildMultiSessionCouncilDigest([makeSessionData()], [])).toBe(
       expected
     );
+  });
+
+  it("市の基本情報に執行部・人口・議会・予算・政務活動費を基準日・年度つきで含める", () => {
+    const digest = buildMultiSessionCouncilDigest([], []);
+
+    expect(digest).toContain("副市長：川口 一成");
+    expect(digest).toContain("教育長：市場 一也（いちば かずや");
+    // 人口は基準日つきでなければ、古い数字を現在の数字と誤認させる
+    expect(digest).toContain(
+      "人口：190,361人、世帯数：93,187世帯（住民基本台帳、令和8年3月31日現在）"
+    );
+    expect(digest).toContain("市の花：つつじ");
+    expect(digest).toContain("姉妹都市 北広島市（北海道）");
+    expect(digest).toContain("議員定数：30人（現員29人・欠員1人");
+    expect(digest).toContain(
+      "令和8年度一般会計当初予算額：1,089億2千万円（108,920,000千円）"
+    );
+    // 政務活動費は年度つきで、交付・支出・返還・自己負担の全額を含める
+    expect(digest).toContain("政務活動費（令和7年度");
+    expect(digest).toContain("交付総額 9,000,000円");
+    expect(digest).toContain("支出 8,723,264円");
+    expect(digest).toContain("返還 73,458円");
+    expect(digest).toContain("自己負担 96,722円");
   });
 
   it("市の基本情報として市長名とふりがなを冒頭に含める", () => {

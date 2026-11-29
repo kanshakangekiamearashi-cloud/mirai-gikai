@@ -45,9 +45,10 @@ export function buildCouncilDigest(
  * 複数会期分の一般質問・議案見出しと、議員名簿・委員会を、チャット用
  * ダイジェストに変換する純粋関数。
  *
- * 冒頭には常に「市の基本情報」（市長名。市の公式プロフィールに基づく
- * 定数で、会期データとは独立）を含める。市長は議員ではないため名簿には
- * 載らず、このセクションが無いとチャットが市長名に答えられない。
+ * 冒頭には常に「市の基本情報」（市長・副市長・教育長、人口、議員定数、
+ * 予算、政務活動費など。市の公式資料に基づく定数で、会期データとは
+ * 独立）を含める。市長は議員ではないため名簿には載らず、このセクション
+ * が無いとチャットが市長名などに答えられない。
  * 会期は渡された順（新しい順を想定）に「### 会期名」の見出しで区切り、
  * 各会期の中に一般質問と議案（見出しレベル）を持つ。一般質問も議案も
  * 無い会期は丸ごと省略する。議員名簿と委員会は1会期分しか収録がない
@@ -88,10 +89,21 @@ export function buildMultiSessionCouncilDigest(
 }
 
 function buildCityBasicInfoSection(): string {
-  const aliases = CITY_BASIC_INFO.mayorNameAliases.join("・");
+  const info = CITY_BASIC_INFO;
+  const aliases = info.mayorNameAliases.join("・");
+  const formatYen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
   return [
     "### 市の基本情報",
-    `- 東広島市長：${CITY_BASIC_INFO.mayorName}（${CITY_BASIC_INFO.mayorReading}）。市の文書では${aliases}とも表記される。${CITY_BASIC_INFO.mayorTermLabel}。`,
+    `- 東広島市長：${info.mayorName}（${info.mayorReading}）。市の文書では${aliases}とも表記される。${info.mayorTermLabel}。`,
+    `- 副市長：${info.deputyMayorName}／教育長：${info.superintendentName}（${info.superintendentReading}、${info.superintendentTermLabel}）`,
+    `- 人口：${info.population.toLocaleString("ja-JP")}人、世帯数：${info.households.toLocaleString("ja-JP")}世帯（${info.populationAsOfLabel}）`,
+    `- 面積：${info.areaKm2} km²／市制施行：${info.establishedLabel}`,
+    `- 市の木：${info.cityTree}／市の花：${info.cityFlower}`,
+    `- 市役所本庁所在地：${info.cityHallAddress}`,
+    `- 提携都市：姉妹都市 ${info.sisterCityLabel}、親善都市 ${info.goodwillCityLabel}、友好都市 ${info.friendshipCityLabel}`,
+    `- 議員定数：${info.councilSeats}人（${info.councilCurrentMembersNoteLabel}）／議員の任期：${info.councilTermLabel}`,
+    `- ${info.generalAccountBudgetFiscalYearLabel}一般会計当初予算額：${info.generalAccountBudgetLabel}`,
+    `- 政務活動費（${info.seimuFiscalYearLabel}、会派へ${info.seimuMonthlyPerMemberLabel}を交付）：交付総額 ${formatYen(info.seimuTotal.granted)}、支出 ${formatYen(info.seimuTotal.spent)}、返還 ${formatYen(info.seimuTotal.returned)}、自己負担 ${formatYen(info.seimuTotal.selfPaid)}`,
   ].join("\n");
 }
 
