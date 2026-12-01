@@ -36,7 +36,7 @@ export function CommitteeQaSection({ committeeQa }: Props) {
           </div>
         ))}
         <p className="text-xs font-medium text-mirai-text-muted">
-          出典：{sources.join("、")}に掲載された質疑応答の要点です。
+          出典：{sources.join("、")}に載った質疑応答の要点です。
         </p>
       </div>
     </section>

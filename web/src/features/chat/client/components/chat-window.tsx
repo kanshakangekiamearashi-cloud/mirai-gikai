@@ -95,7 +95,7 @@ function ChatMessages({
           </p>
           {billContext && (
             <p className="text-sm font-bold leading-[1.8] text-mirai-text">
-              本文中のテキストを選択すると簡単にAIに質問できます
+              本文の文字を選ぶと、そのままAIに質問できます
             </p>
           )}
         </div>

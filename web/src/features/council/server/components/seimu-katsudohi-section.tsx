@@ -18,9 +18,10 @@ export function SeimuKatsudohiSection() {
           政務活動費（{data.fiscalYearLabel}・会派別）
         </h2>
         <p className="text-xs font-medium text-mirai-text">
-          東広島市では政務活動費は会派に交付されます。金額は市議会公式サイトの「
-          {data.fiscalYearLabel}東広島市政務活動費収支報告総括表」の転記です。
-          返還額には会派間の調整額や議員辞職に伴う返還の反映分を含みます。
+          東広島市では、政務活動費は会派（議員のグループ）に渡されます。金額は、市議会公式サイトの「
+          {data.fiscalYearLabel}
+          東広島市政務活動費収支報告総括表」を写したものです。
+          返還額（返した金額）には、会派どうしの調整額や、議員が辞めたことによる返還分も含まれます。
         </p>
       </div>
       <div className="overflow-x-auto">
@@ -70,7 +71,7 @@ export function SeimuKatsudohiSection() {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-sm font-bold text-primary underline"
         >
-          会派別の収支報告書・領収書など詳しくは市議会公式サイトへ
+          会派ごとの収支報告書・領収書など、詳しくは市議会公式サイトへ
           <ExternalLink className="h-4 w-4" />
         </a>
       </p>

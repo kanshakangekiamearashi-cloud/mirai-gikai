@@ -43,9 +43,9 @@ export function CouncilMemberList({ session, members }: Props) {
         <p className="text-xs font-medium text-mirai-text">
           全{members.length}名（会派別）。
           {!members.some((member) => member.role === "vice_chair") &&
-            "副議長は出典で未確認のため、記載していません。"}
+            "副議長は、もとにした資料で確認できなかったため、載せていません。"}
           {members.some((member) => member.committees.length > 0) &&
-            "委員会所属は市議会公式ページの掲載分のみで、特別委員会は同ページに名簿の掲載がないため含んでいません。"}
+            "委員会の所属は、市議会公式ページに載っている分だけです。特別委員会は、そのページに名簿が載っていないため、含んでいません。"}
         </p>
       </div>
 
