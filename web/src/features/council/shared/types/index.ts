@@ -14,6 +14,8 @@ export type GeneralQuestion = {
   answer_detail: string | null;
   /** answer_detail の出典（例: 会議録、議会だよりvol.213） */
   answer_detail_source: string | null;
+  /** 論点（争点）: 何が問われているかを中立に示す編集文。無い項目は null（論点行を表示しない） */
+  issue_point: string | null;
   answer_status: AnswerStatus;
   created_at: string;
   updated_at: string;

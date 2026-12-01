@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
@@ -16,7 +16,6 @@ import {
   type SelectedAnswerText,
   selectAnswerText,
 } from "../../shared/utils/select-answer-text";
-import { truncateAnswerText } from "../../shared/utils/truncate-answer-text";
 
 type Props = {
   session: DietSession;
@@ -24,9 +23,6 @@ type Props = {
   videos?: CouncilQuestionVideo[];
   difficultyLevel: DifficultyLevelEnum;
 };
-
-/** 折りたたみの対象にする答弁の長さ。これ以下は全文をそのまま出す。 */
-const ANSWER_PREVIEW_LIMIT = 400;
 
 /** YYYY-MM-DD を「M月D日」に整形する（タイムゾーンの影響を受けない） */
 function formatAskedOn(askedOn: string): string {
@@ -219,6 +215,12 @@ function SpeakerSection({
                   答弁要旨は未公表（未確認）
                 </p>
               )}
+              {item.issue_point && (
+                <p className="text-sm text-mirai-text leading-[1.8]">
+                  <span className="font-bold text-primary-accent">論点：</span>
+                  {item.issue_point}
+                </p>
+              )}
             </div>
           );
         })}
@@ -246,50 +248,16 @@ function SpeakerSection({
 }
 
 /**
- * 答弁テキスト。長い答弁は冒頭だけを出し、「続きを読む」で全文に
- * 切り替える（第1回のように1項目で数千字の答弁が並ぶと、目的の項目まで
- * たどり着けないため）。短い答弁はボタンを出さず全文のままにする。
+ * 答弁テキスト。長さにかかわらず全文を表示する（折りたたみはしない）。
+ * 項目の並びは 問（項目名）→ 答（この答弁）→ 論点 の順。
  */
 function AnswerBody({ answer }: { answer: SelectedAnswerText }) {
-  const [expanded, setExpanded] = useState(false);
-  const { preview, isTruncated } = truncateAnswerText(
-    answer.text,
-    ANSWER_PREVIEW_LIMIT
-  );
-  const showFull = expanded || !isTruncated;
-  const displayText = showFull
-    ? answer.text
-    : preview.endsWith("。")
-      ? `${preview}…`
-      : `${preview}…`;
-
   return (
     <div className="flex flex-col gap-1">
       <p className="text-xs font-bold text-primary-accent">{answer.label}</p>
       <p className="text-sm text-mirai-text leading-[1.8] whitespace-pre-wrap">
-        {displayText}
+        {answer.text}
       </p>
-      {isTruncated && (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          className="h-11 self-start px-3 -ml-3 text-sm font-bold text-primary-accent"
-        >
-          {expanded ? (
-            <>
-              短くする
-              <ChevronUp className="h-4 w-4" />
-            </>
-          ) : (
-            <>
-              続きを読む
-              <ChevronDown className="h-4 w-4" />
-            </>
-          )}
-        </Button>
-      )}
     </div>
   );
 }

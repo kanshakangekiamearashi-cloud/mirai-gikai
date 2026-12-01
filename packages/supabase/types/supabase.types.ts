@@ -742,6 +742,7 @@ export type Database = {
           created_at: string
           diet_session_id: string
           id: string
+          issue_point: string | null
           seq: number
           speaker_faction: string
           speaker_name: string
@@ -758,6 +759,7 @@ export type Database = {
           created_at?: string
           diet_session_id: string
           id?: string
+          issue_point?: string | null
           seq: number
           speaker_faction: string
           speaker_name: string
@@ -774,6 +776,7 @@ export type Database = {
           created_at?: string
           diet_session_id?: string
           id?: string
+          issue_point?: string | null
           seq?: number
           speaker_faction?: string
           speaker_name?: string

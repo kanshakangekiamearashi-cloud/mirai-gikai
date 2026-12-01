@@ -17,6 +17,7 @@ function makeQuestion(
     answer_source: "会議録",
     answer_detail: "詳細テキスト",
     answer_detail_source: "会議録",
+    issue_point: null,
     answer_status: "summary_published",
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
