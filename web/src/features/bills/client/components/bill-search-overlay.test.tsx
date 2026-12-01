@@ -159,4 +159,84 @@ describe("BillSearchOverlay", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
+
+  describe("一般質問と議員の候補", () => {
+    const questions = [
+      {
+        id: "q1",
+        topic: "学校給食の無償化について",
+        speakerName: "山田 花子",
+        speakerFaction: "会派A",
+        sessionName: "令和8年第3回定例会",
+        sessionSlug: "higashihiroshima-r8-3",
+        answerSummary: "給食費の支援を検討する要旨",
+      },
+    ];
+    const members = [
+      {
+        id: "m1",
+        name: "奥谷 求",
+        reading: "おくたに もとむ",
+        faction: "清新の会",
+        sessionName: "令和8年第3回定例会",
+        sessionSlug: "higashihiroshima-r8-3",
+      },
+    ];
+
+    async function openWithCouncil() {
+      const user = userEvent.setup();
+      render(
+        <BillSearchOverlay
+          tags={tags}
+          bills={bills}
+          questions={questions}
+          members={members}
+        />
+      );
+      await user.click(screen.getByRole("button", { name: /議案を検索する/ }));
+      return user;
+    }
+
+    it("一般質問の項目が一致すると候補に出て、その会期の一般質問ページへ向く", async () => {
+      const user = await openWithCouncil();
+
+      await user.type(screen.getByRole("searchbox"), "給食");
+
+      expect(screen.getByText(/一般質問\s*1件/)).toBeInTheDocument();
+      const links = linkTo("/kokkai/higashihiroshima-r8-3/questions");
+      expect(links).toHaveLength(1);
+      expect(links[0]).toHaveTextContent("学校給食の無償化について");
+      // 一般質問だけが一致しても「候補はありません」とは言わない
+      expect(
+        screen.queryByText(/に一致する候補はありません/)
+      ).not.toBeInTheDocument();
+    });
+
+    it("答弁要旨が一致しても一般質問の候補に出る", async () => {
+      const user = await openWithCouncil();
+
+      await user.type(screen.getByRole("searchbox"), "支援を検討");
+
+      expect(screen.getByText(/一般質問\s*1件/)).toBeInTheDocument();
+    });
+
+    it("議員名が一致すると候補に出て、その会期の議員名簿ページへ向く", async () => {
+      const user = await openWithCouncil();
+
+      await user.type(screen.getByRole("searchbox"), "奥谷");
+
+      expect(screen.getByText(/議員\s*1件/)).toBeInTheDocument();
+      const links = linkTo("/kokkai/higashihiroshima-r8-3/members");
+      expect(links).toHaveLength(1);
+      expect(links[0]).toHaveTextContent("奥谷 求");
+    });
+
+    it("読み（ふりがな）でも議員の候補に出る", async () => {
+      const user = await openWithCouncil();
+
+      await user.type(screen.getByRole("searchbox"), "おくたに");
+
+      expect(screen.getByText(/議員\s*1件/)).toBeInTheDocument();
+    });
+  });
 });

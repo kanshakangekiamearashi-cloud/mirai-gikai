@@ -152,4 +152,35 @@ describe("SourceCodePromptProvider", () => {
 
     expect(result.content).not.toContain("<knowledge_source>");
   });
+
+  it("councilDigest を渡すと bill-chat-system-normal / hard の両方にダイジェストが含まれる", async () => {
+    const variables = {
+      billName: "n",
+      billTitle: "t",
+      billSummary: "s",
+      billContent: "c",
+      councilDigest: "### 市の基本情報\n- 東広島市長：髙垣 廣德",
+    };
+
+    const normal = await provider.getPrompt(
+      "bill-chat-system-normal",
+      variables
+    );
+    const hard = await provider.getPrompt("bill-chat-system-hard", variables);
+
+    expect(normal.content).toContain("東広島市長：髙垣 廣德");
+    expect(normal.content).toContain("### 出典リンクの示し方");
+    expect(hard.content).toContain("東広島市長：髙垣 廣德");
+    expect(hard.content).toContain("### 出典リンクの示し方");
+  });
+
+  it("councilDigest を渡すと top-chat-system にも出典リンクの案内が含まれる", async () => {
+    const result = await provider.getPrompt("top-chat-system", {
+      billSummary: "[]",
+      councilDigest: "### 市の基本情報",
+    });
+
+    expect(result.content).toContain("### 出典リンクの示し方");
+    expect(result.content).toContain("詳しくはこちら：");
+  });
 });

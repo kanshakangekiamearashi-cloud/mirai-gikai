@@ -68,4 +68,25 @@ describe("buildBillChatSystemHardPrompt", () => {
 
     expect(result).not.toContain("<knowledge_source>");
   });
+
+  it("councilDigest を渡すとダイジェストと出典リンクの案内が含まれる", () => {
+    const result = buildBillChatSystemHardPrompt(
+      "a",
+      "b",
+      "c",
+      "d",
+      "",
+      "### 市の基本情報\n- 東広島市長：髙垣 廣德"
+    );
+
+    expect(result).toContain("## 収録データ（東広島市議会ダイジェスト）");
+    expect(result).toContain("東広島市長：髙垣 廣德");
+    expect(result).toContain("### 出典リンクの示し方");
+  });
+
+  it("councilDigest を省略するとダイジェストセクションごと出ない", () => {
+    const result = buildBillChatSystemHardPrompt("a", "b", "c", "d");
+
+    expect(result).not.toContain("収録データ（東広島市議会ダイジェスト）");
+  });
 });

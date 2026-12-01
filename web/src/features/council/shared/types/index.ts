@@ -79,23 +79,55 @@ export type CouncilCommitteeDigestEntry = {
 };
 
 /**
- * チャット用ダイジェストに渡す議案1件分（見出しレベル）。
- * 正式名称と平易な見出し、審議結果の文言だけを持ち、本文は含めない。
+ * チャット用ダイジェストに渡す議案1件分。
+ * 正式名称と平易な見出し、審議結果の文言に加え、本文から機械的に
+ * 抜き出せる事実（付託委員会・賛否の内訳・数値を含む文）と、
+ * 回答に出典リンクとして示すための詳細ページURLを持つ。
+ * 本文に明記されていない事実は null のままにし、推測で埋めない。
  */
 export type CouncilBillDigestEntry = {
+  /** 議案ID（詳細ページURLの組み立てに使う） */
+  id: string;
   /** 正式名称（「議案第139号 …」のように番号を含む） */
   name: string;
   /** 平易な見出し（normal難易度の要約）。収録が無い場合は null */
   plainHeading: string | null;
   /** 審議結果・ステータスの表示文言（status_note を優先し、無ければステータスのラベル） */
   statusLabel: string;
+  /** 付託委員会（本文の「付託委員会」節から抽出）。記録が無い場合は null */
+  referredCommittee: string | null;
+  /** 賛否の内訳（「賛成26・反対1・欠席1」）。人数の併記が無い場合は null */
+  voteBreakdown: string | null;
+  /** 数値を含む文（本文の「どんな議案ですか」節から抽出）。無い場合は null */
+  numericHighlights: string | null;
+  /** 議案詳細ページの絶対URL（回答の出典リンク用） */
+  url: string;
+};
+
+/** チャット用ダイジェストに渡す委員会質疑1件分 */
+export type CouncilCommitteeQaDigestItem = {
+  question: string;
+  answer: string;
+  source: string;
+};
+
+/** チャット用ダイジェストに渡す、議案1件分の委員会質疑 */
+export type CouncilCommitteeQaDigestEntry = {
+  billName: string;
+  /** 議案詳細ページの絶対URL（回答の出典リンク用） */
+  url: string;
+  items: CouncilCommitteeQaDigestItem[];
 };
 
 /** チャット用ダイジェストに渡す会期1件分（一般質問と議案見出し） */
 export type CouncilSessionDigestData = {
   sessionName: string;
+  /** 会期のスラッグ（一般質問ページURLの組み立てに使う） */
+  sessionSlug: string;
   questions: GeneralQuestion[];
   bills: CouncilBillDigestEntry[];
+  /** 委員会質疑（質疑が収録されている議案のみ） */
+  committeeQa: CouncilCommitteeQaDigestEntry[];
 };
 
 /** 議員1名分の委員会所属（委員会名と委員会での役職） */

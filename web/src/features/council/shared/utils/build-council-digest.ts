@@ -1,11 +1,16 @@
+import { routes } from "@/lib/routes";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 import { CITY_BASIC_INFO } from "../data/city-basic-info";
 import type {
   CouncilCommitteeDigestEntry,
+  CouncilCommitteeQaDigestEntry,
   CouncilMember,
   CouncilSessionDigestData,
   GeneralQuestion,
 } from "../types";
 import { countDistinctSpeakers } from "./count-distinct-speakers";
+import { excerptAnswerDetail } from "./excerpt-answer-detail";
+import { formatAnswerSourceLabel } from "./format-answer-source-label";
 import { groupMembersByFaction } from "./group-members-by-faction";
 import { groupQuestionsBySpeaker } from "./group-questions-by-speaker";
 
@@ -65,7 +70,10 @@ export function buildMultiSessionCouncilDigest(
   const sections: string[] = [buildCityBasicInfoSection()];
 
   const nonEmptySessions = sessions.filter(
-    (session) => session.questions.length > 0 || session.bills.length > 0
+    (session) =>
+      session.questions.length > 0 ||
+      session.bills.length > 0 ||
+      session.committeeQa.length > 0
   );
   if (nonEmptySessions.length > 0) {
     const sessionNames = nonEmptySessions
@@ -97,6 +105,11 @@ function buildCityBasicInfoSection(): string {
     `- 東広島市長：${info.mayorName}（${info.mayorReading}）。市の文書では${aliases}とも表記される。${info.mayorTermLabel}。`,
     `- 副市長：${info.deputyMayorName}／教育長：${info.superintendentName}（${info.superintendentReading}、${info.superintendentTermLabel}）`,
     `- 人口：${info.population.toLocaleString("ja-JP")}人、世帯数：${info.households.toLocaleString("ja-JP")}世帯（${info.populationAsOfLabel}）`,
+    // 人口には住民基本台帳と国勢調査という別の数え方の数字が併存する。
+    // 答弁要旨の中にも国勢調査の数字（令和7年国勢調査速報値19万8,496人、
+    // 第3回・田坂武文議員の総合計画に関する答弁）が出てくるため、短い質問で
+    // そちらを現在の人口として答えないよう、使い分けを明記する。
+    `- 人口の答え方：人口を聞かれたら、原則として上の住民基本台帳の数字を基準日つきで答えること。答弁要旨の中にある「令和7年国勢調査の速報値では19万8,496人」という数字は国勢調査という別の数え方のもので、人口の質問には使わない。国勢調査について聞かれたときにだけ、数え方が違うことを説明してから出すこと。`,
     `- 面積：${info.areaKm2} km²／市制施行：${info.establishedLabel}`,
     `- 市の木：${info.cityTree}／市の花：${info.cityFlower}`,
     `- 市役所本庁所在地：${info.cityHallAddress}`,
@@ -111,10 +124,18 @@ function buildSessionSection(session: CouncilSessionDigestData): string {
   const subSections: string[] = [`### ${session.sessionName}`];
 
   if (session.questions.length > 0) {
-    subSections.push(buildQuestionsSection(session.questions, "####"));
+    const questionsPageUrl = session.sessionSlug
+      ? `${SITE_ORIGIN}${routes.kokkaiSessionQuestions(session.sessionSlug)}`
+      : undefined;
+    subSections.push(
+      buildQuestionsSection(session.questions, "####", questionsPageUrl)
+    );
   }
   if (session.bills.length > 0) {
     subSections.push(buildBillsSection(session.bills));
+  }
+  if (session.committeeQa.length > 0) {
+    subSections.push(buildCommitteeQaSection(session.committeeQa));
   }
 
   return subSections.join("\n\n");
@@ -128,10 +149,34 @@ function buildBillsSection(bills: CouncilSessionDigestData["bills"]): string {
     if (bill.plainHeading) {
       fragments.push(bill.plainHeading);
     }
-    if (bill.statusLabel) {
-      fragments.push(bill.statusLabel);
+    fragments.push(bill.statusLabel);
+    if (bill.referredCommittee) {
+      fragments.push(`付託：${bill.referredCommittee}`);
     }
+    if (bill.voteBreakdown) {
+      fragments.push(`賛否：${bill.voteBreakdown}`);
+    }
+    if (bill.numericHighlights) {
+      fragments.push(`数値：${bill.numericHighlights}`);
+    }
+    fragments.push(`詳細：${bill.url}`);
     lines.push(`- ${fragments.join("｜")}`);
+  }
+
+  return lines.join("\n");
+}
+
+function buildCommitteeQaSection(
+  committeeQa: CouncilCommitteeQaDigestEntry[]
+): string {
+  const lines: string[] = ["#### 委員会での質疑"];
+
+  for (const entry of committeeQa) {
+    lines.push(`- ${entry.billName}（詳細：${entry.url}）`);
+    for (const item of entry.items) {
+      lines.push(`  Q：${item.question}`);
+      lines.push(`  A：${item.answer}（出典：${item.source}）`);
+    }
   }
 
   return lines.join("\n");
@@ -169,22 +214,46 @@ function buildCommitteesSection(
   return lines.join("\n");
 }
 
+/** YYYY-MM-DD を「M月D日」に整形する（タイムゾーンの影響を受けない） */
+function formatAskedOn(askedOn: string): string {
+  const [, month, day] = askedOn.split("-");
+  return `${Number(month)}月${Number(day)}日`;
+}
+
 function buildQuestionsSection(
   questions: GeneralQuestion[],
-  headingPrefix = "###"
+  headingPrefix = "###",
+  questionsPageUrl?: string
 ): string {
   const speakerCount = countDistinctSpeakers(questions);
   const lines: string[] = [
     `${headingPrefix} 一般質問（質問者${speakerCount}名・全${questions.length}項目、登壇順）`,
   ];
+  if (questionsPageUrl) {
+    lines.push(`一覧ページ：${questionsPageUrl}`);
+  }
 
   const groups = groupQuestionsBySpeaker(questions);
   groups.forEach((group, index) => {
-    lines.push(`${index + 1}. ${group.speakerName}（${group.speakerFaction}）`);
+    lines.push(
+      `${index + 1}. ${group.speakerName}（${group.speakerFaction}）（質問日：${formatAskedOn(group.askedOn)}）`
+    );
     for (const item of group.items) {
       if (item.answer_status === "summary_published" && item.answer_summary) {
         lines.push(`- ${item.topic}`);
-        lines.push(`  答弁要旨：${item.answer_summary}`);
+        lines.push(
+          `  ${formatAnswerSourceLabel(item.answer_source)}：${item.answer_summary}`
+        );
+        if (item.answer_detail) {
+          const excerpt = excerptAnswerDetail(item.answer_detail);
+          const sourceLabel = item.answer_detail_source
+            ? `${item.answer_detail_source}${excerpt.truncated ? "・抜粋" : ""}`
+            : excerpt.truncated
+              ? "抜粋"
+              : null;
+          const label = sourceLabel ? `詳細答弁（${sourceLabel}）` : "詳細答弁";
+          lines.push(`  ${label}：${excerpt.text}`);
+        }
       } else {
         lines.push(`- ${item.topic}（答弁要旨は未公表）`);
       }

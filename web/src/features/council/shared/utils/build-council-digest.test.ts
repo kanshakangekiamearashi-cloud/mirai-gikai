@@ -144,7 +144,7 @@ describe("buildCouncilDigest", () => {
 
     const summaryLines = digest
       .split("\n")
-      .filter((line) => line.startsWith("  答弁要旨："));
+      .filter((line) => line.startsWith("  答弁要旨"));
     expect(summaryLines).toHaveLength(30);
     expect(digest).toContain("答弁要旨1");
     expect(digest).toContain("答弁要旨30");
@@ -290,9 +290,14 @@ function makeBill(
   overrides: Partial<CouncilBillDigestEntry> = {}
 ): CouncilBillDigestEntry {
   return {
+    id: "b1",
     name: "議案第1号 テスト条例の一部改正について",
     plainHeading: "テスト条例の一部を変える議案",
     statusLabel: "原案可決",
+    referredCommittee: null,
+    voteBreakdown: null,
+    numericHighlights: null,
+    url: "https://mirai-gikai-higashihiroshima-shi.vercel.app/bills/b1",
     ...overrides,
   };
 }
@@ -302,8 +307,10 @@ function makeSessionData(
 ): CouncilSessionDigestData {
   return {
     sessionName: "令和8年第3回定例会",
+    sessionSlug: "higashihiroshima-r8-3",
     questions: [],
     bills: [],
+    committeeQa: [],
     ...overrides,
   };
 }
@@ -362,12 +369,127 @@ describe("buildMultiSessionCouncilDigest", () => {
 
     expect(digest).toContain("#### 議案（全2件）");
     expect(digest).toContain(
-      "- 議案第1号 テスト条例の一部改正について｜テスト条例の一部を変える議案｜原案可決"
+      "- 議案第1号 テスト条例の一部改正について｜テスト条例の一部を変える議案｜原案可決｜詳細：https://mirai-gikai-higashihiroshima-shi.vercel.app/bills/b1"
     );
     // 平易な見出しが無い議案は正式名称と審議結果だけの行になる
     expect(digest).toContain(
-      "- 報告第2号 専決処分の報告について｜報告（議決対象外）"
+      "- 報告第2号 専決処分の報告について｜報告（議決対象外）｜詳細：https://mirai-gikai-higashihiroshima-shi.vercel.app/bills/b1"
     );
+  });
+
+  it("議案の付託委員会・賛否・数値は記録がある場合だけ断片を足す", () => {
+    const digest = buildMultiSessionCouncilDigest(
+      [
+        makeSessionData({
+          bills: [
+            makeBill({
+              referredCommittee: "総務委員会",
+              voteBreakdown: "賛成26・反対1・欠席1",
+              numericHighlights: "一般会計に3億円を追加します。",
+            }),
+            makeBill({ name: "議案第2号 記録のない議案" }),
+          ],
+        }),
+      ],
+      []
+    );
+
+    expect(digest).toContain(
+      "｜付託：総務委員会｜賛否：賛成26・反対1・欠席1｜数値：一般会計に3億円を追加します。｜詳細："
+    );
+    const plainLine = digest
+      .split("\n")
+      .find((line) => line.startsWith("- 議案第2号"));
+    expect(plainLine).not.toContain("付託：");
+    expect(plainLine).not.toContain("賛否：");
+    expect(plainLine).not.toContain("数値：");
+  });
+
+  it("一般質問には質問日・出典つき要旨・詳細答弁・一覧ページURLを含める", () => {
+    const digest = buildMultiSessionCouncilDigest(
+      [
+        makeSessionData({
+          questions: [
+            makeQuestion({
+              asked_on: "2026-09-08",
+              answer_summary: "要旨の文",
+              answer_source: "会議録",
+              answer_detail: "詳細な答弁の文",
+              answer_detail_source: "会議録",
+            }),
+          ],
+        }),
+      ],
+      []
+    );
+
+    expect(digest).toContain(
+      "一覧ページ：https://mirai-gikai-higashihiroshima-shi.vercel.app/kokkai/higashihiroshima-r8-3/questions"
+    );
+    expect(digest).toContain("（質問日：9月8日）");
+    expect(digest).toContain("  答弁要旨（会議録）：要旨の文");
+    expect(digest).toContain("  詳細答弁（会議録）：詳細な答弁の文");
+  });
+
+  it("長い詳細答弁は抜粋として切り取り、その旨をラベルに明示する", () => {
+    const longDetail = `${"あ".repeat(350)}です。${"い".repeat(350)}です。`;
+    const digest = buildMultiSessionCouncilDigest(
+      [
+        makeSessionData({
+          questions: [
+            makeQuestion({
+              answer_detail: longDetail,
+              answer_detail_source: "会議録",
+            }),
+          ],
+        }),
+      ],
+      []
+    );
+
+    expect(digest).toContain("  詳細答弁（会議録・抜粋）：");
+    expect(digest).not.toContain("い".repeat(350));
+  });
+
+  it("委員会質疑は議案ごとにQ/Aと出典つきで含める", () => {
+    const digest = buildMultiSessionCouncilDigest(
+      [
+        makeSessionData({
+          committeeQa: [
+            {
+              billName: "議案第1号 テスト条例の一部改正について",
+              url: "https://mirai-gikai-higashihiroshima-shi.vercel.app/bills/b1",
+              items: [
+                {
+                  question: "休館日の理由は",
+                  answer: "利用実績によるものです",
+                  source: "議会だよりvol.213",
+                },
+              ],
+            },
+          ],
+        }),
+      ],
+      []
+    );
+
+    expect(digest).toContain("#### 委員会での質疑");
+    expect(digest).toContain(
+      "- 議案第1号 テスト条例の一部改正について（詳細：https://mirai-gikai-higashihiroshima-shi.vercel.app/bills/b1）"
+    );
+    expect(digest).toContain("  Q：休館日の理由は");
+    expect(digest).toContain(
+      "  A：利用実績によるものです（出典：議会だよりvol.213）"
+    );
+  });
+
+  it("人口の答え方として住民基本台帳の数字を優先する注記を含める", () => {
+    const digest = buildMultiSessionCouncilDigest([], []);
+
+    expect(digest).toContain("人口の答え方：");
+    expect(digest).toContain("住民基本台帳の数字を基準日つきで答えること");
+    expect(digest).toContain("令和7年国勢調査の速報値では19万8,496人");
+    expect(digest).toContain("人口の質問には使わない");
   });
 
   it("一般質問も議案も無い会期は丸ごと省略する", () => {
@@ -421,6 +543,7 @@ describe("buildMultiSessionCouncilDigest", () => {
       "- 東広島市長：髙垣 廣德（たかがき ひろのり）。市の文書では髙垣廣徳・高垣 広徳とも表記される。現在3期目。",
       "- 副市長：川口 一成／教育長：市場 一也（いちば かずや、2期目（任期は令和9年3月31日まで））",
       "- 人口：190,361人、世帯数：93,187世帯（住民基本台帳、令和8年3月31日現在）",
+      "- 人口の答え方：人口を聞かれたら、原則として上の住民基本台帳の数字を基準日つきで答えること。答弁要旨の中にある「令和7年国勢調査の速報値では19万8,496人」という数字は国勢調査という別の数え方のもので、人口の質問には使わない。国勢調査について聞かれたときにだけ、数え方が違うことを説明してから出すこと。",
       "- 面積：635.15 km²／市制施行：昭和49年（1974年）4月20日",
       "- 市の木：松／市の花：つつじ",
       "- 市役所本庁所在地：東広島市西条栄町8番29号",

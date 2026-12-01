@@ -124,6 +124,34 @@ export async function findCommitteeQaByBillId(
 }
 
 /**
+ * 複数の議案の委員会質疑を一括取得する（チャット用ダイジェスト向け）。
+ * 並び順は呼び出し側で議案の掲載順に整える前提で、ここでは質疑の
+ * 掲載順（seq）のみを保証する。
+ */
+export async function findCommitteeQaByBillIds(
+  billIds: string[]
+): Promise<BillCommitteeQa[]> {
+  if (billIds.length === 0) {
+    return [];
+  }
+
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("bill_committee_qa")
+    .select("*")
+    .in("bill_id", billIds)
+    .order("seq", { ascending: true });
+
+  if (error) {
+    console.error("Failed to fetch committee Q&A by bill ids:", error);
+    return [];
+  }
+
+  return data;
+}
+
+/**
  * 複数のbill_idのうち、委員会質疑が登録されている議案のIDを一括取得する
  */
 export async function findBillIdsWithCommitteeQa(

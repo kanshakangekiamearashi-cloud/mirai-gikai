@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanupTestUser,
+  createTestUser,
   getAnonClient,
   getAuthenticatedClient,
-  createTestUser,
-  cleanupTestUser,
 } from "../utils";
 
 /**
@@ -25,6 +25,13 @@ const tables = [
   "interview_sessions",
   "interview_messages",
   "interview_report",
+  // 東広島版で追加した議会テーブル（一般質問・議員・委員会・委員会質疑）
+  "general_questions",
+  "council_members",
+  "council_committees",
+  "council_member_committees",
+  "council_question_videos",
+  "bill_committee_qa",
 ] as const;
 
 describe("RLS default deny（全テーブル共通）", () => {
@@ -59,6 +66,28 @@ describe("RLS default deny（全テーブル共通）", () => {
         start_date: "2025-01-01",
         end_date: "2025-06-30",
         slug: "rls-test",
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("general_questions: INSERT が拒否される", async () => {
+      const { error } = await anon.from("general_questions").insert({
+        diet_session_id: "00000000-0000-0000-0000-000000000000",
+        speaker_name: "不正な挿入テスト",
+        speaker_faction: "テスト会派",
+        asked_on: "2026-01-01",
+        topic: "不正な挿入テスト",
+        answer_status: "not_published",
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("bill_committee_qa: INSERT が拒否される", async () => {
+      const { error } = await anon.from("bill_committee_qa").insert({
+        bill_id: "00000000-0000-0000-0000-000000000000",
+        question_summary: "不正な挿入テスト",
+        answer_summary: "不正な挿入テスト",
+        source: "テスト",
       });
       expect(error).not.toBeNull();
     });
@@ -109,6 +138,30 @@ describe("RLS default deny（全テーブル共通）", () => {
         start_date: "2025-01-01",
         end_date: "2025-06-30",
         slug: "rls-test",
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("general_questions: INSERT が拒否される", async () => {
+      const client = await getAuthenticatedClient(email, password);
+      const { error } = await client.from("general_questions").insert({
+        diet_session_id: "00000000-0000-0000-0000-000000000000",
+        speaker_name: "不正な挿入テスト",
+        speaker_faction: "テスト会派",
+        asked_on: "2026-01-01",
+        topic: "不正な挿入テスト",
+        answer_status: "not_published",
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("bill_committee_qa: INSERT が拒否される", async () => {
+      const client = await getAuthenticatedClient(email, password);
+      const { error } = await client.from("bill_committee_qa").insert({
+        bill_id: "00000000-0000-0000-0000-000000000000",
+        question_summary: "不正な挿入テスト",
+        answer_summary: "不正な挿入テスト",
+        source: "テスト",
       });
       expect(error).not.toBeNull();
     });

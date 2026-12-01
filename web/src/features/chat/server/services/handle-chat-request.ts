@@ -239,12 +239,23 @@ async function buildPrompt(
           findBillContentByDifficulty(billId, context.difficultyLevel),
         ])
       : [null, null];
+    // 議案詳細チャットでも、トップチャットと同じ議会ダイジェスト（市の基本
+    // 情報を含む）を使えるようにする。市長名など、その議案の範囲外の質問に
+    // も収録データの範囲で答えられるようにするため。取得に失敗しても
+    // チャット自体は継続する（その議案の情報のみで回答させる）。
+    let councilDigest = "";
+    try {
+      councilDigest = await getCouncilChatDigest();
+    } catch (error) {
+      console.error("Council chat digest fetch error:", error);
+    }
     variables = {
       billName: serverBill?.name ?? "",
       billTitle: serverContent?.title ?? "",
       billSummary: serverContent?.summary ?? "",
       billContent: serverContent?.content ?? "",
       knowledgeSource: pickChatKnowledgeSource(serverBill),
+      councilDigest,
     };
   }
 
