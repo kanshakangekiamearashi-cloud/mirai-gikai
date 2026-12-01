@@ -1,11 +1,15 @@
-import { simulateReadableStream, type UIMessage } from "ai";
+import { simulateReadableStream } from "ai";
+import { handleChatRequest } from "@/features/chat/server/services/handle-chat-request";
+import { chatErrorToResponse } from "@/features/chat/server/utils/chat-error-response";
+import { checkChatRateLimit } from "@/features/chat/server/utils/chat-rate-limit";
 import { getChatSupabaseUser } from "@/features/chat/server/utils/supabase-server";
 import {
-  type ChatMessageMetadata,
-  handleChatRequest,
-} from "@/features/chat/server/services/handle-chat-request";
-import { chatErrorToResponse } from "@/features/chat/server/utils/chat-error-response";
-import { jsonResponse } from "@/lib/api/response";
+  CHAT_BODY_INVALID_JSON_MESSAGE,
+  CHAT_BODY_TOO_LARGE_MESSAGE,
+  isChatBodySizeWithinLimit,
+  validateChatRequestBody,
+} from "@/features/chat/server/utils/validate-chat-request";
+import { jsonResponse, textResponse } from "@/lib/api/response";
 import { registerNodeTelemetry } from "@/lib/telemetry/register";
 
 async function _mockResponse(_req: Request) {
@@ -53,8 +57,33 @@ export async function POST(req: Request) {
   // 明示的にtelemetryを初期化
   await registerNodeTelemetry();
 
-  const { messages }: { messages: UIMessage<ChatMessageMetadata>[] } =
-    await req.json();
+  // リクエストサイズの上限チェック（宣言されたサイズで早期に弾き、
+  // 実際の読み込み結果でも再確認する）
+  const declaredLength = Number(req.headers.get("content-length"));
+  if (
+    Number.isFinite(declaredLength) &&
+    !isChatBodySizeWithinLimit(declaredLength)
+  ) {
+    return textResponse(CHAT_BODY_TOO_LARGE_MESSAGE, 413);
+  }
+  const rawBody = await req.text();
+  if (!isChatBodySizeWithinLimit(new TextEncoder().encode(rawBody).length)) {
+    return textResponse(CHAT_BODY_TOO_LARGE_MESSAGE, 413);
+  }
+
+  // JSONパースとスキーマ検証。不正な入力は整形された 400 を返す
+  // （従来は例外がフレームワーク既定の 500 になっていた）。
+  let parsedBody: unknown;
+  try {
+    parsedBody = JSON.parse(rawBody);
+  } catch {
+    return textResponse(CHAT_BODY_INVALID_JSON_MESSAGE, 400);
+  }
+  const validation = validateChatRequestBody(parsedBody);
+  if (!validation.ok) {
+    return textResponse(validation.message, validation.status);
+  }
+  const messages = validation.messages;
 
   const {
     data: { user },
@@ -63,6 +92,15 @@ export async function POST(req: Request) {
 
   if (getUserError || !user) {
     return jsonResponse({ error: "Anonymous session required" }, 401);
+  }
+
+  // レート制限（ユーザー単位＋全体）。制限到達・確認失敗はいずれも
+  // chatErrorToResponse で整形して返す（確認失敗時は生成しない）。
+  try {
+    await checkChatRateLimit(user.id);
+  } catch (error) {
+    console.error("Chat rate limit error:", error);
+    return chatErrorToResponse(error);
   }
 
   try {

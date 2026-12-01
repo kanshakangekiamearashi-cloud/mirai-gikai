@@ -20,6 +20,7 @@ import {
   hasTextInLastStep,
   selectActiveChatTools,
 } from "@/features/chat/server/utils/chat-step-control";
+import { runCostLimitChecks } from "@/features/chat/server/utils/cost-limit-check";
 import { extractGatewayCost } from "@/features/chat/server/utils/extract-gateway-cost";
 import {
   SUGGEST_INTERVIEW_TOOL_NAME,
@@ -88,7 +89,11 @@ export async function handleChatRequest({
   // Extract context from messages
   const context = extractChatContext(messages);
 
-  try {
+  // コスト上限チェック。上限到達なら ChatError がそのまま伝播し、
+  // 確認自体に失敗した場合は runCostLimitChecks が
+  // COST_LIMIT_CHECK_FAILED を投げる（フェイルクローズ: 生成を止める）。
+  // AI以外の機能（議案閲覧・検索）はこのチェックの対象外。
+  await runCostLimitChecks(async () => {
     // Check per-user cost limit before processing
     const isWithinLimit = await isWithinDailyCostLimit(
       userId,
@@ -101,13 +106,7 @@ export async function handleChatRequest({
     // Check system-wide cost limits before processing
     await checkSystemDailyCostLimit();
     await checkSystemMonthlyCostLimit();
-  } catch (error) {
-    if (error instanceof ChatError) {
-      throw error;
-    }
-    // コストチェックに失敗した場合はログに記録して続行
-    console.error("Cost limit check error:", error);
-  }
+  });
 
   // Build prompt configuration
   const { promptName, promptResult } = await buildPrompt(
