@@ -17,7 +17,7 @@ export function SeimuKatsudohiSection() {
         <h2 className="text-lg font-bold text-black">
           政務活動費（{data.fiscalYearLabel}・会派別）
         </h2>
-        <p className="text-xs font-medium text-mirai-text">
+        <p className="text-[13px] font-medium leading-[1.8] text-mirai-text">
           東広島市では、政務活動費は会派（議員のグループ）に渡されます。金額は、市議会公式サイトの「
           {data.fiscalYearLabel}
           東広島市政務活動費収支報告総括表」を写したものです。

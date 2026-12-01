@@ -4,6 +4,7 @@ import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { PastCouncilSessionEntry } from "../loaders/get-past-council-session-entries";
 import { EntryCard } from "./council-session-entry-section";
+import { SessionBillStatusLine } from "./session-bill-status-line";
 
 type PastCouncilSessionsSectionProps = {
   entries: PastCouncilSessionEntry[];
@@ -42,6 +43,7 @@ export function PastCouncilSessionsSection({
                 {formatDateWithDots(session.start_date)} -{" "}
                 {formatDateWithDots(session.end_date)}
               </p>
+              <SessionBillStatusLine counts={summary.billStatusCounts} />
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               {summary.billCount > 0 && (

@@ -115,7 +115,7 @@ function ChatMessages({
                 key={question}
                 type="button"
                 disabled={isResponding}
-                className="px-3 py-1 text-xs leading-[2] text-primary-accent border border-primary rounded-2xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-2.5 text-xs leading-[2] text-primary-accent border border-primary rounded-2xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => {
                   sendMessage({
                     text: question,
@@ -252,7 +252,7 @@ export function ChatWindow({
               rows={1}
               submitOnEnter={isDesktop}
               // min-w-0, wrap-anywhere が無いと長文で親幅を押し広げてしまう
-              className={`!min-h-0 min-w-0 wrap-anywhere text-sm font-medium leading-[1.5em] tracking-[0.01em] placeholder:text-mirai-text-placeholder placeholder:font-medium placeholder:leading-[1.5em] placeholder:tracking-[0.01em] placeholder:no-underline border-none focus:ring-0 bg-transparent shadow-none !py-2 !px-0`}
+              className={`!min-h-0 min-w-0 wrap-anywhere text-base md:text-sm font-medium leading-[1.5em] tracking-[0.01em] placeholder:text-mirai-text-placeholder placeholder:font-medium placeholder:leading-[1.5em] placeholder:tracking-[0.01em] placeholder:no-underline border-none focus:ring-0 bg-transparent shadow-none !py-2 !px-0`}
             />
           </PromptInputBody>
           <Button
@@ -260,7 +260,7 @@ export function ChatWindow({
             variant="ghost"
             size="icon"
             disabled={!input || isResponding}
-            className="flex-shrink-0 w-10 h-10 disabled:opacity-50"
+            className="flex-shrink-0 w-11 h-11 disabled:opacity-50"
           >
             <Image
               src="/icons/send-button-icon.svg"

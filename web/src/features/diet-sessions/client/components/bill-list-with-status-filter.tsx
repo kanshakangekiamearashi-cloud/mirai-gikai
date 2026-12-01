@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import type { Route } from "next";
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { BillWithContent } from "@/features/bills/shared/types";
 import { CompactBillCard } from "@/features/bills/client/components/bill-list/compact-bill-card";
+import type { BillWithContent } from "@/features/bills/shared/types";
 import { routes } from "@/lib/routes";
 
 type FilterType =
@@ -79,7 +79,7 @@ export function BillListWithStatusFilter({ bills }: Props) {
             key={filter.key}
             variant="ghost"
             onClick={() => setActiveFilter(filter.key)}
-            className={`h-[29px] px-4 py-1.5 rounded-full text-sm font-bold transition-colors ${
+            className={`h-11 px-4 py-1.5 rounded-full text-sm font-bold transition-colors ${
               activeFilter === filter.key
                 ? "bg-mirai-gradient text-black hover:bg-mirai-gradient"
                 : "bg-mirai-surface-grouped text-mirai-text-muted hover:bg-mirai-surface-muted"

@@ -6,6 +6,7 @@ import type { SluggedDietSession } from "@/features/diet-sessions/shared/types";
 import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { CouncilSessionSummary } from "../loaders/get-council-session-summary";
+import { SessionBillStatusLine } from "./session-bill-status-line";
 
 type CouncilSessionEntrySectionProps = {
   session: SluggedDietSession;
@@ -45,6 +46,7 @@ export function CouncilSessionEntrySection({
               この会期の議案・一般質問・議員名簿を掲載しています
             </span>
           </p>
+          <SessionBillStatusLine counts={summary.billStatusCounts} />
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">

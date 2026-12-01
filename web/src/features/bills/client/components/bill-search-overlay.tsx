@@ -193,12 +193,12 @@ export function BillSearchDialog({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="議案名やキーワードで探す"
-              className="w-full min-w-0 bg-transparent text-sm outline-none"
+              className="w-full min-w-0 bg-transparent text-base md:text-sm outline-none"
             />
             <Button
               type="submit"
               size="sm"
-              className="border-transparent bg-mirai-text px-4 text-white"
+              className="border-transparent bg-mirai-text px-4 text-white h-11"
             >
               検索
             </Button>

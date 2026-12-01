@@ -127,7 +127,7 @@ export async function BillsListPage({
               aria-label="議案を検索"
               defaultValue={params.query}
               placeholder="議案名やキーワードで探す"
-              className="w-full bg-transparent text-sm outline-none"
+              className="w-full bg-transparent text-base md:text-sm outline-none"
             />
           </div>
           {/*
@@ -207,7 +207,7 @@ export async function BillsListPage({
           href={href({ interviewOnly: !params.interviewOnly })}
           role="checkbox"
           aria-checked={params.interviewOnly}
-          className="mb-4 flex w-fit items-center gap-2 text-[13px] font-bold"
+          className="mb-4 flex min-h-11 w-fit items-center gap-2 text-[13px] font-bold"
         >
           {/*
           枠線の有無で寸法が変わらないよう、選択時も border を残して色だけ
@@ -329,7 +329,7 @@ function Chip({
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap ${
+      className={`inline-flex h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] font-bold whitespace-nowrap ${
         active
           ? "border-transparent bg-mirai-gradient text-mirai-text"
           : "border-mirai-border bg-white text-mirai-text"

@@ -40,7 +40,7 @@ export function CouncilMemberList({ session, members }: Props) {
         <h1 className="text-[22px] font-bold text-black leading-[1.48]">
           {startYear}年 {session.name}の議員名簿
         </h1>
-        <p className="text-xs font-medium text-mirai-text">
+        <p className="text-[13px] font-medium leading-[1.8] text-mirai-text">
           全{members.length}名（会派別）。
           {!members.some((member) => member.role === "vice_chair") &&
             "副議長は、もとにした資料で確認できなかったため、載せていません。"}
