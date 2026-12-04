@@ -17,31 +17,31 @@ export const siteConfig = {
    * 独自のサービス名を使う場合はこの形式に限りません。
    * @see FORK_GUIDELINES.md 1. サービス名称
    */
-  siteName: "みらい議会＠サンプル市",
+  siteName: "みらい議会＠広島市",
   siteDescription:
-    "サンプル市議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです",
+    "広島市議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです",
   /** 自治体名（例: "サンプル市" / "サンプル県" / "サンプル町"） */
-  cityName: "サンプル市",
+  cityName: "広島市",
   /** 議会名（例: "サンプル市議会" / "サンプル県議会"） */
-  councilName: "サンプル市議会",
+  councilName: "広島市議会",
   /**
    * 住民の呼称（例: "市民" / "県民" / "区民" / "町民"）
    * UI テキストや AI プロンプトから参照します。
    */
   residentTerm: "市民",
   keywords: [
-    "みらい議会＠サンプル市",
+    "みらい議会＠広島市",
     "議案",
-    "サンプル市",
+    "広島市",
     "市議会",
     "地方政治",
     "政策",
     "解説",
   ],
-  councilBaseUrl: "https://www.example.lg.jp/",
+  councilBaseUrl: "https://www.city.hiroshima.lg.jp/gikai/",
   /** 議案・議決結果の一覧ページ */
-  councilBillsDetailUrl: "https://www.example.lg.jp/gikai/giketsu/",
-  twitterHashtag: "みらい議会サンプル市", // # なし
+  councilBillsDetailUrl: "https://www.city.hiroshima.lg.jp/gikai/nittei/1027907/index.html",
+  twitterHashtag: "みらい議会広島市", // # なし
   /**
    * ★ このサイト自身のソースコード公開先リポジトリ URL
    *
@@ -58,7 +58,7 @@ export const siteConfig = {
    * @see FORK_GUIDELINES.md 6. ソースコード公開先へのリンクの表示
    * @see web/src/config/is-placeholder-url.ts 判定ロジック
    */
-  sourceCodeUrl: "" as string,
+  sourceCodeUrl: "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/tree/hiroshima/develop" as string,
   externalLinks: {
     /** ★ 誤り報告フォーム（本家のフォームを流用せず、自前のものを用意すること） */
     report: "",
@@ -93,11 +93,11 @@ export const siteConfig = {
    */
   operator: {
     /** 運営者名（個人名・団体名） */
-    name: "運営者名" as string,
+    name: "まつき" as string,
     /** 問い合わせ先 URL（SNS アカウント・フォーム等） */
-    contactUrl: "https://example.com/contact" as string,
+    contactUrl: "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/issues" as string,
     /** 利用規約の準拠法・管轄裁判所（第一審の専属的合意管轄） */
-    jurisdiction: "東京地方裁判所" as string,
+    jurisdiction: "広島地方裁判所" as string,
     /**
      * 運営者の立場・利益相反の開示文。
      * 空文字列なら表示しません。
