@@ -48,11 +48,15 @@ export async function BillDetailLayout({
       <BillDetailClient
         bill={bill}
         currentDifficulty={currentDifficulty}
-        hasInterviewConfig={interviewConfig != null}
+        hasInterviewConfig={
+          siteConfig.features.aiInterview && interviewConfig != null
+        }
       >
         <BillDetailHeader
           bill={bill}
-          hasInterviewConfig={interviewConfig != null}
+          hasInterviewConfig={
+            siteConfig.features.aiInterview && interviewConfig != null
+          }
           opinionCount={publicReportsResult.totalCount}
         />
         <Container>
@@ -69,15 +73,16 @@ export async function BillDetailLayout({
       </BillDetailClient>
 
       <Container>
-        {publicReportsResult.totalCount > 0 && (
-          <div className="my-8">
-            <BillInterviewOpinionsSection
-              billId={bill.id}
-              reports={publicReportsResult.reports}
-              totalCount={publicReportsResult.totalCount}
-            />
-          </div>
-        )}
+        {siteConfig.features.aiInterview &&
+          publicReportsResult.totalCount > 0 && (
+            <div className="my-8">
+              <BillInterviewOpinionsSection
+                billId={bill.id}
+                reports={publicReportsResult.reports}
+                totalCount={publicReportsResult.totalCount}
+              />
+            </div>
+          )}
         {siteConfig.features.aiInterview && interviewConfig != null && (
           <div className="my-8">
             <InterviewLandingSection billId={bill.id} />

@@ -79,7 +79,7 @@ const faqs: FaqItem[] = [
         <Link href={routes.privacy()} className="underline underline-offset-2">
           プライバシーポリシー
         </Link>
-        をご確認ください。AIチャット・インタビュー機能への入力内容には個人情報を含めないようお願いします。
+        をご確認ください。AIチャットへの入力内容には個人情報を含めないようお願いします。
       </>
     ),
   },

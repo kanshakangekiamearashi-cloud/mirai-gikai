@@ -29,7 +29,11 @@ export default function PrivacyPage() {
     >
       <Container className="space-y-8">
         <p className="text-sm text-mirai-text-muted">
-          最終更新日：2026年3月24日
+          最終更新日：2026年12月5日
+        </p>
+        <p className="text-sm text-mirai-text-muted">
+          ※
+          AIインタビュー機能は現在提供していないため、同機能に関する条項は適用されません。
         </p>
 
         <section className="space-y-4">
