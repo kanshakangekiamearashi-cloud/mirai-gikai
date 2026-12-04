@@ -46,3 +46,44 @@ export function getJapanTime(): Date {
     new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
   );
 }
+
+/**
+ * 会期の期間を日本語でフォーマットする。
+ * 日付のみの文字列（YYYY-MM-DD）はタイムゾーンに依存しないよう部品で解釈する。
+ * 例:
+ * - 同日: "2026年6月16日"
+ * - 同月内: "2026年6月16日〜26日"
+ * - 月跨ぎ: "2026年2月13日〜3月26日"
+ * - 年跨ぎ: "2026年12月28日〜2027年1月10日"
+ */
+export function formatSessionPeriod(
+  startDateString: string,
+  endDateString?: string | null
+): string {
+  const parse = (value: string) => {
+    const m = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      return { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]) };
+    }
+    const date = new Date(value);
+    return {
+      y: date.getFullYear(),
+      mo: date.getMonth() + 1,
+      d: date.getDate(),
+    };
+  };
+
+  const start = parse(startDateString);
+  const end = endDateString ? parse(endDateString) : start;
+
+  if (start.y === end.y && start.mo === end.mo && start.d === end.d) {
+    return `${start.y}年${start.mo}月${start.d}日`;
+  }
+  if (start.y === end.y && start.mo === end.mo) {
+    return `${start.y}年${start.mo}月${start.d}日〜${end.d}日`;
+  }
+  if (start.y === end.y) {
+    return `${start.y}年${start.mo}月${start.d}日〜${end.mo}月${end.d}日`;
+  }
+  return `${start.y}年${start.mo}月${start.d}日〜${end.y}年${end.mo}月${end.d}日`;
+}
