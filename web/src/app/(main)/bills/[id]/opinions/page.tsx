@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { siteConfig } from "@/config/site.config";
 import { getBillById } from "@/features/bills/server/loaders/get-bill-by-id";
 import { PublicOpinionsPage } from "@/features/interview-report/server/components/public-opinions-page";
 
@@ -22,6 +24,10 @@ export async function generateMetadata({
 }
 
 export default async function OpinionsPage({ params }: OpinionsPageProps) {
+  // AIインタビュー機能が無効な edition では意見ページ自体を公開しない
+  if (!siteConfig.features.aiInterview) {
+    notFound();
+  }
   const { id } = await params;
   return <PublicOpinionsPage billId={id} />;
 }
