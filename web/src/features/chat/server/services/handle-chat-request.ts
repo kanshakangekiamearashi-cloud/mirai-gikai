@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import type { Database } from "@mirai-gikai/supabase";
 import {
   convertToModelMessages,
@@ -23,7 +23,6 @@ import {
   createPromptProvider,
   type PromptProvider,
 } from "@/lib/prompt";
-import { AI_MODELS } from "@/lib/ai/models";
 import { isWithinDailyCostLimit, recordChatUsage } from "./cost-tracker";
 import {
   checkSystemDailyCostLimit,
@@ -96,7 +95,9 @@ export async function handleChatRequest({
     promptProvider
   );
   // Model configuration
-  const model = deps?.model ?? AI_MODELS.gpt4o;
+  // 広島市版では有料の Vercel AI Gateway を使わず、Google AI Studio の
+  // 無料枠（GOOGLE_GENERATIVE_AI_API_KEY）で Gemini を直接使う。
+  const model = deps?.model ?? google("gemini-2.5-flash");
   const modelName =
     typeof model === "string" ? model : (model.modelId ?? "unknown");
 
@@ -373,9 +374,9 @@ function buildSystemPromptWithInterviewInstructions(
  * チャットで使用するツール一覧を構築
  */
 function buildTools(shouldSuggestInterview: boolean) {
-  // biome-ignore lint/suspicious/noExplicitAny: OpenAI web_search tool type incompatibility
+  // biome-ignore lint/suspicious/noExplicitAny: Google Search tool type incompatibility
   const tools: Record<string, any> = {
-    web_search: openai.tools.webSearch(),
+    web_search: google.tools.googleSearch({}),
   };
 
   if (shouldSuggestInterview) {
