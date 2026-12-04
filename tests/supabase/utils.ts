@@ -42,7 +42,7 @@ export type TestUser = {
 
 /** admin 権限を持つテストユーザーを作成 */
 export async function createTestAdminUser(
-  email = `test-admin-${Date.now()}@example.com`,
+  email = `test-admin-${Date.now()}-${Math.random().toString(36).slice(2, 10)}@example.com`,
   password = "test-password-123"
 ): Promise<TestUser> {
   const { data, error } = await adminClient.auth.admin.createUser({
@@ -57,7 +57,7 @@ export async function createTestAdminUser(
 
 /** 一般テストユーザーを作成 */
 export async function createTestUser(
-  email = `test-user-${Date.now()}@example.com`,
+  email = `test-user-${Date.now()}-${Math.random().toString(36).slice(2, 10)}@example.com`,
   password = "test-password-123"
 ): Promise<TestUser> {
   const { data, error } = await adminClient.auth.admin.createUser({
