@@ -48,6 +48,11 @@ export function BillCard({ bill }: BillCardProps) {
               <CardTitle className="text-2xl/8 tracking-normal">
                 {displayTitle}
               </CardTitle>
+              {displayTitle !== bill.name && (
+                <p className="text-sm font-medium text-muted-foreground">
+                  {bill.name}
+                </p>
+              )}
               <div className="flex flex-row gap-4">
                 <BillStatusBadge status={bill.status} className="w-fit" />
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
