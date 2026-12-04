@@ -4,6 +4,7 @@ import {
   formatDate,
   formatDateJST,
   formatDateWithDots,
+  formatSessionPeriod,
   getJapanTime,
 } from "./date";
 
@@ -65,5 +66,36 @@ describe("getJapanTime", () => {
     expect(result.getHours()).toBe(9);
 
     vi.useRealTimers();
+  });
+});
+
+describe("formatSessionPeriod", () => {
+  it("同月内の会期は月を繰り返さない", () => {
+    expect(formatSessionPeriod("2026-06-16", "2026-06-26")).toBe(
+      "2026年6月16日〜26日"
+    );
+  });
+
+  it("月跨ぎの会期は開始・終了の両方に月を出す", () => {
+    expect(formatSessionPeriod("2026-02-13", "2026-03-26")).toBe(
+      "2026年2月13日〜3月26日"
+    );
+  });
+
+  it("年跨ぎの会期は終了側にも年を出す", () => {
+    expect(formatSessionPeriod("2026-12-28", "2027-01-10")).toBe(
+      "2026年12月28日〜2027年1月10日"
+    );
+  });
+
+  it("同日の会期は1日だけを表示する", () => {
+    expect(formatSessionPeriod("2026-10-26", "2026-10-26")).toBe(
+      "2026年10月26日"
+    );
+  });
+
+  it("終了日が未指定なら開始日を使う", () => {
+    expect(formatSessionPeriod("2026-10-26", null)).toBe("2026年10月26日");
+    expect(formatSessionPeriod("2026-10-26")).toBe("2026年10月26日");
   });
 });
