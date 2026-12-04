@@ -40,7 +40,8 @@ export const siteConfig = {
   ],
   councilBaseUrl: "https://www.city.hiroshima.lg.jp/gikai/",
   /** 議案・議決結果の一覧ページ */
-  councilBillsDetailUrl: "https://www.city.hiroshima.lg.jp/gikai/nittei/1027907/index.html",
+  councilBillsDetailUrl:
+    "https://www.city.hiroshima.lg.jp/gikai/nittei/1027907/index.html",
   twitterHashtag: "みらい議会広島市", // # なし
   /**
    * ★ このサイト自身のソースコード公開先リポジトリ URL
@@ -58,7 +59,8 @@ export const siteConfig = {
    * @see FORK_GUIDELINES.md 6. ソースコード公開先へのリンクの表示
    * @see web/src/config/is-placeholder-url.ts 判定ロジック
    */
-  sourceCodeUrl: "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/tree/hiroshima/develop" as string,
+  sourceCodeUrl:
+    "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/tree/hiroshima/develop" as string,
   externalLinks: {
     /** ★ 誤り報告フォーム（本家のフォームを流用せず、自前のものを用意すること） */
     report: "",
@@ -95,7 +97,8 @@ export const siteConfig = {
     /** 運営者名（個人名・団体名） */
     name: "まつき" as string,
     /** 問い合わせ先 URL（SNS アカウント・フォーム等） */
-    contactUrl: "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/issues" as string,
+    contactUrl:
+      "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/issues" as string,
     /** 利用規約の準拠法・管轄裁判所（第一審の専属的合意管轄） */
     jurisdiction: "広島地方裁判所" as string,
     /**
