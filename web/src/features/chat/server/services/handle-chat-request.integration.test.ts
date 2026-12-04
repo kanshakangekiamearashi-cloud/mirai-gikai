@@ -121,6 +121,35 @@ describe("handleChatRequest 統合テスト", () => {
       expect(receivedPromptNames[0]).toBe("bill-chat-system-normal");
     });
 
+    it("home のチャットは掲載データ一覧を添えてもストリーミングが返る", async () => {
+      const trackingPromptProvider = {
+        getPrompt: async () => ({
+          content: "ホームチャット用プロンプト",
+          metadata: "{}",
+        }),
+      };
+
+      const mockModel = createStreamMock(["テスト応答"]);
+      const messages = createTestMessages({
+        pageContext: { type: "home", bills: [] },
+      });
+
+      const response = await handleChatRequest({
+        messages,
+        userId: testUser.id,
+        deps: {
+          model: mockModel,
+          promptProvider: trackingPromptProvider,
+          buildDigest: async () =>
+            "## サイト掲載データ一覧\n- 令和8年第4回定例会：29件",
+        },
+      });
+
+      expect(response.status).toBe(200);
+      const content = await consumeResponseStream(response);
+      expect(content.length).toBeGreaterThan(0);
+    });
+
     it("pageContext.type が home の場合は top-chat-system プロンプトが選択される", async () => {
       const receivedPromptNames: string[] = [];
       const trackingPromptProvider = {
