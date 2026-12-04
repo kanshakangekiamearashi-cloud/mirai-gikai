@@ -281,7 +281,7 @@ export function ChatWindow({
                 ref={textareaRef}
                 onChange={handleInputChange}
                 value={input}
-                placeholder="わからないことをAIに質問する"
+                placeholder="議案の背景や用語をAIに質問する"
                 rows={1}
                 submitOnEnter={isDesktop}
                 // min-w-0, wrap-anywhere が無いと長文で親幅を押し広げてしまう

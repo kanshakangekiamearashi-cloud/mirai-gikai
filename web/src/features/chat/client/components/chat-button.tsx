@@ -147,7 +147,7 @@ export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
                     : undefined
                 }
               >
-                {isCompact ? "AIに質問" : "わからないことをAIに質問する"}
+                {isCompact ? "AIに質問" : "議案の背景や用語をAIに質問する"}
               </span>
               {!isCompact && (
                 <div className="relative w-10 h-10 rounded-[20px] bg-mirai-gradient flex items-center justify-center flex-shrink-0">
