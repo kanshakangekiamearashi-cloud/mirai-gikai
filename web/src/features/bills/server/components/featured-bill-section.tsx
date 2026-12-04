@@ -21,7 +21,7 @@ export function FeaturedBillSection({ bills }: FeaturedBillSectionProps) {
           注目の議案🔥
         </h2>
         <p className="text-xs font-medium text-mirai-text-secondary leading-[1.67]">
-          議会に上程された注目議案
+          市民の暮らしへの影響が大きいものを中心に、運営者が選んだ議案です
         </p>
       </div>
 
