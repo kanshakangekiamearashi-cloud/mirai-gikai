@@ -23,6 +23,7 @@ import {
   createPromptProvider,
   type PromptProvider,
 } from "@/lib/prompt";
+import { buildSiteDataDigest } from "./chat-digest";
 import { isWithinDailyCostLimit, recordChatUsage } from "./cost-tracker";
 import {
   checkSystemDailyCostLimit,
@@ -50,6 +51,8 @@ type ChatRequestParams = {
 export type HandleChatDeps = {
   promptProvider?: PromptProvider;
   model?: LanguageModel;
+  /** 掲載データ一覧の取得（未指定時は DB から取得。テストで差し替え可） */
+  buildDigest?: () => Promise<string | null>;
 };
 
 type ChatUsageMetadata =
@@ -116,6 +119,20 @@ export async function handleChatRequest({
     pageType
   );
 
+  // トップページのチャットには掲載データ一覧を添える。
+  // 取得に失敗した場合は一覧なしで従来どおり動作する。
+  let systemPromptWithDigest = systemPrompt;
+  if (pageType === "home") {
+    try {
+      const digest = await (deps?.buildDigest ?? buildSiteDataDigest)();
+      if (digest) {
+        systemPromptWithDigest = `${systemPrompt}\n\n${digest}`;
+      }
+    } catch (error) {
+      console.error("Failed to build site data digest:", error);
+    }
+  }
+
   // Build tools configuration
   const tools = buildTools(shouldSuggestInterview);
 
@@ -123,7 +140,7 @@ export async function handleChatRequest({
   try {
     const result = streamText({
       model,
-      system: systemPrompt,
+      system: systemPromptWithDigest,
       messages: await convertToModelMessages(messages),
       tools,
       onFinish: async (event) => {
