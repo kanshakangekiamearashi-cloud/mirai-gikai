@@ -25,7 +25,11 @@ export async function generateMetadata({
   }
 
   // bill_contentのsummaryがあればそれを使用、なければデフォルト値を使用
-  const description = bill.bill_content?.summary || "議案の詳細情報";
+  const baseDescription = bill.bill_content?.summary || "議案の詳細情報";
+  // 共有時の視認性のため、審議結果があれば説明文に含める
+  const description = bill.status_note
+    ? `${baseDescription}（審議結果: ${bill.status_note}）`
+    : baseDescription;
   const defaultOgpUrl = new URL("/ogp.jpg", env.webUrl).toString();
 
   // シェア用OGP画像（share_thumbnail_url > thumbnail_url > デフォルト）
@@ -72,10 +76,27 @@ export default async function BillDetailPage({ params }: BillDetailPageProps) {
     notFound();
   }
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Legislation",
+    name: billWithContent.name,
+    description: billWithContent.bill_content?.summary ?? undefined,
+    inLanguage: "ja",
+    datePublished: billWithContent.published_at ?? undefined,
+    url: new URL(routes.billDetail(billWithContent.id), env.webUrl).toString(),
+  };
+
   return (
-    <BillDetailLayout
-      bill={billWithContent}
-      currentDifficulty={currentDifficulty}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LDの埋め込みに必要
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <BillDetailLayout
+        bill={billWithContent}
+        currentDifficulty={currentDifficulty}
+      />
+    </>
   );
 }

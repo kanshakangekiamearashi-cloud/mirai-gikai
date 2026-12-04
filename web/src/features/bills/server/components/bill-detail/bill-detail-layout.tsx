@@ -10,7 +10,9 @@ import { BillDisclaimer } from "../../../client/components/bill-detail/bill-disc
 import { BillStatusProgress } from "../../../client/components/bill-detail/bill-status-progress";
 import { FactionStanceCard } from "../../../client/components/bill-detail/faction-stance-card";
 import type { BillWithContent } from "../../../shared/types";
+import { findAllCouncilSessions } from "@/features/council-sessions/server/repositories/council-session-repository";
 import { BillShareButtons } from "../share/bill-share-buttons";
+import { BillOfficialSources } from "./bill-official-sources";
 import { BillContent } from "./bill-content";
 import { BillDetailHeader } from "./bill-detail-header";
 
@@ -27,10 +29,13 @@ export async function BillDetailLayout({
     bill.status === "preparing" ||
     (bill.faction_stances && bill.faction_stances.length > 0);
 
-  const [interviewConfig, publicReportsResult] = await Promise.all([
+  const [interviewConfig, publicReportsResult, sessions] = await Promise.all([
     getInterviewConfig(bill.id),
     getPublicReportsByBillId(bill.id),
+    findAllCouncilSessions().catch(() => []),
   ]);
+  const session =
+    sessions.find((s) => s.id === bill.council_session_id) ?? null;
 
   return (
     <div className="container mx-auto pb-8 max-w-4xl">
@@ -89,6 +94,11 @@ export async function BillDetailLayout({
         {/* シェアボタン */}
         <div className="my-8">
           <BillShareButtons bill={bill} />
+        </div>
+
+        {/* 公式資料への導線と更新日 */}
+        <div className="my-8">
+          <BillOfficialSources bill={bill} session={session} />
         </div>
 
         {/* データの出典と免責事項 */}
