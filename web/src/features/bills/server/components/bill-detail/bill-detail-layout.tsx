@@ -57,7 +57,9 @@ export async function BillDetailLayout({
           hasInterviewConfig={
             siteConfig.features.aiInterview && interviewConfig != null
           }
-          opinionCount={publicReportsResult.totalCount}
+          opinionCount={
+            siteConfig.features.aiInterview ? publicReportsResult.totalCount : 0
+          }
         />
         <Container>
           {/* 議案ステータス進捗 */}
