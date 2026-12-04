@@ -374,10 +374,12 @@ function buildSystemPromptWithInterviewInstructions(
  * チャットで使用するツール一覧を構築
  */
 function buildTools(shouldSuggestInterview: boolean) {
-  // biome-ignore lint/suspicious/noExplicitAny: Google Search tool type incompatibility
-  const tools: Record<string, any> = {
-    web_search: google.tools.googleSearch({}),
-  };
+  // 広島市版では Web 検索（Google Search Grounding）を使わない。
+  // Grounding は無料枠が 0 で、ツールを付けるだけで全リクエストが
+  // 429 (quota exceeded) になるため。サイト掲載データのみで回答する
+  // （東広島市版チャットと同じ方針）。
+  // biome-ignore lint/suspicious/noExplicitAny: ツール型の互換性のため
+  const tools: Record<string, any> = {};
 
   if (shouldSuggestInterview) {
     tools[SUGGEST_INTERVIEW_TOOL_NAME] = tool({
