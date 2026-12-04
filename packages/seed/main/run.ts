@@ -653,35 +653,47 @@ async function seedMinutesArchive(
   }
 
   console.log("🏛️  Inserting committee meetings...");
-  const { data: meetings, error: meetingsError } = await supabase
-    .from("committee_meetings")
-    .insert(withCommitteeIds(committeeMeetings, insertedCommittees))
-    .select("id");
-  if (meetingsError || !meetings) {
-    throw new Error(
-      `Failed to insert committee meetings: ${meetingsError?.message}`
-    );
-  }
+  // 広島市版: 委員会会議の検証済みデータが無い（committeeMeetings が空）場合は
+  // 投入自体をスキップする。データがある地域版では従来どおり投入する。
+  let meetings: { id: string }[] = [];
+  let topics: { id: string }[] | null = null;
+  if (committeeMeetings.length > 0) {
+    const { data: insertedMeetings, error: meetingsError } = await supabase
+      .from("committee_meetings")
+      .insert(withCommitteeIds(committeeMeetings, insertedCommittees))
+      .select("id");
+    if (meetingsError || !insertedMeetings) {
+      throw new Error(
+        `Failed to insert committee meetings: ${meetingsError?.message}`
+      );
+    }
+    meetings = insertedMeetings;
 
-  const { data: topics, error: topicsError } = await supabase
-    .from("committee_meeting_topics")
-    .insert(createCommitteeMeetingTopics(meetings.map((m) => m.id)))
-    .select("id");
-  if (topicsError) {
-    throw new Error(
-      `Failed to insert committee meeting topics: ${topicsError.message}`
-    );
+    const { data: insertedTopics, error: topicsError } = await supabase
+      .from("committee_meeting_topics")
+      .insert(createCommitteeMeetingTopics(meetings.map((m) => m.id)))
+      .select("id");
+    if (topicsError) {
+      throw new Error(
+        `Failed to insert committee meeting topics: ${topicsError.message}`
+      );
+    }
+    topics = insertedTopics;
   }
 
   console.log("🎤 Inserting press conferences...");
-  const { data: conferences, error: conferencesError } = await supabase
-    .from("press_conferences")
-    .insert(pressConferences)
-    .select("id");
-  if (conferencesError || !conferences) {
-    throw new Error(
-      `Failed to insert press conferences: ${conferencesError?.message}`
-    );
+  // 広島市版: 記者会見の検証済みデータが無い（pressConferences が空）場合は
+  // 投入自体をスキップする。データがある地域版では従来どおり投入する。
+  let conferences: { id: string }[] = [];
+  if (pressConferences.length > 0) {
+    const { data: insertedConferences, error: conferencesError } =
+      await supabase.from("press_conferences").insert(pressConferences).select("id");
+    if (conferencesError || !insertedConferences) {
+      throw new Error(
+        `Failed to insert press conferences: ${conferencesError?.message}`
+      );
+    }
+    conferences = insertedConferences;
   }
 
   let itemCount = 0;
