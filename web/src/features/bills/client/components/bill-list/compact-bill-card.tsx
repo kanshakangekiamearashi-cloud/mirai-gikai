@@ -27,6 +27,11 @@ export function CompactBillCard({ bill, className }: CompactBillCardProps) {
           <h3 className="font-bold text-[15px] leading-[1.6] line-clamp-2">
             {displayTitle}
           </h3>
+          {displayTitle !== bill.name && (
+            <p className="text-xs text-muted-foreground leading-[1.5]">
+              {bill.name}
+            </p>
+          )}
           <div className="flex items-center gap-3">
             <BillStatusBadge status={bill.status} className="w-fit" />
             {bill.published_at && (

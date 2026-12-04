@@ -3,7 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { filterBillsByKeyword } from "@/features/bills/shared/utils/keyword-search";
 import { Card, CardContent } from "@/components/ui/card";
 import type {
   BillTag,
@@ -95,6 +98,7 @@ export function BillListWithStatusFilter({
   const [activeStatusFilter, setActiveStatusFilter] =
     useState<StatusFilterType>("all");
   const [activeTagId, setActiveTagId] = useState<string | null>(initialTagId);
+  const [keyword, setKeyword] = useState("");
 
   const uniqueTags = useMemo(
     () => getUniqueTags(bills, comingSoonBills),
@@ -103,16 +107,18 @@ export function BillListWithStatusFilter({
 
   const filteredBills = useMemo(() => {
     const byStatus = filterBillsByStatus(bills, activeStatusFilter);
-    return filterByTag(byStatus, activeTagId);
-  }, [bills, activeStatusFilter, activeTagId]);
+    const byTag = filterByTag(byStatus, activeTagId);
+    return filterBillsByKeyword(byTag, keyword);
+  }, [bills, activeStatusFilter, activeTagId, keyword]);
 
   const filteredComingSoon = useMemo(() => {
     const byStatus = filterComingSoonByStatus(
       comingSoonBills,
       activeStatusFilter
     );
-    return filterByTag(byStatus, activeTagId);
-  }, [comingSoonBills, activeStatusFilter, activeTagId]);
+    const byTag = filterByTag(byStatus, activeTagId);
+    return filterBillsByKeyword(byTag, keyword);
+  }, [comingSoonBills, activeStatusFilter, activeTagId, keyword]);
 
   const statusFilters: {
     key: StatusFilterType;
@@ -129,6 +135,19 @@ export function BillListWithStatusFilter({
 
   return (
     <div className="flex flex-col gap-4">
+      {/* キーワード検索 */}
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type="search"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="議案を検索（番号・件名・キーワード）"
+          aria-label="議案をキーワードで検索"
+          className="pl-9"
+        />
+      </div>
+
       {/* ステータスフィルターボタン */}
       <div className="flex flex-wrap gap-3">
         {statusFilters.map((filter) => (
