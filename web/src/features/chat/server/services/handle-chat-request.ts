@@ -97,7 +97,7 @@ export async function handleChatRequest({
   // Model configuration
   // 広島市版では有料の Vercel AI Gateway を使わず、Google AI Studio の
   // 無料枠（GOOGLE_GENERATIVE_AI_API_KEY）で Gemini を直接使う。
-  const model = deps?.model ?? google("gemini-2.5-flash");
+  const model = deps?.model ?? google("gemini-3.5-flash-lite");
   const modelName =
     typeof model === "string" ? model : (model.modelId ?? "unknown");
 
