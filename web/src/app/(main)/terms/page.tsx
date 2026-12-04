@@ -23,7 +23,11 @@ export default function TermsPage() {
     >
       <Container className="space-y-10">
         <LegalParagraph className="text-right">
-          最終更新日：2026年3月24日
+          最終更新日：2026年12月5日
+        </LegalParagraph>
+        <LegalParagraph className="text-right text-sm">
+          ※
+          AIインタビュー機能は現在提供していないため、同機能に関する条項は適用されません。
         </LegalParagraph>
 
         <LegalParagraph>
