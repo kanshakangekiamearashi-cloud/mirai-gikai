@@ -66,7 +66,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   /** globals.css の --primary と揃えること（FORK_GUIDELINES 4. カラーテーマの変更） */
   themeColor: "#175c3a",
 };
