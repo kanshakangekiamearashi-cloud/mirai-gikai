@@ -50,6 +50,9 @@ export function CouncilSessionBillList({
         <p className="text-xs font-medium text-mirai-text">
           {sessionDescription}
         </p>
+        <p className="text-xs text-muted-foreground">
+          議案番号順に並んでいます
+        </p>
       </div>
 
       {/* フィルター付き議案リスト（coming soon含む） */}

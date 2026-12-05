@@ -2,6 +2,10 @@ import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import type { MiraiStance } from "../../shared/types";
+import {
+  compareBillsByNumber,
+  compareBillsByPublishedAtDesc,
+} from "../../shared/utils/bill-sort";
 
 // ============================================================
 // Bills
@@ -39,7 +43,8 @@ export async function findPublishedBillsWithContents(
     throw new Error(`Failed to fetch bills: ${error.message}`);
   }
 
-  return data;
+  // 提出日の新しい順を基本に、同日内は議案番号順で安定させる
+  return data.sort(compareBillsByPublishedAtDesc);
 }
 
 /**
@@ -224,9 +229,7 @@ export async function findPublishedBillsByDietSession(
     )
     .eq("council_session_id", councilSessionId)
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel)
-    .order("status_order", { ascending: true })
-    .order("published_at", { ascending: false });
+    .eq("bill_contents.difficulty_level", difficultyLevel);
 
   if (error) {
     throw new Error(
@@ -234,7 +237,8 @@ export async function findPublishedBillsByDietSession(
     );
   }
 
-  return data;
+  // 会期内の議案一覧は議案番号順（公式の会議結果と同じ並び）にそろえる
+  return data.sort(compareBillsByNumber);
 }
 
 /**
@@ -265,17 +269,15 @@ export async function findPreviousSessionBills(
     )
     .eq("council_session_id", councilSessionId)
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel)
-    .order("status_order", { ascending: true })
-    .order("published_at", { ascending: false })
-    .limit(limit);
+    .eq("bill_contents.difficulty_level", difficultyLevel);
 
   if (error) {
     console.error("Failed to fetch previous session bills:", error);
     return [];
   }
 
-  return data ?? [];
+  // 会期内の議案一覧と同じく議案番号順にそろえてから件数を絞る
+  return (data ?? []).sort(compareBillsByNumber).slice(0, limit);
 }
 
 /**
@@ -377,7 +379,10 @@ export async function findPublishedBillsByTag(
     return null;
   }
 
-  return data;
+  // タグ内でも議案番号順にそろえる（取得順は不定のため）
+  return data.sort((a, b) =>
+    compareBillsByNumber(a.bills, b.bills)
+  );
 }
 
 /**
@@ -426,7 +431,8 @@ export async function findFeaturedBillsWithContents(
     return [];
   }
 
-  return data ?? [];
+  // 提出日の新しい順を基本に、同日内は議案番号順で安定させる
+  return (data ?? []).sort(compareBillsByPublishedAtDesc);
 }
 
 // ============================================================
