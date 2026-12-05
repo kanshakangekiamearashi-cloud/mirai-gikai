@@ -11,6 +11,7 @@ import { BillStatusBadge } from "../../../client/components/bill-list/bill-statu
 import { BillTag } from "../../../client/components/bill-list/bill-tag";
 import { getBillShareData } from "../../../client/utils/share";
 import type { BillWithContent } from "../../../shared/types";
+import { extractBillOverview } from "../../../shared/utils/bill-overview";
 
 interface BillDetailHeaderProps {
   bill: BillWithContent;
@@ -24,7 +25,10 @@ export async function BillDetailHeader({
   opinionCount,
 }: BillDetailHeaderProps) {
   const displayTitle = bill.bill_content?.title;
-  const displaySummary = bill.bill_content?.summary;
+  // 概要がある議案では、要約文の代わりに概要をヘッダーに表示する
+  const displaySummary =
+    extractBillOverview(bill.bill_content?.content) ??
+    bill.bill_content?.summary;
 
   const { shareUrl, shareMessage, thumbnailUrl } = await getBillShareData(bill);
 
@@ -61,7 +65,9 @@ export async function BillDetailHeader({
 
       <div className="px-4 pb-8">
         {displaySummary && (
-          <p className="mb-4 leading-relaxed">{displaySummary}</p>
+          <p className="mb-4 leading-relaxed whitespace-pre-line">
+            {displaySummary}
+          </p>
         )}
 
         {/* タグ表示 */}
