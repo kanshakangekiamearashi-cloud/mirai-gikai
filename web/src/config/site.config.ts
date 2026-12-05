@@ -98,7 +98,7 @@ export const siteConfig = {
     name: "まつき" as string,
     /** 問い合わせ先 URL（SNS アカウント・フォーム等） */
     contactUrl:
-      "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/issues" as string,
+      "https://docs.google.com/forms/d/e/1FAIpQLSeAzZ1tmLsARFSDhpuxXT4U0h5M4GGDortNzOLTXbrmiV5Hsw/viewform" as string,
     /** 利用規約の準拠法・管轄裁判所（第一審の専属的合意管轄） */
     jurisdiction: "広島地方裁判所" as string,
     /**
