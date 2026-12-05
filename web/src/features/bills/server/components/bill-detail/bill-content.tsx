@@ -1,5 +1,6 @@
 import { parseMarkdown } from "@/lib/markdown";
 import type { BillWithContent } from "../../../shared/types";
+import { removeBillOverviewSection } from "../../../shared/utils/bill-overview";
 
 interface BillContentProps {
   bill: BillWithContent;
@@ -12,7 +13,14 @@ export async function BillContent({ bill }: BillContentProps) {
     return null;
   }
 
-  const content = await parseMarkdown(markdownContent);
+  // 概要はヘッダーに表示するため、本文からは取り除く
+  const bodyContent = removeBillOverviewSection(markdownContent);
+
+  if (!bodyContent) {
+    return null;
+  }
+
+  const content = await parseMarkdown(bodyContent);
 
   return (
     <div
