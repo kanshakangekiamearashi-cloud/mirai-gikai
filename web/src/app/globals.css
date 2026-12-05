@@ -240,6 +240,13 @@
     outline-offset: 2px;
   }
 
+  html,
+  body {
+    /* スマートフォンで横スクロールが発生しないようにする */
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-background text-foreground;
   }
