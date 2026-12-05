@@ -618,7 +618,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-09-25",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -630,7 +630,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-09-25",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -642,7 +642,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "支障なしと決定",
-    "published_at": null,
+    "published_at": "2026-09-25",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -654,7 +654,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-09-25",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -666,7 +666,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "rejected",
     "status_note": "否決",
-    "published_at": null,
+    "published_at": "2026-09-25",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -678,7 +678,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-09-25",
     "publish_status": "published",
     "is_featured": true,
     "pdf_url": null
@@ -1314,7 +1314,7 @@ export const bills: BillInsert[] = [
     "committee_id": "80ba8c45-d33b-5d2c-87e2-5d1e7e0281a3",
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-02-13",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1326,7 +1326,7 @@ export const bills: BillInsert[] = [
     "committee_id": "80ba8c45-d33b-5d2c-87e2-5d1e7e0281a3",
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-02-13",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1338,7 +1338,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-03-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1350,7 +1350,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-03-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1362,7 +1362,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-03-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1374,7 +1374,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "支障なしと決定",
-    "published_at": null,
+    "published_at": "2026-03-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1386,7 +1386,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-03-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1398,7 +1398,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-03-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1902,7 +1902,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1914,7 +1914,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1926,7 +1926,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1938,7 +1938,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "同意",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1950,7 +1950,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1962,7 +1962,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1974,7 +1974,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1986,7 +1986,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -1998,7 +1998,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "rejected",
     "status_note": "否決",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
@@ -2010,7 +2010,7 @@ export const bills: BillInsert[] = [
     "committee_id": null,
     "status": "approved",
     "status_note": "原案可決",
-    "published_at": null,
+    "published_at": "2026-06-26",
     "publish_status": "published",
     "is_featured": false,
     "pdf_url": null
