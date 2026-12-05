@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { siteConfig } from "@/config/site.config";
 import { formatDateJST } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
+import { extractBillOverview } from "../../../shared/utils/bill-overview";
 import { BillStatusBadge } from "./bill-status-badge";
 import { BillTag } from "./bill-tag";
 
@@ -13,7 +14,10 @@ interface BillCardProps {
 
 export function BillCard({ bill }: BillCardProps) {
   const displayTitle = bill.bill_content?.title;
-  const summary = bill.bill_content?.summary;
+  // 概要がある議案では、要約文の代わりに概要を表示する
+  const summary =
+    extractBillOverview(bill.bill_content?.content) ??
+    bill.bill_content?.summary;
 
   return (
     <Card className="border border-black hover:bg-muted/50 transition-colors relative overflow-hidden max-w-[634px]">
@@ -65,7 +69,7 @@ export function BillCard({ bill }: BillCardProps) {
               <RubySafeLineClamp
                 text={summary}
                 maxLength={132}
-                lineClamp={4}
+                lineClamp={3}
                 className="text-sm leading-relaxed"
               />
               {/* タグ表示 */}
