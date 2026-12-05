@@ -12,13 +12,16 @@ import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
 import type { BillWithContent } from "@/features/bills/shared/types";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { siteConfig } from "@/config/site.config";
+import { PastSessionsSection } from "@/features/council-sessions/server/components/past-sessions-section";
 import { getCurrentCouncilSession } from "@/features/council-sessions/server/loaders/get-current-council-session";
+import { getSessionsWithBillCounts } from "@/features/council-sessions/server/loaders/get-sessions-with-bill-counts";
 import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
 import { getJapanTime } from "@/lib/utils/date";
 
 export default async function Home() {
   const { billsByTag, featuredBills, previousSessionData, activeSessionSlug } =
     await loadHomeData();
+  const sessionsWithCounts = await getSessionsWithBillCounts().catch(() => []);
 
   // ゆくゆくタグ機能がマージされたらBFFに統合する
   const [currentSession, currentDifficulty] = await Promise.all([
@@ -72,6 +75,11 @@ export default async function Home() {
           </Container>
         </div>
       )}
+
+      {/* 過去の会期一覧 */}
+      <Container className="py-10">
+        <PastSessionsSection sessions={sessionsWithCounts} />
+      </Container>
 
       <Container>
         {/* このサービスについて セクション */}
