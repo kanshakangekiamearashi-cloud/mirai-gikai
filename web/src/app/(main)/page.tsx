@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { AboutThisEdition } from "@/components/top/about-this-edition";
@@ -23,10 +24,21 @@ import { getPastCouncilSessionEntries } from "@/features/council/server/loaders/
 import { CurrentDietSession } from "@/features/diet-sessions/client/components/current-diet-session";
 import { getCurrentDietSession } from "@/features/diet-sessions/server/loaders/get-current-diet-session";
 import { getLatestClosedDietSession } from "@/features/diet-sessions/server/loaders/get-latest-closed-diet-session";
+import { routes } from "@/lib/routes";
 import { getJapanTime } from "@/lib/utils/date";
 
 /** カテゴリタブの「注目」から飛ばす先。 */
 const FEATURED_ANCHOR = "featured";
+
+/** トップページのメタ情報（タイトル・説明はレイアウトのサイト既定値を使う） */
+export const metadata: Metadata = {
+  alternates: {
+    canonical: routes.home(),
+  },
+  openGraph: {
+    url: routes.home(),
+  },
+};
 
 export default async function Home() {
   const japanTime = getJapanTime();
@@ -90,6 +102,13 @@ export default async function Home() {
         closedSession={latestClosedSession}
         now={japanTime}
       />
+
+      {/* 非公式・個人運営の短い注記（フッターと末尾の説明だけでなく冒頭にも出す） */}
+      <Container>
+        <p className="pt-4 text-center text-xs font-medium text-mirai-text-secondary">
+          このサイトは、政党「チームみらい」とは無関係の、非公式・個人運営のサイトです。
+        </p>
+      </Container>
 
       {/* 会期の収録（議案・一般質問・議員名簿）への入口 */}
       {entrySession && entrySlug && sessionSummary && (

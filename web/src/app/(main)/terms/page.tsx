@@ -13,6 +13,9 @@ import { routes } from "@/lib/routes";
 export const metadata: Metadata = {
   title: "利用規約 | みらい議会",
   description: "みらい議会の利用規約",
+  alternates: {
+    canonical: routes.terms(),
+  },
 };
 
 export default function TermsPage() {

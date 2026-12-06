@@ -33,4 +33,15 @@ describe("DifficultySelector", () => {
       screen.getByRole("switch", { name: "説明をもっと詳しく" })
     ).toBeChecked();
   });
+
+  it("スイッチの役割を説明する文が aria-describedby で結び付いている", () => {
+    render(<DifficultySelector currentLevel="normal" />);
+    const toggle = screen.getByRole("switch", {
+      name: "説明をもっと詳しく",
+    });
+    const descId = toggle.getAttribute("aria-describedby");
+    expect(descId).toBeTruthy();
+    const desc = document.getElementById(descId as string);
+    expect(desc?.textContent).toContain("議案の説明が詳しい文面に切り替わり");
+  });
 });

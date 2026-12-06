@@ -28,6 +28,14 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: `${session.name}の一般質問 | みらい議会`,
     description: `${session.name}で行われた一般質問と答弁要旨の一覧です。`,
+    alternates: {
+      canonical: routes.sessionQuestions(slug),
+    },
+    openGraph: {
+      title: `${session.name}の一般質問 | みらい議会`,
+      description: `${session.name}で行われた一般質問と答弁要旨の一覧です。`,
+      url: routes.sessionQuestions(slug),
+    },
   };
 }
 

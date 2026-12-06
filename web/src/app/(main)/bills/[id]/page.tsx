@@ -43,6 +43,7 @@ export async function generateMetadata({
     openGraph: {
       title: bill.name,
       description: description,
+      url: routes.billDetail(bill.id),
       type: "article",
       publishedTime: bill.submitted_date ?? undefined,
       modifiedTime: bill.updated_at,

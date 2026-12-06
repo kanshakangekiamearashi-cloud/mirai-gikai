@@ -28,6 +28,14 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: `${session.name}の議案一覧 | みらい議会`,
     description: `${session.name}（${session.start_date}〜${session.end_date}）に提出された議案の一覧です。`,
+    alternates: {
+      canonical: routes.sessionBills(slug),
+    },
+    openGraph: {
+      title: `${session.name}の議案一覧 | みらい議会`,
+      description: `${session.name}（${session.start_date}〜${session.end_date}）に提出された議案の一覧です。`,
+      url: routes.sessionBills(slug),
+    },
   };
 }
 

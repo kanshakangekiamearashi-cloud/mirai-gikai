@@ -74,12 +74,17 @@ export function DifficultySelector({
         <span className="hidden md:inline-block">説明をもっと</span>
         詳しく
       </span>
+      {/* スイッチの役割（何が切り替わるか）を支援技術向けに補う */}
+      <span id={`${uniqueId}-difficulty-desc`} className="sr-only">
+        オンにすると、議案の説明が詳しい文面に切り替わります。オフのときは、やさしい文面です。
+      </span>
       <Switch
         id={`${uniqueId}-difficulty-toggle`}
         checked={selectedLevel === "hard"}
         onCheckedChange={handleToggle}
         disabled={isChanging}
         aria-label="説明をもっと詳しく"
+        aria-describedby={`${uniqueId}-difficulty-desc`}
       />
     </div>
   );

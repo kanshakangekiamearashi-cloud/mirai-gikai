@@ -12,6 +12,9 @@ import { routes } from "@/lib/routes";
 export const metadata: Metadata = {
   title: "プライバシーポリシー | みらい議会",
   description: "みらい議会のプライバシーポリシー",
+  alternates: {
+    canonical: routes.privacy(),
+  },
 };
 
 export default function PrivacyPage() {

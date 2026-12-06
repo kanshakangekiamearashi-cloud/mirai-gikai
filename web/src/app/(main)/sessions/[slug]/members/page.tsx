@@ -28,6 +28,14 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: `${session.name}の議員名簿 | みらい議会`,
     description: `${session.name}時点の議員名簿（会派別）です。`,
+    alternates: {
+      canonical: routes.sessionMembers(slug),
+    },
+    openGraph: {
+      title: `${session.name}の議員名簿 | みらい議会`,
+      description: `${session.name}時点の議員名簿（会派別）です。`,
+      url: routes.sessionMembers(slug),
+    },
   };
 }
 
