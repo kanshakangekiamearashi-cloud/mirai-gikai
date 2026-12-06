@@ -82,6 +82,12 @@ export function BillCard({ bill }: BillCardProps) {
                   )}
                 </div>
               </div>
+              {/* 注目の議案に選ばれた理由（データから導けた場合のみ） */}
+              {bill.notable_reason && (
+                <p className="text-xs font-medium text-mirai-text-secondary">
+                  注目の理由：{bill.notable_reason}
+                </p>
+              )}
               {summary && summary !== heading && (
                 <RubySafeLineClamp
                   text={summary}

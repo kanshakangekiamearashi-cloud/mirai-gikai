@@ -70,6 +70,12 @@ export function CompactBillCard({
               </span>
             )}
           </div>
+          {/* 注目の議案に選ばれた理由（データから導けた場合のみ） */}
+          {bill.notable_reason && (
+            <p className="text-xs font-medium text-mirai-text-secondary">
+              注目の理由：{bill.notable_reason}
+            </p>
+          )}
           {/* 見出しはやさしい一文、添えに正式な件名を出す。
               難易度要約は見出しと違うときだけ出す（ふつうでは見出しと
               同じ文になるため、難しいの「審議結果：…」のときだけ残る）。 */}

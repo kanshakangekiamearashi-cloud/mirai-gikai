@@ -74,6 +74,12 @@ export type BillWithContent = Bill & {
    * ローダーが plain_summary とあわせて付与する。
    */
   plain_lead?: string | null;
+  /**
+   * 「注目の議案」に選ばれた理由（賛否が分かれた／委員会で質疑があった）。
+   * getNotableBills がデータから導けた場合のみ付与し、カードに理由として出す。
+   * 選定対象でない議案・理由を導けない議案では未設定のままにする。
+   */
+  notable_reason?: string | null;
   mirai_stance?: MiraiStance;
   tags: BillTag[];
   featured_tag?: FeaturedTag;
