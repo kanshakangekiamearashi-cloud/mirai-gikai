@@ -25,16 +25,16 @@ describe("toBillStatusGroup", () => {
     expect(toBillStatusGroup("preparing")).toBe("waiting");
   });
 
-  it("成立と否決はそのまま", () => {
+  it("議決済みと否決はそのまま", () => {
     expect(toBillStatusGroup("enacted")).toBe("enacted");
     expect(toBillStatusGroup("rejected")).toBe("rejected");
   });
 
-  it("報告は専用グループ（成立に混ぜない）", () => {
+  it("報告は専用グループ（議決済みに混ぜない）", () => {
     expect(toBillStatusGroup("reported")).toBe("reported");
   });
 
-  it("撤回承認は専用グループ（審議中・成立に混ぜない）", () => {
+  it("撤回承認は専用グループ（審議中・議決済みに混ぜない）", () => {
     expect(toBillStatusGroup("withdrawn")).toBe("withdrawn");
   });
 });

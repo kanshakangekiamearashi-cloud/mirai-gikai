@@ -10,8 +10,23 @@ describe("getCardStatusLabel", () => {
     expect(getCardStatusLabel(status)).toBe(expected);
   });
 
-  it("enacted → 議案成立", () => {
-    expect(getCardStatusLabel("enacted")).toBe("議案成立");
+  it("enacted → 種別ラベル（名称なしは「可決」）", () => {
+    expect(getCardStatusLabel("enacted")).toBe("可決");
+  });
+
+  it("enacted は正式名称の種別でラベルが変わる", () => {
+    expect(
+      getCardStatusLabel("enacted", "同意案第1号 委員の選任の同意について")
+    ).toBe("同意");
+    expect(
+      getCardStatusLabel(
+        "enacted",
+        "議案第155号 令和7年度東広島市歳入歳出決算の認定について"
+      )
+    ).toBe("認定");
+    expect(
+      getCardStatusLabel("enacted", "承認案第1号 専決処分の承認について")
+    ).toBe("承認");
   });
 
   it("rejected → 否決", () => {

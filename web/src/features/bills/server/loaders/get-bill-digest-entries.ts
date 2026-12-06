@@ -47,7 +47,8 @@ const _getCachedBillDigestEntries = unstable_cache(
         id: row.id,
         name: row.name,
         plainHeading: content?.summary ?? null,
-        statusLabel: row.status_note ?? getCardStatusLabel(row.status),
+        statusLabel:
+          row.status_note ?? getCardStatusLabel(row.status, row.name),
         referredCommittee: facts.referredCommittee,
         voteBreakdown: facts.voteBreakdown,
         numericHighlights: facts.numericHighlights,

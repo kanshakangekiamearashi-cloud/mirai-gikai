@@ -69,7 +69,11 @@ export function BillCard({ bill }: BillCardProps) {
               )}
               <div className="flex flex-row gap-4">
                 <div className="flex gap-1.5">
-                  <BillStatusBadge status={bill.status} className="w-fit" />
+                  <BillStatusBadge
+                    status={bill.status}
+                    billName={bill.name}
+                    className="w-fit"
+                  />
                   <BillProposalTypeBadge proposalType={bill.proposal_type} />
                 </div>
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">

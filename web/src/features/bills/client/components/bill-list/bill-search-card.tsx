@@ -59,7 +59,11 @@ export function BillSearchCard({ bill }: { bill: BillWithContent }) {
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex gap-1.5">
-                <BillStatusBadge status={bill.status} className="w-fit" />
+                <BillStatusBadge
+                  status={bill.status}
+                  billName={bill.name}
+                  className="w-fit"
+                />
                 <BillProposalTypeBadge proposalType={bill.proposal_type} />
               </div>
               {bill.submitted_date && (

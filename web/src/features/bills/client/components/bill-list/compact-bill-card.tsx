@@ -8,6 +8,7 @@ import {
   getBillHeading,
   getBillSubTitle,
 } from "../../../shared/utils/bill-display";
+import { getEnactedOutcomeLabel } from "../../../shared/utils/bill-status-label";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
 import { BillProposalTypeBadge } from "./bill-proposal-type-badge";
 import { BillStatusBadge } from "./bill-status-badge";
@@ -35,7 +36,8 @@ export function CompactBillCard({
   const heading = getBillHeading(bill);
   const subTitle = getBillSubTitle(bill);
   const summary = bill.bill_content?.summary;
-  const statusLabel = bill.status === "enacted" ? "成立" : "提出";
+  const statusLabel =
+    bill.status === "enacted" ? getEnactedOutcomeLabel(bill.name) : "提出";
 
   return (
     <Card
@@ -55,7 +57,11 @@ export function CompactBillCard({
           </h3>
           <div className="flex items-center gap-3">
             <div className="flex gap-1.5">
-              <BillStatusBadge status={bill.status} className="w-fit" />
+              <BillStatusBadge
+                status={bill.status}
+                billName={bill.name}
+                className="w-fit"
+              />
               <BillProposalTypeBadge proposalType={bill.proposal_type} />
             </div>
             {bill.submitted_date && (

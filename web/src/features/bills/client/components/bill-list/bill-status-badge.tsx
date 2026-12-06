@@ -7,13 +7,19 @@ import {
 
 interface BillStatusBadgeProps {
   status: BillStatusEnum;
+  /** 議決済みラベルを種別（可決・認定・同意など）に変換するための正式名称 */
+  billName?: string | null;
   className?: string;
 }
 
-export function BillStatusBadge({ status, className }: BillStatusBadgeProps) {
+export function BillStatusBadge({
+  status,
+  billName,
+  className,
+}: BillStatusBadgeProps) {
   return (
     <Badge variant={getStatusVariant(status)} className={className}>
-      {getCardStatusLabel(status)}
+      {getCardStatusLabel(status, billName)}
     </Badge>
   );
 }

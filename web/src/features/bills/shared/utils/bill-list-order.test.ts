@@ -66,7 +66,7 @@ describe("sortByBillListOrder", () => {
     expect(ids(result)).toEqual(["b139", "b147", "b150"]);
   });
 
-  it("ステータスのグループ分けは変えない（成立が報告より前）", () => {
+  it("ステータスのグループ分けは変えない（議決済みが報告より前）", () => {
     const result = sortByBillListOrder([
       bill("r14", "報告第14号 専決処分の報告について", { status: "reported" }),
       bill("b156", "議案第156号 決算の認定について"),
