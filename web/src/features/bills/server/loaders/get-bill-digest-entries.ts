@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import type { CouncilBillDigestEntry } from "@/features/council/shared/types";
+import { toJstIsoDate } from "@/features/council/shared/utils/format-jst-iso-date";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { routes } from "@/lib/routes";
 import { SITE_ORIGIN } from "@/lib/site-origin";
@@ -49,6 +50,8 @@ const _getCachedBillDigestEntries = unstable_cache(
         plainHeading: content?.summary ?? null,
         statusLabel:
           row.status_note ?? getCardStatusLabel(row.status, row.name),
+        submittedDate: toJstIsoDate(row.submitted_date),
+        decisionDate: toJstIsoDate(row.decision_date),
         referredCommittee: facts.referredCommittee,
         voteBreakdown: facts.voteBreakdown,
         numericHighlights: facts.numericHighlights,

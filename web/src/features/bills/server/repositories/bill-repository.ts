@@ -357,7 +357,7 @@ export async function findPublishedBillsByDietSession(
 /** チャット用ダイジェストに必要な議案の最小カラム */
 export type BillDigestRow = Pick<
   Bill,
-  "id" | "name" | "status" | "status_note" | "submitted_date"
+  "id" | "name" | "status" | "status_note" | "submitted_date" | "decision_date"
 >;
 
 /**
@@ -373,7 +373,7 @@ export async function findPublishedBillDigestRowsByDietSession(
 
   const { data, error } = await supabase
     .from("bills")
-    .select("id, name, status, status_note, submitted_date")
+    .select("id, name, status, status_note, submitted_date, decision_date")
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
     .order("status_order", { ascending: true })

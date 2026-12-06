@@ -96,6 +96,10 @@ export type CouncilBillDigestEntry = {
   plainHeading: string | null;
   /** 審議結果・ステータスの表示文言（status_note を優先し、無ければステータスのラベル） */
   statusLabel: string;
+  /** 提出日（JST の暦日、YYYY-MM-DD）。記録が無い場合は null */
+  submittedDate: string | null;
+  /** 議決日（JST の暦日、YYYY-MM-DD）。報告など議決対象外は null */
+  decisionDate: string | null;
   /** 付託委員会（本文の「付託委員会」節から抽出）。記録が無い場合は null */
   referredCommittee: string | null;
   /** 賛否の内訳（「賛成26・反対1・欠席1」）。人数の併記が無い場合は null */

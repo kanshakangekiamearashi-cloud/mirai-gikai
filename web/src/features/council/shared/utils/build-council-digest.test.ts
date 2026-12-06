@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { validateChatAnswer } from "@/features/chat/server/utils/validate-chat-answer";
 import type {
   CouncilBillDigestEntry,
   CouncilCommitteeDigestEntry,
@@ -295,6 +296,8 @@ function makeBill(
     name: "議案第1号 テスト条例の一部改正について",
     plainHeading: "テスト条例の一部を変える議案",
     statusLabel: "原案可決",
+    submittedDate: null,
+    decisionDate: null,
     referredCommittee: null,
     voteBreakdown: null,
     numericHighlights: null,
@@ -404,6 +407,69 @@ describe("buildMultiSessionCouncilDigest", () => {
     expect(plainLine).not.toContain("付託：");
     expect(plainLine).not.toContain("賛否：");
     expect(plainLine).not.toContain("数値：");
+  });
+
+  it("議案の提出日・議決日は記録がある場合だけ断片を足す", () => {
+    const digest = buildMultiSessionCouncilDigest(
+      [
+        makeSessionData({
+          bills: [
+            makeBill({
+              submittedDate: "2026-06-08",
+              decisionDate: "2026-06-25",
+            }),
+            makeBill({
+              name: "報告第2号 専決処分の報告について",
+              plainHeading: null,
+              statusLabel: "報告（議決対象外）",
+              submittedDate: "2026-06-08",
+              decisionDate: null,
+            }),
+          ],
+        }),
+      ],
+      []
+    );
+
+    expect(digest).toContain("｜提出：2026-06-08｜議決：2026-06-25｜詳細：");
+    const reportLine = digest
+      .split("\n")
+      .find((line) => line.startsWith("- 報告第2号"));
+    expect(reportLine).toContain("提出：2026-06-08");
+    expect(reportLine).not.toContain("議決：");
+  });
+
+  it("ダイジェストの日付はバリデータの事実集合と整合する", () => {
+    const digest = buildMultiSessionCouncilDigest(
+      [
+        makeSessionData({
+          bills: [
+            makeBill({
+              submittedDate: "2026-06-08",
+              decisionDate: "2026-06-25",
+            }),
+          ],
+        }),
+      ],
+      []
+    );
+
+    expect(digest).toContain("提出：2026-06-08");
+    expect(digest).toContain("議決：2026-06-25");
+    // モデルがその日付を日本語表記で答えた場合、extractDates で拾え、
+    // DB 由来の事実集合に含まれる（= バリデータに止められない）。
+    // getChatValidationFacts は同じ +9 時間シフトで DB の日付を事実集合に入れる。
+    const facts = {
+      amountsYen: new Set<number>(),
+      dates: new Set(["2026-06-08", "2026-06-25"]),
+      billResults: new Map<string, ReadonlySet<string>>(),
+    };
+    expect(validateChatAnswer("議決日は2026年6月25日です。", facts).ok).toBe(
+      true
+    );
+    expect(validateChatAnswer("議決日は2026年6月26日です。", facts).ok).toBe(
+      false
+    );
   });
 
   it("一般質問には質問日・出典つき要旨・詳細答弁・一覧ページURLを含める", () => {

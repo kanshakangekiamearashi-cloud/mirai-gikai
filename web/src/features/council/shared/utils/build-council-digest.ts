@@ -150,6 +150,12 @@ function buildBillsSection(bills: CouncilSessionDigestData["bills"]): string {
       fragments.push(bill.plainHeading);
     }
     fragments.push(bill.statusLabel);
+    if (bill.submittedDate) {
+      fragments.push(`提出：${bill.submittedDate}`);
+    }
+    if (bill.decisionDate) {
+      fragments.push(`議決：${bill.decisionDate}`);
+    }
     if (bill.referredCommittee) {
       fragments.push(`付託：${bill.referredCommittee}`);
     }
