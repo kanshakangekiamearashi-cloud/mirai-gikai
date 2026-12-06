@@ -22,16 +22,16 @@ export function isMainPage(pathname: string): boolean {
 /**
  * DifficultySelectorを表示するページかどうかを判定
  *
- * メインページに加え、議会セッション配下のページ
- * （/kokkai/[slug]/bills・questions・members）でも表示する。
+ * メインページに加え、会期配下のページ
+ * （/sessions/[slug]/bills・questions・members）でも表示する。
  * 難易度はCookieで保持される全体設定のため、これらのページでも
  * 同じ切り替え操作ができるようにする。サイドバーレイアウトの
  * 判定（isMainPage）とは切り離し、レイアウトには影響させない。
  */
 export function isDifficultySelectorPage(pathname: string): boolean {
   if (isMainPage(pathname)) return true;
-  // 議会セッションページ（議案一覧・一般質問・議員名簿）
-  if (/^\/kokkai\/[^/]+\/(bills|questions|members)$/.test(pathname)) {
+  // 会期ページ（議案一覧・一般質問・議員名簿）
+  if (/^\/sessions\/[^/]+\/(bills|questions|members)$/.test(pathname)) {
     return true;
   }
   return false;

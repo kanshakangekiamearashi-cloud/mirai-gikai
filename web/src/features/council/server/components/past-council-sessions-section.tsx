@@ -48,13 +48,13 @@ export function PastCouncilSessionsSection({
             <div className="flex flex-col gap-3 sm:flex-row">
               {summary.billCount > 0 && (
                 <EntryCard
-                  href={routes.kokkaiSessionBills(session.slug) as Route}
+                  href={routes.sessionBills(session.slug) as Route}
                   label={`議案一覧（${summary.billCount}件）`}
                 />
               )}
               {summary.questionCount > 0 && (
                 <EntryCard
-                  href={routes.kokkaiSessionQuestions(session.slug) as Route}
+                  href={routes.sessionQuestions(session.slug) as Route}
                   label={`一般質問（${summary.questionCount}項目・${summary.speakerCount}名）`}
                 />
               )}

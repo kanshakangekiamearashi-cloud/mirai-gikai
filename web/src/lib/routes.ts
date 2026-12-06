@@ -47,9 +47,8 @@ export const routes = {
   legacyReportChatLog: (reportId: string) =>
     `/report/${reportId}/chat-log` as const,
 
-  // ── 国会セッション ────────────────────────────────
-  kokkaiSessionBills: (slug: string) => `/kokkai/${slug}/bills` as const,
-  kokkaiSessionQuestions: (slug: string) =>
-    `/kokkai/${slug}/questions` as const,
-  kokkaiSessionMembers: (slug: string) => `/kokkai/${slug}/members` as const,
+  // ── 会期 ──────────────────────────────────────────
+  sessionBills: (slug: string) => `/sessions/${slug}/bills` as const,
+  sessionQuestions: (slug: string) => `/sessions/${slug}/questions` as const,
+  sessionMembers: (slug: string) => `/sessions/${slug}/members` as const,
 } as const;

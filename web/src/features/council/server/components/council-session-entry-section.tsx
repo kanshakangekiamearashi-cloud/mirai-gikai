@@ -52,19 +52,19 @@ export function CouncilSessionEntrySection({
         <div className="flex flex-col gap-3 sm:flex-row">
           {billCount > 0 && (
             <EntryCard
-              href={routes.kokkaiSessionBills(session.slug) as Route}
+              href={routes.sessionBills(session.slug) as Route}
               label={`議案一覧（${billCount}件）`}
             />
           )}
           {questionCount > 0 && (
             <EntryCard
-              href={routes.kokkaiSessionQuestions(session.slug) as Route}
+              href={routes.sessionQuestions(session.slug) as Route}
               label={`一般質問（${questionCount}項目・${speakerCount}名）`}
             />
           )}
           {memberCount > 0 && (
             <EntryCard
-              href={routes.kokkaiSessionMembers(session.slug) as Route}
+              href={routes.sessionMembers(session.slug) as Route}
               label={`議員名簿（${memberCount}名）`}
             />
           )}

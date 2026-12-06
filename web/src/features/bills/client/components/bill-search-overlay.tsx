@@ -394,7 +394,7 @@ function QuestionSuggestRow({
 }) {
   return (
     <Link
-      href={routes.kokkaiSessionQuestions(question.sessionSlug)}
+      href={routes.sessionQuestions(question.sessionSlug)}
       onClick={onNavigate}
       prefetch={false}
       className="flex min-w-0 items-center gap-2.5 py-3 text-sm hover:bg-mirai-surface"
@@ -431,7 +431,7 @@ function MemberSuggestRow({
 }) {
   return (
     <Link
-      href={routes.kokkaiSessionMembers(member.sessionSlug)}
+      href={routes.sessionMembers(member.sessionSlug)}
       onClick={onNavigate}
       prefetch={false}
       className="flex min-w-0 items-center gap-2.5 py-3 text-sm hover:bg-mirai-surface"

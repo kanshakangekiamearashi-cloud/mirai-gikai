@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getLegacyKokkaiRedirectPath,
   isDevRoute,
   isHtmlAcceptHeader,
   isValidDifficultyLevel,
@@ -80,5 +81,27 @@ describe("isDevRoute", () => {
   it("その他のパスは対象外", () => {
     expect(isDevRoute("/")).toBe(false);
     expect(isDevRoute("/terms")).toBe(false);
+  });
+});
+
+describe("getLegacyKokkaiRedirectPath", () => {
+  it("旧URL（/kokkai/...）を新URL（/sessions/...）に変換する", () => {
+    expect(
+      getLegacyKokkaiRedirectPath("/kokkai/higashihiroshima-r8-3/bills")
+    ).toBe("/sessions/higashihiroshima-r8-3/bills");
+    expect(
+      getLegacyKokkaiRedirectPath("/kokkai/higashihiroshima-r8-3/questions")
+    ).toBe("/sessions/higashihiroshima-r8-3/questions");
+    expect(
+      getLegacyKokkaiRedirectPath("/kokkai/higashihiroshima-r8-3/members")
+    ).toBe("/sessions/higashihiroshima-r8-3/members");
+  });
+
+  it("新URLやその他のパスは対象外（null）", () => {
+    expect(
+      getLegacyKokkaiRedirectPath("/sessions/higashihiroshima-r8-3/bills")
+    ).toBeNull();
+    expect(getLegacyKokkaiRedirectPath("/")).toBeNull();
+    expect(getLegacyKokkaiRedirectPath("/bills")).toBeNull();
   });
 });

@@ -29,7 +29,7 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
         {sessions.map(({ session, billCount }) => (
           <li key={session.id}>
             <Link
-              href={routes.kokkaiSessionBills(session.slug) as Route}
+              href={routes.sessionBills(session.slug) as Route}
               className="flex items-center gap-3 px-4 py-3.5 text-mirai-text transition-colors hover:bg-muted/50"
             >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">

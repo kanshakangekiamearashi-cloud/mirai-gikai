@@ -425,7 +425,7 @@ describe("buildMultiSessionCouncilDigest", () => {
     );
 
     expect(digest).toContain(
-      "一覧ページ：https://mirai-gikai-higashihiroshima-shi.vercel.app/kokkai/higashihiroshima-r8-3/questions"
+      "一覧ページ：https://mirai-gikai-higashihiroshima-shi.vercel.app/sessions/higashihiroshima-r8-3/questions"
     );
     expect(digest).toContain("（質問日：9月8日）");
     expect(digest).toContain("  答弁要旨（会議録）：要旨の文");

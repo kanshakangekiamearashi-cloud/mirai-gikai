@@ -203,7 +203,7 @@ describe("BillSearchOverlay", () => {
       await user.type(screen.getByRole("searchbox"), "給食");
 
       expect(screen.getByText(/一般質問\s*1件/)).toBeInTheDocument();
-      const links = linkTo("/kokkai/higashihiroshima-r8-3/questions");
+      const links = linkTo("/sessions/higashihiroshima-r8-3/questions");
       expect(links).toHaveLength(1);
       expect(links[0]).toHaveTextContent("学校給食の無償化について");
       // 一般質問だけが一致しても「候補はありません」とは言わない
@@ -226,7 +226,7 @@ describe("BillSearchOverlay", () => {
       await user.type(screen.getByRole("searchbox"), "奥谷");
 
       expect(screen.getByText(/議員\s*1件/)).toBeInTheDocument();
-      const links = linkTo("/kokkai/higashihiroshima-r8-3/members");
+      const links = linkTo("/sessions/higashihiroshima-r8-3/members");
       expect(links).toHaveLength(1);
       expect(links[0]).toHaveTextContent("奥谷 求");
     });

@@ -125,7 +125,7 @@ function buildSessionSection(session: CouncilSessionDigestData): string {
 
   if (session.questions.length > 0) {
     const questionsPageUrl = session.sessionSlug
-      ? `${SITE_ORIGIN}${routes.kokkaiSessionQuestions(session.sessionSlug)}`
+      ? `${SITE_ORIGIN}${routes.sessionQuestions(session.sessionSlug)}`
       : undefined;
     subSections.push(
       buildQuestionsSection(session.questions, "####", questionsPageUrl)
