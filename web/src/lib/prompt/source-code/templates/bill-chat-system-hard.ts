@@ -2,6 +2,7 @@ import { buildKnowledgeSourceSection } from "./knowledge-source-section";
 import {
   ANSWER_SCOPE_RULES,
   buildCouncilDigestSection,
+  CITATION_AND_BASIS_RULES,
   COMMON_RULES,
   EDITION_OVERVIEW,
   SITE_OVERVIEW,
@@ -44,6 +45,8 @@ ${buildKnowledgeSourceSection(knowledgeSource)}${councilDigest ? `\n## 収録デ
 ${COMMON_RULES}
 
 ${ANSWER_SCOPE_RULES}
+
+${CITATION_AND_BASIS_RULES}
 
 以降、ユーザーから質問が来たら、この背景情報をもとに丁寧に応えるようにしてください。`;
 }

@@ -15,6 +15,8 @@ import {
   findPublishedBillById,
 } from "@/features/bills/server/repositories/bill-repository";
 import type { BillWithContent } from "@/features/bills/shared/types";
+import { getChatValidationFacts } from "@/features/chat/server/loaders/get-chat-validation-facts";
+import { createAnswerValidationTransform } from "@/features/chat/server/utils/answer-validation-transform";
 import {
   CHAT_MAX_STEPS,
   hasTextInLastStep,
@@ -108,11 +110,29 @@ export async function handleChatRequest({
     await checkSystemMonthlyCostLimit();
   });
 
+  // 議会ダイジェストはプロンプトと回答バリデータの両方で使うため、ここで
+  // 一度だけ取得して使い回す。取得に失敗してもチャット自体は継続する
+  // （議案情報のみで回答させ、バリデータは事実集合なしで無効化される）。
+  let councilDigest = "";
+  try {
+    councilDigest = await getCouncilChatDigest();
+  } catch (error) {
+    console.error("Council chat digest fetch error:", error);
+  }
+
   // Build prompt configuration
   const { promptName, promptResult } = await buildPrompt(
     context,
-    promptProvider
+    promptProvider,
+    councilDigest
   );
+
+  // 回答バリデータの事実集合（金額・日付・議決結果の照合用）。
+  // 取得できない場合は null になり、検証なしで回答が流れる（フェイルオープン。
+  // ただし検証できない事実はログに残る）。
+  const validationFacts = councilDigest
+    ? await getChatValidationFacts(councilDigest)
+    : null;
   // Model configuration
   const model = deps?.model ?? DEFAULT_CHAT_MODEL;
   const modelName =
@@ -144,6 +164,9 @@ export async function handleChatRequest({
       system: systemPrompt,
       messages: await convertToModelMessages(messages),
       tools,
+      // 回答の金額・日付・議決結果を DB の事実集合と照合し、不一致なら
+      // 定型文に差し替える（フェーズ5・段階1のバリデータ）
+      experimental_transform: createAnswerValidationTransform(validationFacts),
       // ツール呼び出しのみでテキストが無い場合は、もう1ステップ回して応答文を生成させる
       stopWhen: [stepCountIs(CHAT_MAX_STEPS), hasTextInLastStep],
       prepareStep: ({ steps }) => ({
@@ -205,7 +228,8 @@ function extractChatContext(
  */
 async function buildPrompt(
   context: ChatMessageMetadata,
-  promptProvider: PromptProvider
+  promptProvider: PromptProvider,
+  councilDigest: string
 ) {
   // Determine prompt name
   const promptName =
@@ -219,14 +243,6 @@ async function buildPrompt(
   // 公開済み bill が引けない場合は bill コンテキスト自体を空にする。
   let variables: Record<string, string>;
   if (context.pageContext?.type === "home") {
-    // 一般質問・議員名簿のダイジェストもサーバー側で DB から取得して渡す。
-    // 取得に失敗してもチャット自体は継続する（議案情報のみで回答させる）。
-    let councilDigest = "";
-    try {
-      councilDigest = await getCouncilChatDigest();
-    } catch (error) {
-      console.error("Council chat digest fetch error:", error);
-    }
     variables = {
       billSummary: JSON.stringify(context.pageContext.bills ?? ""),
       councilDigest,
@@ -241,14 +257,7 @@ async function buildPrompt(
       : [null, null];
     // 議案詳細チャットでも、トップチャットと同じ議会ダイジェスト（市の基本
     // 情報を含む）を使えるようにする。市長名など、その議案の範囲外の質問に
-    // も収録データの範囲で答えられるようにするため。取得に失敗しても
-    // チャット自体は継続する（その議案の情報のみで回答させる）。
-    let councilDigest = "";
-    try {
-      councilDigest = await getCouncilChatDigest();
-    } catch (error) {
-      console.error("Council chat digest fetch error:", error);
-    }
+    // も収録データの範囲で答えられるようにするため。
     variables = {
       billName: serverBill?.name ?? "",
       billTitle: serverContent?.title ?? "",
