@@ -16,6 +16,18 @@ export type BillsListParams = {
   sort: BillSortKey;
   /** AIインタビュー受付中のみに絞るか。 */
   interviewOnly: boolean;
+  /** 会期 id。null は「すべて」。 */
+  sessionId: string | null;
+  /** 議案種別（原文表記）。null は「すべて」。 */
+  typeLabel: string | null;
+  /** 付託委員会（正式名称）。null は「すべて」。 */
+  committee: string | null;
+  /** 議決結果（原文表記）。null は「すべて」。 */
+  result: string | null;
+  /** 金額が構造化されている議案のみに絞るか。 */
+  amountOnly: boolean;
+  /** 議案単位の一次資料がある議案のみに絞るか。 */
+  docsOnly: boolean;
 };
 
 /** ページ・コンポーネント間で共有する searchParams の形。 */
@@ -25,6 +37,12 @@ export type BillsListSearchParams = {
   tag?: string | string[];
   sort?: string | string[];
   interview?: string | string[];
+  session?: string | string[];
+  type?: string | string[];
+  committee?: string | string[];
+  result?: string | string[];
+  amount?: string | string[];
+  docs?: string | string[];
 };
 
 function firstValue(value: string | string[] | undefined): string | undefined {
@@ -38,6 +56,12 @@ export const DEFAULT_BILLS_LIST_PARAMS: Readonly<BillsListParams> = {
   tagId: null,
   sort: DEFAULT_BILL_SORT,
   interviewOnly: false,
+  sessionId: null,
+  typeLabel: null,
+  committee: null,
+  result: null,
+  amountOnly: false,
+  docsOnly: false,
 };
 
 /**
@@ -57,6 +81,12 @@ export function parseBillsListParams(
     tagId: tag || null,
     sort: isBillSortKey(sort) ? sort : DEFAULT_BILL_SORT,
     interviewOnly: firstValue(searchParams.interview) === "1",
+    sessionId: firstValue(searchParams.session)?.trim() || null,
+    typeLabel: firstValue(searchParams.type)?.trim() || null,
+    committee: firstValue(searchParams.committee)?.trim() || null,
+    result: firstValue(searchParams.result)?.trim() || null,
+    amountOnly: firstValue(searchParams.amount) === "1",
+    docsOnly: firstValue(searchParams.docs) === "1",
   };
 }
 
@@ -76,6 +106,12 @@ export function buildBillsListQuery(
   if (next.tagId) params.set("tag", next.tagId);
   if (next.sort !== DEFAULT_BILL_SORT) params.set("sort", next.sort);
   if (next.interviewOnly) params.set("interview", "1");
+  if (next.sessionId) params.set("session", next.sessionId);
+  if (next.typeLabel) params.set("type", next.typeLabel);
+  if (next.committee) params.set("committee", next.committee);
+  if (next.result) params.set("result", next.result);
+  if (next.amountOnly) params.set("amount", "1");
+  if (next.docsOnly) params.set("docs", "1");
 
   const queryString = params.toString();
   return queryString ? `?${queryString}` : "";

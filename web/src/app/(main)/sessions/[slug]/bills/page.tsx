@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
+import { BudgetAccountsSection } from "@/features/bills/server/components/budget-accounts-section";
 import { getBillsByDietSession } from "@/features/bills/server/loaders/get-bills-by-diet-session";
 import { chatBillName } from "@/features/bills/shared/utils/chat-bill-name";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
@@ -69,6 +70,8 @@ export default async function DietSessionBillsPage({ params }: Props) {
 
         <Container className="py-8">
           <DietSessionBillList session={session} bills={bills} />
+          {/* 予算・決算（会計区分ごとの一覧） */}
+          <BudgetAccountsSection bills={bills} />
         </Container>
 
         {/* 一般質問・議員名簿への導線（収録がある会期のみ） */}

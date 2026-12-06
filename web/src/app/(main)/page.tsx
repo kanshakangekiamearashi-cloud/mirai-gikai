@@ -18,8 +18,10 @@ import { chatBillName } from "@/features/bills/shared/utils/chat-bill-name";
 import { pickHomeSections } from "@/features/bills/shared/utils/pick-home-sections";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { CouncilSessionEntrySection } from "@/features/council/server/components/council-session-entry-section";
+import { CoverageMatrixSection } from "@/features/council/server/components/coverage-matrix-section";
 import { PastCouncilSessionsSection } from "@/features/council/server/components/past-council-sessions-section";
 import { getCouncilSessionSummary } from "@/features/council/server/loaders/get-council-session-summary";
+import { getCoverageMatrix } from "@/features/council/server/loaders/get-coverage-matrix";
 import { getPastCouncilSessionEntries } from "@/features/council/server/loaders/get-past-council-session-entries";
 import { CurrentDietSession } from "@/features/diet-sessions/client/components/current-diet-session";
 import { getCurrentDietSession } from "@/features/diet-sessions/server/loaders/get-current-diet-session";
@@ -75,6 +77,9 @@ export default async function Home() {
   const pastEntries = entrySession
     ? await getPastCouncilSessionEntries(entrySession, currentDifficulty)
     : [];
+
+  // 会期カバレッジマトリクス（未掲載の会期も含めて明示する）
+  const coverageRows = await getCoverageMatrix();
 
   const { tagGroups, shownBills, featuredBillIds } = pickHomeSections({
     billsByTag,
@@ -157,6 +162,11 @@ export default async function Home() {
             <ComingSoonSection bills={comingSoonBills} />
           </main>
         </div>
+      </Container>
+
+      {/* 会期カバレッジマトリクス（未掲載も明示） */}
+      <Container>
+        <CoverageMatrixSection rows={coverageRows} />
       </Container>
 
       {/* 過去の定例会（議案・一般質問）への入口 */}

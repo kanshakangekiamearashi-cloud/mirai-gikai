@@ -13,10 +13,13 @@ import { BillStatusProgress } from "../../../client/components/bill-detail/bill-
 import { MiraiStanceCard } from "../../../client/components/bill-detail/mirai-stance-card";
 import type { BillWithContent } from "../../../shared/types";
 import { getSenketsuShobunNote } from "../../../shared/utils/bill-status-label";
+import { getBillDocuments } from "../../loaders/get-bill-documents";
 import { getBillVideos } from "../../loaders/get-bill-videos";
 import { BillShareButtons } from "../share/bill-share-buttons";
+import { BillConclusionBox } from "./bill-conclusion-box";
 import { BillContent } from "./bill-content";
 import { BillDetailHeader } from "./bill-detail-header";
+import { BillDocumentsSection } from "./bill-documents-section";
 import { BillVideosSection } from "./bill-videos-section";
 
 interface BillDetailLayoutProps {
@@ -34,12 +37,14 @@ export async function BillDetailLayout({
     topicAnalysis,
     videos,
     committeeQa,
+    billDocuments,
   ] = await Promise.all([
     getInterviewConfig(bill.id),
     getPublicReportsByBillId(bill.id),
     getPublicTopicAnalysis(bill.id),
     getBillVideos(bill.id),
     getCommitteeQaByBillId(bill.id),
+    getBillDocuments(bill.id, bill.diet_session_id),
   ]);
 
   const senketsuNote = getSenketsuShobunNote(bill.name);
@@ -78,11 +83,20 @@ export async function BillDetailLayout({
             )}
           </div>
 
+          {/* 結論ボックス（公式6列の構造化データがある範囲で表示） */}
+          <BillConclusionBox bill={bill} />
+
           <BillContent bill={bill} />
         </Container>
       </BillDetailClient>
 
       <Container>
+        {/* 一次資料（公式PDF）の構造化表示 */}
+        <BillDocumentsSection
+          perBill={billDocuments.perBill}
+          sessionDocs={billDocuments.sessionDocs}
+        />
+
         {/* 委員会での質疑（出典に掲載がある議案のみ） */}
         {committeeQa.length > 0 && (
           <div className="my-8">
