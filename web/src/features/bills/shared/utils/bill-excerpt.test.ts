@@ -35,7 +35,7 @@ describe("extractBillExcerpt", () => {
 ## 審議結果
 
 原案可決`;
-    const excerpt = extractBillExcerpt(content);
+    const excerpt = extractBillExcerpt(content, { maxLength: 90 });
 
     expect(excerpt).not.toBeNull();
     expect(excerpt?.startsWith("工事は、下黒瀬小学校")).toBe(true);
@@ -57,7 +57,7 @@ describe("extractBillExcerpt", () => {
 ## 審議結果
 
 報告（議決対象外）`;
-    const excerpt = extractBillExcerpt(content);
+    const excerpt = extractBillExcerpt(content, { maxLength: 90 });
 
     expect(excerpt?.startsWith("内容は、交通事故の損害賠償です。")).toBe(true);
     expect(excerpt).toContain("賠償額は14万9,600円");
@@ -99,7 +99,22 @@ describe("extractBillExcerpt", () => {
 これは、テストのための議案です。
 
 ${first}${second}`;
-    expect(extractBillExcerpt(content)).toBe(`${"あ".repeat(79)}…`);
+    expect(extractBillExcerpt(content, { maxLength: 90 })).toBe(
+      `${"あ".repeat(79)}…`
+    );
+  });
+
+  it("既定の上限では、カードで3行に収まる長さ（末尾の「…」込みで56字以内）になる", () => {
+    const content = `## どんな議案ですか
+
+これは、請負契約を締結することを決める議案です。請負契約とは、工事などを外部の事業者に頼む契約のことです。締結とは、契約を結ぶことです。
+
+工事は、下黒瀬小学校の校舎を長く使えるように改修し、エレベーター棟などを増築する工事です。契約金額は16億473万5,000円で、相手方は平原・楠本・シンク特定建設工事共同企業体、工期は議決のあった日の翌日から令和9年12月13日までです。`;
+    const excerpt = extractBillExcerpt(content);
+
+    expect(excerpt).not.toBeNull();
+    expect(excerpt?.length).toBeLessThanOrEqual(56);
+    expect(excerpt?.endsWith("…")).toBe(true);
   });
 
   it("Markdown記法（強調・リンク）は落とす", () => {
