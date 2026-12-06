@@ -81,7 +81,7 @@ export function About() {
                       height: 17,
                     }}
                   >
-                    本家「みらい議会」（国会版）を見に行く
+                    本家「みらい議会」を見に行く
                   </LinkButton>
                 </div>
               </div>
