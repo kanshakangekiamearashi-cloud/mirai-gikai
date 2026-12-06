@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getEnactedOutcomeLabel,
+  getSenketsuShobunNote,
   getSettledStatusLabel,
 } from "./bill-status-label";
 
@@ -74,5 +75,24 @@ describe("getSettledStatusLabel", () => {
     expect(getSettledStatusLabel("enacted")).toBeNull();
     expect(getSettledStatusLabel("introduced")).toBeNull();
     expect(getSettledStatusLabel("preparing")).toBeNull();
+  });
+});
+
+describe("getSenketsuShobunNote", () => {
+  it("承認案の専決処分は第179条の注記を返す", () => {
+    expect(getSenketsuShobunNote("承認案第105号 専決処分の承認について")).toBe(
+      "専決処分（地方自治法第179条）：市長が議会の議決に先立って決めた事項について、議会の承認を求める案件です。"
+    );
+  });
+
+  it("報告の専決処分は第180条の注記を返す", () => {
+    expect(getSenketsuShobunNote("報告第14号 専決処分の報告について")).toBe(
+      "専決処分（地方自治法第180条）：市長が議会の議決に先立って決めた事項を議会へ報告する案件で、議決は行われません。"
+    );
+  });
+
+  it("専決処分でない議案は null", () => {
+    expect(getSenketsuShobunNote("議案第139号 計画の改定について")).toBeNull();
+    expect(getSenketsuShobunNote("同意案第38号 人事の同意について")).toBeNull();
   });
 });

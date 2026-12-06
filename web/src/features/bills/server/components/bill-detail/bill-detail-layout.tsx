@@ -12,6 +12,7 @@ import { BillDisclaimer } from "../../../client/components/bill-detail/bill-disc
 import { BillStatusProgress } from "../../../client/components/bill-detail/bill-status-progress";
 import { MiraiStanceCard } from "../../../client/components/bill-detail/mirai-stance-card";
 import type { BillWithContent } from "../../../shared/types";
+import { getSenketsuShobunNote } from "../../../shared/utils/bill-status-label";
 import { getBillVideos } from "../../loaders/get-bill-videos";
 import { BillShareButtons } from "../share/bill-share-buttons";
 import { BillContent } from "./bill-content";
@@ -41,6 +42,8 @@ export async function BillDetailLayout({
     getCommitteeQaByBillId(bill.id),
   ]);
 
+  const senketsuNote = getSenketsuShobunNote(bill.name);
+
   return (
     <div className="container mx-auto pb-8 max-w-4xl">
       {/*
@@ -67,6 +70,12 @@ export async function BillDetailLayout({
               status={bill.status}
               statusNote={bill.status_note}
             />
+            {/* 専決処分の種別（179条の承認／180条の報告）の注記 */}
+            {senketsuNote && (
+              <p className="mt-3 text-sm leading-relaxed text-mirai-text-secondary">
+                {senketsuNote}
+              </p>
+            )}
           </div>
 
           <BillContent bill={bill} />

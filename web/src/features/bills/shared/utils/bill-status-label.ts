@@ -74,3 +74,23 @@ export function getSettledStatusLabel(status: BillStatusEnum): string | null {
       return null;
   }
 }
+
+/**
+ * 専決処分の種別（地方自治法第179条の承認／第180条の報告）を説明する注記。
+ *
+ * 承認案（専決処分の承認）は全件が本文で第179条を根拠とし、報告（専決処分の
+ * 報告）は全件が第180条を根拠としていることを収録データで確認済み。
+ * 専決処分でない議案、種別を判別できない議案では null を返し、推測で付けない。
+ */
+export function getSenketsuShobunNote(billName: string): string | null {
+  if (!billName.includes("専決処分")) {
+    return null;
+  }
+  if (billName.startsWith("承認案")) {
+    return "専決処分（地方自治法第179条）：市長が議会の議決に先立って決めた事項について、議会の承認を求める案件です。";
+  }
+  if (billName.startsWith("報告")) {
+    return "専決処分（地方自治法第180条）：市長が議会の議決に先立って決めた事項を議会へ報告する案件で、議決は行われません。";
+  }
+  return null;
+}
