@@ -60,7 +60,7 @@ export const siteConfig = {
    * @see web/src/config/is-placeholder-url.ts 判定ロジック
    */
   sourceCodeUrl:
-    "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/blob/hiroshima/develop/HIROSHIMA.md" as string,
+    "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/tree/hiroshima/develop" as string,
   externalLinks: {
     /** ★ 誤り報告フォーム（本家のフォームを流用せず、自前のものを用意すること） */
     report: "",
