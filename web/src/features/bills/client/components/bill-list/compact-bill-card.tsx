@@ -81,12 +81,11 @@ export function CompactBillCard({
               className="text-xs leading-relaxed text-mirai-text-secondary"
             />
           )}
-          {/* 説明文の冒頭抜粋（会期の議案一覧ページのみ、大カードと
-              同じくスマホで3行まで出す） */}
+          {/* 説明文の冒頭抜粋（会期の議案一覧ページのみ） */}
           {showExcerpt && bill.plain_excerpt && (
             <RubySafeLineClamp
               text={bill.plain_excerpt}
-              lineClamp={3}
+              lineClamp={2}
               className="text-xs leading-relaxed"
             />
           )}
