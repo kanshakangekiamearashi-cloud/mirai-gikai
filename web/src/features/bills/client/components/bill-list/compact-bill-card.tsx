@@ -6,7 +6,7 @@ import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import {
   getBillHeading,
-  getBillSubTitle,
+  getBillSubTitleWithNumber,
 } from "../../../shared/utils/bill-display";
 import { getEnactedOutcomeLabel } from "../../../shared/utils/bill-status-label";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
@@ -34,7 +34,7 @@ export function CompactBillCard({
   showExcerpt = false,
 }: CompactBillCardProps) {
   const heading = getBillHeading(bill);
-  const subTitle = getBillSubTitle(bill);
+  const subTitle = getBillSubTitleWithNumber(bill);
   const summary = bill.bill_content?.summary;
   const statusLabel =
     bill.status === "enacted" ? getEnactedOutcomeLabel(bill.name) : "提出";

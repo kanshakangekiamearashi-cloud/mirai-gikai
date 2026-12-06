@@ -3,7 +3,12 @@ import {
   createMockBill,
   createMockBillContent,
 } from "@/app/dev/_lib/mock-data";
-import { getBillHeading, getBillSubTitle } from "./bill-display";
+import {
+  getBillHeading,
+  getBillNumberLabel,
+  getBillSubTitle,
+  getBillSubTitleWithNumber,
+} from "./bill-display";
 
 describe("getBillHeading", () => {
   it("plain_summary があれば難易度によらずそれを見出しにする", () => {
@@ -91,5 +96,76 @@ describe("getBillSubTitle", () => {
     });
 
     expect(getBillSubTitle(bill)).toBeNull();
+  });
+});
+
+describe("getBillNumberLabel", () => {
+  it("正式名称の先頭から議案番号を取り出す", () => {
+    expect(getBillNumberLabel("議案第139号 令和8年度補正予算")).toBe(
+      "議案第139号"
+    );
+    expect(getBillNumberLabel("同意案第38号 人事の同意について")).toBe(
+      "同意案第38号"
+    );
+    expect(getBillNumberLabel("報告第14号 専決処分の報告について")).toBe(
+      "報告第14号"
+    );
+    expect(getBillNumberLabel("諮問第136号 人権擁護委員の推薦")).toBe(
+      "諮問第136号"
+    );
+    expect(getBillNumberLabel("承認案第105号 専決処分の承認について")).toBe(
+      "承認案第105号"
+    );
+    expect(getBillNumberLabel("委員会提出議案第4号 意見書")).toBe(
+      "委員会提出議案第4号"
+    );
+  });
+
+  it("番号の無い議案（議長発議など）では null を返す", () => {
+    expect(getBillNumberLabel("議長発議 議員派遣について")).toBeNull();
+    expect(getBillNumberLabel("正式名称のみ")).toBeNull();
+  });
+});
+
+describe("getBillSubTitleWithNumber", () => {
+  it("件名の前に議案番号を付ける", () => {
+    const bill = createMockBill({
+      name: "報告第14号 専決処分の報告について",
+      plain_summary: "専決処分の報告です。",
+      bill_content: createMockBillContent({
+        difficulty_level: "normal",
+        title: "専決処分の報告について",
+        summary: "専決処分の報告です。",
+      }),
+    });
+
+    expect(getBillSubTitleWithNumber(bill)).toBe(
+      "報告第14号 専決処分の報告について"
+    );
+  });
+
+  it("件名が正式名称そのまま（番号を含む）なら二重に付けない", () => {
+    const bill = createMockBill({
+      name: "議案第58号 調停の成立について",
+      plain_summary: null,
+      bill_content: undefined,
+    });
+
+    // 見出し＝正式名称で件名は null になるが、番号だけは返す
+    expect(getBillSubTitleWithNumber(bill)).toBe("議案第58号");
+  });
+
+  it("番号の無い議案では件名をそのまま返す", () => {
+    const bill = createMockBill({
+      name: "議長発議 議員派遣について",
+      plain_summary: "議員派遣の報告です。",
+      bill_content: createMockBillContent({
+        difficulty_level: "normal",
+        title: "議員派遣について",
+        summary: "議員派遣の報告です。",
+      }),
+    });
+
+    expect(getBillSubTitleWithNumber(bill)).toBe("議員派遣について");
   });
 });

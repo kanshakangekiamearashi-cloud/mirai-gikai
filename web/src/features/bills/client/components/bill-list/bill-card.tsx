@@ -6,7 +6,7 @@ import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import {
   getBillHeading,
-  getBillSubTitle,
+  getBillSubTitleWithNumber,
 } from "../../../shared/utils/bill-display";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
 import { BillProposalTypeBadge } from "./bill-proposal-type-badge";
@@ -19,7 +19,7 @@ interface BillCardProps {
 
 export function BillCard({ bill }: BillCardProps) {
   const heading = getBillHeading(bill);
-  const subTitle = getBillSubTitle(bill);
+  const subTitle = getBillSubTitleWithNumber(bill);
   const summary = bill.bill_content?.summary;
 
   return (
