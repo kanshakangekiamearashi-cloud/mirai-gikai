@@ -63,7 +63,7 @@ export function About() {
                   <LinkButton
                     href="https://team-mir.ai/"
                     icon={{
-                      src: "/img/logo.svg",
+                      src: "/img/team-mirai-logo.svg",
                       alt: "",
                       width: 23,
                       height: 22,
