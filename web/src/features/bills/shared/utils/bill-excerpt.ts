@@ -1,20 +1,21 @@
 /**
- * カードに出す説明文の冒頭抜粋を作る。
+ * カードに出す概要を作る。
  *
- * 「ふつう」（normal）本文の「## どんな議案ですか」節から、見出しの言い換えに
- * なっている冒頭文を除いた残りを約90字で切り取る。本家（チームみらい）の
- * カードが「見出し＋説明文の冒頭」を出す形に合わせるためのもの。
+ * 議案詳細ページの見出し直下に出る要約文（リード文、bill-lead）と
+ * 一致させるため、「ふつう」（normal）本文の「## どんな議案ですか」節の
+ * 冒頭をそのまま使う。冒頭の「これは、…」の言い換え文も落とさず、
+ * 要約文の最初のほうを切り取ってカードに出す。
  *
- * 節の作りは2通りある:
- * - 2段落: 1段落目が見出しの言い換え＋用語説明、2段落目が中身（目的・背景・金額）
- * - 1段落: 言い換え文・用語説明・中身が1段落に続く
+ * 長さはスマホ（幅360px）の大カードで3行に収まる量にする。
+ * 大カードの概要は text-sm（14px）・本文幅278px で1行19字、
+ * 3行では57字。末尾に付く「…」を見込んで上限は55字とする。
  *
- * 言い換えしか残らない場合は null を返し、カード側では何も出さない
- * （見出しの二重表示を避ける）。
+ * 節の冒頭がそのまま見出しと重なる場合は null を返し、カード側では
+ * 何も出さない（見出しの二重表示を避ける）。
  */
 
 const SECTION_TITLE = "どんな議案ですか";
-const DEFAULT_MAX_LENGTH = 90;
+const DEFAULT_MAX_LENGTH = 55;
 /** 文の途中で足す場合に必要とする最低の残り幅。これ未満なら文単位で切る。 */
 const MIN_PARTIAL_LENGTH = 20;
 /** 句読点で切る場合に必要とする最低の長さ。短すぎる断片は出さない。 */
@@ -39,10 +40,8 @@ export function extractBillExcerpt(
     return null;
   }
 
-  const body = dropOpeningRestatement(paragraphs);
-  if (!body) {
-    return null;
-  }
+  // 要約文の冒頭そのものを使うため、言い換え文・用語説明も落とさない。
+  const body = paragraphs.join("");
 
   // 見出しそのもの・見出しから始まる文は重複になるので出さない。
   const heading = options.heading?.trim();
@@ -142,50 +141,6 @@ export function splitSentences(text: string): string[] {
     sentences.push(rest);
   }
   return sentences.map((sentence) => sentence.trim()).filter(Boolean);
-}
-
-/** 見出しの言い換え文かどうか（「これは、…する議案です。」等）。 */
-function isRestatement(sentence: string): boolean {
-  return (
-    sentence.startsWith("これは") ||
-    /議案です。$/.test(sentence) ||
-    /ものです。$/.test(sentence)
-  );
-}
-
-/** 用語説明の文かどうか（「〇〇とは、…ことです。」）。 */
-function isGlossary(sentence: string): boolean {
-  return /とは[、，]/.test(sentence) && /ことです。$/.test(sentence);
-}
-
-/**
- * 冒頭の言い換えを取り除いた本文を返す。
- *
- * 2段落以上で1段落目が言い換えから始まる場合は、1段落目ごと落とす
- * （言い換えに続く用語説明も一緒に落ち、中身の段落だけが残る）。
- * それ以外は文単位で、言い換え文と用語説明が続く間だけ落とす。
- */
-function dropOpeningRestatement(paragraphs: string[]): string {
-  const firstSentences = splitSentences(paragraphs[0]);
-  if (
-    paragraphs.length >= 2 &&
-    firstSentences.length > 0 &&
-    isRestatement(firstSentences[0])
-  ) {
-    return paragraphs.slice(1).join("");
-  }
-
-  const sentences = paragraphs.flatMap((paragraph) =>
-    splitSentences(paragraph)
-  );
-  let index = 0;
-  while (
-    index < sentences.length &&
-    (isRestatement(sentences[index]) || isGlossary(sentences[index]))
-  ) {
-    index += 1;
-  }
-  return sentences.slice(index).join("");
 }
 
 /**

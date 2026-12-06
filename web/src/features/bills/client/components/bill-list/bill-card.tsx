@@ -86,7 +86,7 @@ export function BillCard({ bill }: BillCardProps) {
                   className="text-sm leading-relaxed"
                 />
               )}
-              {/* 説明文の冒頭抜粋（ふつう本文から生成、見出しの言い換えは除く） */}
+              {/* 概要（詳細ページの要約文の冒頭を切り取ったもの） */}
               {bill.plain_excerpt && (
                 <RubySafeLineClamp
                   text={bill.plain_excerpt}
