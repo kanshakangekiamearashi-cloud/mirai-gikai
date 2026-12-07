@@ -21,31 +21,7 @@ export function isDevRoute(pathname: string): boolean {
   return pathname === "/dev" || pathname.startsWith("/dev/");
 }
 
-/**
- * 旧URL（/kokkai/...）から新URL（/sessions/...）への移転先を返す。
- * フォーク元の国会向けパスを市議会向けに改めた際の互換用で、
- * 共有済みリンクを維持するため恒久リダイレクト（301）する。
- * 対象外のパスでは null を返す。
- */
-export function getLegacyKokkaiRedirectPath(pathname: string): string | null {
-  if (pathname === "/kokkai") return "/sessions";
-  if (pathname.startsWith("/kokkai/")) {
-    return `/sessions/${pathname.slice("/kokkai/".length)}`;
-  }
-  return null;
-}
-
 export async function middleware(request: NextRequest) {
-  // 旧URL（/kokkai/...）は新URL（/sessions/...）へ301リダイレクト
-  const legacyRedirectPath = getLegacyKokkaiRedirectPath(
-    request.nextUrl.pathname
-  );
-  if (legacyRedirectPath) {
-    const url = request.nextUrl.clone();
-    url.pathname = legacyRedirectPath;
-    return NextResponse.redirect(url, 301);
-  }
-
   // /dev routes: 本番では404、開発ではauthスキップ
   if (isDevRoute(request.nextUrl.pathname)) {
     if (process.env.NODE_ENV !== "development") {

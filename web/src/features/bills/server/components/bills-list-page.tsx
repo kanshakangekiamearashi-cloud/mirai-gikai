@@ -32,10 +32,6 @@ import {
 import { chatBillName } from "../../shared/utils/chat-bill-name";
 import { filterBills } from "../../shared/utils/filter-bills";
 import {
-  distinctFilterValues,
-  filterBillsStructured,
-} from "../../shared/utils/filter-bills-structured";
-import {
   type BillsListParams,
   type BillsListSearchParams,
   billsListHref,
@@ -45,10 +41,8 @@ import { sortBills } from "../../shared/utils/sort-bills";
 import { splitIntoRows } from "../../shared/utils/split-into-rows";
 import { countTagChipItems } from "../../shared/utils/tag-chip-items";
 import { tagChipRowCount } from "../../shared/utils/tag-chip-row-count";
-import { getBillIdsWithDocuments } from "../loaders/get-bill-documents";
 import { getBillsWithReportCounts } from "../loaders/get-bills-with-report-counts";
 import { getFeaturedTags } from "../loaders/get-featured-tags";
-import { getSessionFilterOptions } from "../loaders/get-session-filter-options";
 
 /**
  * 議案一覧（/bills）。見出しは「議案を検索する」。
@@ -62,45 +56,11 @@ export async function BillsListPage({
   searchParams: BillsListSearchParams;
 }) {
   const params = parseBillsListParams(searchParams);
-  const [
-    allBillsRaw,
-    featuredTags,
-    currentDifficulty,
-    sessionOptions,
-    billIdsWithDocuments,
-  ] = await Promise.all([
+  const [allBills, featuredTags, currentDifficulty] = await Promise.all([
     getBillsWithReportCounts(),
     getFeaturedTags(),
     getDifficultyLevel(),
-    getSessionFilterOptions(),
-    getBillIdsWithDocuments(),
   ]);
-
-  // 構造化列（会期・種別・委員会・結果・金額有無・資料有無）の絞り込みを
-  // 最初に適用する。チップの選択肢と件数は、この適用前の母集合から作る。
-  const structuredOptionsBase = allBillsRaw;
-  const allBills = filterBillsStructured(
-    allBillsRaw,
-    params,
-    billIdsWithDocuments
-  );
-  const typeOptions = distinctFilterValues(
-    structuredOptionsBase.map((bill) => bill.bill_type_label)
-  );
-  const committeeOptions = distinctFilterValues(
-    structuredOptionsBase.map((bill) => bill.committee_name)
-  );
-  const resultOptions = distinctFilterValues(
-    structuredOptionsBase.map(
-      (bill) => bill.decision_result_raw ?? bill.status_note
-    )
-  );
-  const amountCount = structuredOptionsBase.filter(
-    (bill) => bill.amount_yen !== null
-  ).length;
-  const docsCount = structuredOptionsBase.filter((bill) =>
-    billIdsWithDocuments.has(bill.id)
-  ).length;
 
   // タグ以外の絞り込みを先に適用し、そこからタグ絞り込みを派生させる。
   // 同じキーワード検索を2度走らせずに、タブとチップの母集合を作れる。
@@ -167,7 +127,7 @@ export async function BillsListPage({
               aria-label="議案を検索"
               defaultValue={params.query}
               placeholder="議案名やキーワードで探す"
-              className="w-full bg-transparent text-base md:text-sm outline-none"
+              className="w-full bg-transparent text-sm outline-none"
             />
           </div>
           {/*
@@ -235,106 +195,6 @@ export async function BillsListPage({
           </div>
         </section>
 
-        {/* 構造化データによる絞り込み（公式6列の転記がある範囲） */}
-        {sessionOptions.length > 0 && (
-          <FilterGroup label="会期">
-            <Chip
-              href={href({ sessionId: null })}
-              active={params.sessionId === null}
-              label="すべて"
-              count={structuredOptionsBase.length}
-            />
-            {sessionOptions.map((session) => (
-              <Chip
-                key={session.id}
-                href={href({ sessionId: session.id })}
-                active={params.sessionId === session.id}
-                label={session.name}
-                count={
-                  structuredOptionsBase.filter(
-                    (bill) => bill.diet_session_id === session.id
-                  ).length
-                }
-              />
-            ))}
-          </FilterGroup>
-        )}
-
-        {typeOptions.length > 0 && (
-          <FilterGroup label="議案の種別">
-            <Chip
-              href={href({ typeLabel: null })}
-              active={params.typeLabel === null}
-              label="すべて"
-              count={structuredOptionsBase.length}
-            />
-            {typeOptions.map((option) => (
-              <Chip
-                key={option.value}
-                href={href({ typeLabel: option.value })}
-                active={params.typeLabel === option.value}
-                label={option.value}
-                count={option.count}
-              />
-            ))}
-          </FilterGroup>
-        )}
-
-        {committeeOptions.length > 0 && (
-          <FilterGroup label="付託委員会">
-            <Chip
-              href={href({ committee: null })}
-              active={params.committee === null}
-              label="すべて"
-              count={structuredOptionsBase.length}
-            />
-            {committeeOptions.map((option) => (
-              <Chip
-                key={option.value}
-                href={href({ committee: option.value })}
-                active={params.committee === option.value}
-                label={option.value}
-                count={option.count}
-              />
-            ))}
-          </FilterGroup>
-        )}
-
-        {resultOptions.length > 0 && (
-          <FilterGroup label="議決結果">
-            <Chip
-              href={href({ result: null })}
-              active={params.result === null}
-              label="すべて"
-              count={structuredOptionsBase.length}
-            />
-            {resultOptions.map((option) => (
-              <Chip
-                key={option.value}
-                href={href({ result: option.value })}
-                active={params.result === option.value}
-                label={option.value}
-                count={option.count}
-              />
-            ))}
-          </FilterGroup>
-        )}
-
-        <FilterGroup label="資料・金額">
-          <Chip
-            href={href({ amountOnly: !params.amountOnly })}
-            active={params.amountOnly}
-            label="金額が分かる議案のみ"
-            count={amountCount}
-          />
-          <Chip
-            href={href({ docsOnly: !params.docsOnly })}
-            active={params.docsOnly}
-            label="一次資料（該当ページ）がある議案のみ"
-            count={docsCount}
-          />
-        </FilterGroup>
-
         {/*
         リンクで絞り込むのでフォーム部品ではないが、見た目はチェックボックスなので
         状態が支援技術にも伝わるようにする。
@@ -347,7 +207,7 @@ export async function BillsListPage({
           href={href({ interviewOnly: !params.interviewOnly })}
           role="checkbox"
           aria-checked={params.interviewOnly}
-          className="mb-4 flex min-h-11 w-fit items-center gap-2 text-[13px] font-bold"
+          className="mb-4 flex w-fit items-center gap-2 text-[13px] font-bold"
         >
           {/*
           枠線の有無で寸法が変わらないよう、選択時も border を残して色だけ
@@ -469,7 +329,7 @@ function Chip({
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className={`inline-flex h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] font-bold whitespace-nowrap ${
+      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap ${
         active
           ? "border-transparent bg-mirai-gradient text-mirai-text"
           : "border-mirai-border bg-white text-mirai-text"

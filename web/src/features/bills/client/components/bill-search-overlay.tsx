@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ChevronRight,
-  FileText,
-  MessageCircleQuestion,
-  Search,
-  User,
-  X,
-} from "lucide-react";
+import { ChevronRight, FileText, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -20,14 +13,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  type SuggestableMember,
-  suggestMembers,
-} from "@/features/council/shared/utils/suggest-members";
-import {
-  type SuggestableQuestion,
-  suggestQuestions,
-} from "@/features/council/shared/utils/suggest-questions";
 import { routes } from "@/lib/routes";
 import { highlightMatch } from "../../shared/utils/highlight-match";
 import {
@@ -58,21 +43,13 @@ import { TagChipLink } from "./bill-list/tag-chip-link";
  * 候補が当てるのは名称・タイトル・タグ名だけで、要約は対象外。一覧ページの
  * 検索は要約も見るので、候補が空でも検索結果は出ることがある。空のときの
  * 文言はそれを踏まえて「候補が無い」と言うに留める。
- *
- * 一般質問と議員も候補に出す。一般質問は質問項目・質問者・答弁要旨、議員は
- * 氏名・読み・会派を対象にし、飛び先は各会期の一般質問／議員名簿ページ。
- * こちらも候補の上限は表示上の絞りで、ページ側の表示件数とは無関係。
  */
 export function BillSearchOverlay({
   tags,
   bills,
-  questions = [],
-  members = [],
 }: {
   tags: TagChipItem[];
   bills: SuggestableBill[];
-  questions?: SuggestableQuestion[];
-  members?: SuggestableMember[];
 }) {
   const [open, setOpen] = useState(false);
 
@@ -80,8 +57,6 @@ export function BillSearchOverlay({
     <BillSearchDialog
       tags={tags}
       bills={bills}
-      questions={questions}
-      members={members}
       open={open}
       onOpenChange={setOpen}
     >
@@ -104,8 +79,6 @@ export function BillSearchOverlay({
 export function BillSearchDialog({
   tags,
   bills,
-  questions = [],
-  members = [],
   open,
   onOpenChange,
   onCloseAutoFocus,
@@ -113,8 +86,6 @@ export function BillSearchDialog({
 }: {
   tags: TagChipItem[];
   bills: SuggestableBill[];
-  questions?: SuggestableQuestion[];
-  members?: SuggestableMember[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** トリガーを持たない呼び出し側が、閉じた後のフォーカス先を決める。 */
@@ -127,12 +98,6 @@ export function BillSearchDialog({
 
   const trimmed = query.trim();
   const matches = suggestBills(bills, trimmed);
-  const questionMatches = suggestQuestions(questions, trimmed);
-  const memberMatches = suggestMembers(members, trimmed);
-  const hasAnyMatch =
-    matches.length > 0 ||
-    questionMatches.length > 0 ||
-    memberMatches.length > 0;
   const close = () => onOpenChange(false);
 
   const submit = () => {
@@ -193,12 +158,12 @@ export function BillSearchDialog({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="議案名やキーワードで探す"
-              className="w-full min-w-0 bg-transparent text-base md:text-sm outline-none"
+              className="w-full min-w-0 bg-transparent text-sm outline-none"
             />
             <Button
               type="submit"
               size="sm"
-              className="border-transparent bg-mirai-text px-4 text-white h-11"
+              className="border-transparent bg-mirai-text px-4 text-white"
             >
               検索
             </Button>
@@ -208,9 +173,9 @@ export function BillSearchDialog({
           読み上げ用の領域は入力前から置いておく。挿入と同時に中身が入ると
           変化として扱われず、最初の候補が読み上げられないことがある。
         */}
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-1.5">
             {trimmed && matches.length > 0 && (
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <>
                 <p className="text-xs font-bold text-mirai-text-secondary">
                   議案 {matches.length}件
                 </p>
@@ -228,51 +193,9 @@ export function BillSearchDialog({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </>
             )}
-            {trimmed && questionMatches.length > 0 && (
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <p className="text-xs font-bold text-mirai-text-secondary">
-                  一般質問 {questionMatches.length}件
-                </p>
-                <ul className="flex min-w-0 flex-col">
-                  {questionMatches.map((question) => (
-                    <li
-                      key={question.id}
-                      className="min-w-0 border-mirai-border border-t first:border-t-0"
-                    >
-                      <QuestionSuggestRow
-                        question={question}
-                        query={trimmed}
-                        onNavigate={close}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {trimmed && memberMatches.length > 0 && (
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <p className="text-xs font-bold text-mirai-text-secondary">
-                  議員 {memberMatches.length}件
-                </p>
-                <ul className="flex min-w-0 flex-col">
-                  {memberMatches.map((member) => (
-                    <li
-                      key={member.id}
-                      className="min-w-0 border-mirai-border border-t first:border-t-0"
-                    >
-                      <MemberSuggestRow
-                        member={member}
-                        query={trimmed}
-                        onNavigate={close}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {trimmed && !hasAnyMatch && (
+            {trimmed && matches.length === 0 && (
               // JSX は行をまたぐテキストを半角スペースで繋ぐので、日本語の
               // 途中で改行すると空白が混ざる。テンプレート文字列で渡す。
               <p
@@ -351,99 +274,6 @@ function SuggestRow({
             <span key={index}>{segment.text}</span>
           )
         )}
-      </span>
-      <ChevronRight
-        className="h-4 w-4 shrink-0 text-mirai-text-muted"
-        aria-hidden
-      />
-    </Link>
-  );
-}
-
-/** 一致箇所をハイライトしたテキスト（候補行の見出し用）。 */
-function HighlightedText({ text, query }: { text: string; query: string }) {
-  return (
-    <>
-      {highlightMatch(text, query).map((segment, index) =>
-        segment.matched ? (
-          <mark
-            // biome-ignore lint/suspicious/noArrayIndexKey: 断片は順番でしか識別できない
-            key={index}
-            className="bg-mirai-highlight text-mirai-text"
-          >
-            {segment.text}
-          </mark>
-        ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: 断片は順番でしか識別できない
-          <span key={index}>{segment.text}</span>
-        )
-      )}
-    </>
-  );
-}
-
-/** 一般質問の候補1行。飛び先はその会期の一般質問ページ。 */
-function QuestionSuggestRow({
-  question,
-  query,
-  onNavigate,
-}: {
-  question: SuggestableQuestion;
-  query: string;
-  onNavigate: () => void;
-}) {
-  return (
-    <Link
-      href={routes.sessionQuestions(question.sessionSlug)}
-      onClick={onNavigate}
-      prefetch={false}
-      className="flex min-w-0 items-center gap-2.5 py-3 text-sm hover:bg-mirai-surface"
-    >
-      <MessageCircleQuestion
-        className="h-4 w-4 shrink-0 text-mirai-text-muted"
-        aria-hidden
-      />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="line-clamp-2 min-w-0">
-          <HighlightedText text={question.topic} query={query} />
-        </span>
-        <span className="mt-0.5 truncate text-xs text-mirai-text-muted">
-          {question.speakerName}（{question.sessionName}）
-        </span>
-      </span>
-      <ChevronRight
-        className="h-4 w-4 shrink-0 text-mirai-text-muted"
-        aria-hidden
-      />
-    </Link>
-  );
-}
-
-/** 議員の候補1行。飛び先はその会期の議員名簿ページ。 */
-function MemberSuggestRow({
-  member,
-  query,
-  onNavigate,
-}: {
-  member: SuggestableMember;
-  query: string;
-  onNavigate: () => void;
-}) {
-  return (
-    <Link
-      href={routes.sessionMembers(member.sessionSlug)}
-      onClick={onNavigate}
-      prefetch={false}
-      className="flex min-w-0 items-center gap-2.5 py-3 text-sm hover:bg-mirai-surface"
-    >
-      <User className="h-4 w-4 shrink-0 text-mirai-text-muted" aria-hidden />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="line-clamp-2 min-w-0">
-          <HighlightedText text={member.name} query={query} />
-        </span>
-        <span className="mt-0.5 truncate text-xs text-mirai-text-muted">
-          {member.faction}（{member.sessionName}）
-        </span>
       </span>
       <ChevronRight
         className="h-4 w-4 shrink-0 text-mirai-text-muted"

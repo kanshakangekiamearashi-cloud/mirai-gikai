@@ -175,72 +175,6 @@ export type Database = {
           },
         ]
       }
-      bill_documents: {
-        Row: {
-          bill_id: string | null
-          created_at: string
-          diet_session_id: string | null
-          document_type: string
-          file_hash: string | null
-          file_size: number | null
-          id: string
-          page_count: number | null
-          pdf_url: string
-          source_checked_at: string | null
-          source_page: number | null
-          source_url: string | null
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          bill_id?: string | null
-          created_at?: string
-          diet_session_id?: string | null
-          document_type: string
-          file_hash?: string | null
-          file_size?: number | null
-          id?: string
-          page_count?: number | null
-          pdf_url: string
-          source_checked_at?: string | null
-          source_page?: number | null
-          source_url?: string | null
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          bill_id?: string | null
-          created_at?: string
-          diet_session_id?: string | null
-          document_type?: string
-          file_hash?: string | null
-          file_size?: number | null
-          id?: string
-          page_count?: number | null
-          pdf_url?: string
-          source_checked_at?: string | null
-          source_page?: number | null
-          source_url?: string | null
-          title?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "bill_documents_bill_id_fkey"
-            columns: ["bill_id"]
-            isOneToOne: false
-            referencedRelation: "bills"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bill_documents_diet_session_id_fkey"
-            columns: ["diet_session_id"]
-            isOneToOne: false
-            referencedRelation: "diet_sessions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       bill_status_changes: {
         Row: {
           bill_id: string
@@ -358,21 +292,6 @@ export type Database = {
       bills: {
         Row: {
           article_kind: Database["public"]["Enums"]["bill_article_kind"]
-          amount_kind: string | null
-          amount_raw: string | null
-          amount_yen: number | null
-          bill_number: string | null
-          bill_type_label: string | null
-          committee_name: string | null
-          decision_date: string | null
-          decision_result_raw: string | null
-          department: string | null
-          effective_date: string | null
-          exclude_from_ai: boolean
-          exclude_from_search: boolean
-          funding_source: string | null
-          source_checked_at: string | null
-          source_url: string | null
           created_at: string
           diet_session_id: string | null
           first_published_at: string | null
@@ -399,21 +318,6 @@ export type Database = {
         }
         Insert: {
           article_kind?: Database["public"]["Enums"]["bill_article_kind"]
-          amount_kind?: string | null
-          amount_raw?: string | null
-          amount_yen?: number | null
-          bill_number?: string | null
-          bill_type_label?: string | null
-          committee_name?: string | null
-          decision_date?: string | null
-          decision_result_raw?: string | null
-          department?: string | null
-          effective_date?: string | null
-          exclude_from_ai?: boolean
-          exclude_from_search?: boolean
-          funding_source?: string | null
-          source_checked_at?: string | null
-          source_url?: string | null
           created_at?: string
           diet_session_id?: string | null
           first_published_at?: string | null
@@ -440,21 +344,6 @@ export type Database = {
         }
         Update: {
           article_kind?: Database["public"]["Enums"]["bill_article_kind"]
-          amount_kind?: string | null
-          amount_raw?: string | null
-          amount_yen?: number | null
-          bill_number?: string | null
-          bill_type_label?: string | null
-          committee_name?: string | null
-          decision_date?: string | null
-          decision_result_raw?: string | null
-          department?: string | null
-          effective_date?: string | null
-          exclude_from_ai?: boolean
-          exclude_from_search?: boolean
-          funding_source?: string | null
-          source_checked_at?: string | null
-          source_url?: string | null
           created_at?: string
           diet_session_id?: string | null
           first_published_at?: string | null
@@ -853,7 +742,6 @@ export type Database = {
           created_at: string
           diet_session_id: string
           id: string
-          issue_point: string | null
           seq: number
           speaker_faction: string
           speaker_name: string
@@ -870,7 +758,6 @@ export type Database = {
           created_at?: string
           diet_session_id: string
           id?: string
-          issue_point?: string | null
           seq: number
           speaker_faction: string
           speaker_name: string
@@ -887,7 +774,6 @@ export type Database = {
           created_at?: string
           diet_session_id?: string
           id?: string
-          issue_point?: string | null
           seq?: number
           speaker_faction?: string
           speaker_name?: string
@@ -903,54 +789,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      ingest_runs: {
-        Row: {
-          bills_count: number | null
-          created_at: string
-          diff_summary: string | null
-          failure_reason: string | null
-          finished_at: string | null
-          id: string
-          questions_count: number | null
-          source_checked_at: string | null
-          source_url: string | null
-          started_at: string
-          status: string
-          target_session_slug: string | null
-          updated_at: string
-        }
-        Insert: {
-          bills_count?: number | null
-          created_at?: string
-          diff_summary?: string | null
-          failure_reason?: string | null
-          finished_at?: string | null
-          id?: string
-          questions_count?: number | null
-          source_checked_at?: string | null
-          source_url?: string | null
-          started_at?: string
-          status?: string
-          target_session_slug?: string | null
-          updated_at?: string
-        }
-        Update: {
-          bills_count?: number | null
-          created_at?: string
-          diff_summary?: string | null
-          failure_reason?: string | null
-          finished_at?: string | null
-          id?: string
-          questions_count?: number | null
-          source_checked_at?: string | null
-          source_url?: string | null
-          started_at?: string
-          status?: string
-          target_session_slug?: string | null
-          updated_at?: string
-        }
-        Relationships: []
       }
       interview_configs: {
         Row: {
@@ -1400,60 +1238,6 @@ export type Database = {
           },
         ]
       }
-      question_items: {
-        Row: {
-          created_at: string
-          general_question_id: string
-          id: string
-          level: string
-          parent_id: string | null
-          seq: number
-          source_checked_at: string | null
-          source_url: string | null
-          text: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          general_question_id: string
-          id?: string
-          level: string
-          parent_id?: string | null
-          seq: number
-          source_checked_at?: string | null
-          source_url?: string | null
-          text: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          general_question_id?: string
-          id?: string
-          level?: string
-          parent_id?: string | null
-          seq?: number
-          source_checked_at?: string | null
-          source_url?: string | null
-          text?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "question_items_general_question_id_fkey"
-            columns: ["general_question_id"]
-            isOneToOne: false
-            referencedRelation: "general_questions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "question_items_parent_id_fkey"
-            columns: ["parent_id"]
-            isOneToOne: false
-            referencedRelation: "question_items"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       report_reactions: {
         Row: {
           created_at: string
@@ -1482,50 +1266,6 @@ export type Database = {
             columns: ["interview_report_id"]
             isOneToOne: false
             referencedRelation: "interview_report"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      sources: {
-        Row: {
-          created_at: string
-          diet_session_id: string | null
-          format: string | null
-          id: string
-          name: string
-          source_checked_at: string | null
-          source_url: string | null
-          updated_at: string
-          url: string
-        }
-        Insert: {
-          created_at?: string
-          diet_session_id?: string | null
-          format?: string | null
-          id?: string
-          name: string
-          source_checked_at?: string | null
-          source_url?: string | null
-          updated_at?: string
-          url: string
-        }
-        Update: {
-          created_at?: string
-          diet_session_id?: string | null
-          format?: string | null
-          id?: string
-          name?: string
-          source_checked_at?: string | null
-          source_url?: string | null
-          updated_at?: string
-          url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sources_diet_session_id_fkey"
-            columns: ["diet_session_id"]
-            isOneToOne: false
-            referencedRelation: "diet_sessions"
             referencedColumns: ["id"]
           },
         ]

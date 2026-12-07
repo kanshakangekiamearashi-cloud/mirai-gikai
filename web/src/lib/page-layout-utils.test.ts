@@ -45,22 +45,22 @@ describe("isDifficultySelectorPage", () => {
 
   it("returns true for council session pages", () => {
     expect(
-      isDifficultySelectorPage("/sessions/higashihiroshima-r8-3/bills")
+      isDifficultySelectorPage("/kokkai/higashihiroshima-r8-3/bills")
     ).toBe(true);
     expect(
-      isDifficultySelectorPage("/sessions/higashihiroshima-r8-3/questions")
+      isDifficultySelectorPage("/kokkai/higashihiroshima-r8-3/questions")
     ).toBe(true);
     expect(
-      isDifficultySelectorPage("/sessions/higashihiroshima-r8-3/members")
+      isDifficultySelectorPage("/kokkai/higashihiroshima-r8-3/members")
     ).toBe(true);
   });
 
   it("returns false for a council path without a known sub-page", () => {
-    expect(isDifficultySelectorPage("/sessions/higashihiroshima-r8-3")).toBe(
+    expect(isDifficultySelectorPage("/kokkai/higashihiroshima-r8-3")).toBe(
       false
     );
     expect(
-      isDifficultySelectorPage("/sessions/higashihiroshima-r8-3/unknown")
+      isDifficultySelectorPage("/kokkai/higashihiroshima-r8-3/unknown")
     ).toBe(false);
   });
 

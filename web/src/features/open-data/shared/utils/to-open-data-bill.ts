@@ -47,11 +47,7 @@ export function toOpenDataBillItem(
     title: billContent?.title ?? "",
     summary: billContent?.summary ?? "",
     status: row.status,
-    statusLabel: getBillStatusLabel(
-      row.status,
-      row.originating_house,
-      row.name
-    ),
+    statusLabel: getBillStatusLabel(row.status, row.originating_house),
     statusNote: row.status_note,
     originatingHouse: row.originating_house,
     originatingHouseLabel: HOUSE_LABELS[row.originating_house],

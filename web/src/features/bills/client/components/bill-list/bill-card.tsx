@@ -6,7 +6,7 @@ import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import {
   getBillHeading,
-  getBillSubTitleWithNumber,
+  getBillSubTitle,
 } from "../../../shared/utils/bill-display";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
 import { BillProposalTypeBadge } from "./bill-proposal-type-badge";
@@ -19,7 +19,7 @@ interface BillCardProps {
 
 export function BillCard({ bill }: BillCardProps) {
   const heading = getBillHeading(bill);
-  const subTitle = getBillSubTitleWithNumber(bill);
+  const subTitle = getBillSubTitle(bill);
   const summary = bill.bill_content?.summary;
 
   return (
@@ -69,11 +69,7 @@ export function BillCard({ bill }: BillCardProps) {
               )}
               <div className="flex flex-row gap-4">
                 <div className="flex gap-1.5">
-                  <BillStatusBadge
-                    status={bill.status}
-                    billName={bill.name}
-                    className="w-fit"
-                  />
+                  <BillStatusBadge status={bill.status} className="w-fit" />
                   <BillProposalTypeBadge proposalType={bill.proposal_type} />
                 </div>
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -82,12 +78,6 @@ export function BillCard({ bill }: BillCardProps) {
                   )}
                 </div>
               </div>
-              {/* 注目の議案に選ばれた理由（データから導けた場合のみ） */}
-              {bill.notable_reason && (
-                <p className="text-xs font-medium text-mirai-text-secondary">
-                  注目の理由：{bill.notable_reason}
-                </p>
-              )}
               {summary && summary !== heading && (
                 <RubySafeLineClamp
                   text={summary}
@@ -96,7 +86,7 @@ export function BillCard({ bill }: BillCardProps) {
                   className="text-sm leading-relaxed"
                 />
               )}
-              {/* 概要（詳細ページの要約文の冒頭を切り取ったもの） */}
+              {/* 説明文の冒頭抜粋（ふつう本文から生成、見出しの言い換えは除く） */}
               {bill.plain_excerpt && (
                 <RubySafeLineClamp
                   text={bill.plain_excerpt}

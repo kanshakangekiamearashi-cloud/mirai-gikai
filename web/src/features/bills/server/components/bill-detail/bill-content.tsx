@@ -1,7 +1,5 @@
 import { parseMarkdown } from "@/lib/markdown";
 import type { BillWithContent } from "../../../shared/types";
-import { splitBillSources } from "../../../shared/utils/extract-bill-sources";
-import { BillSourcesSection } from "./bill-sources-section";
 
 interface BillContentProps {
   bill: BillWithContent;
@@ -14,10 +12,7 @@ export async function BillContent({ bill }: BillContentProps) {
     return null;
   }
 
-  // 出典は本文の末尾節に埋め込まれているため、Markdown変換の前に分離し、
-  // 資料名と公式URLのリストとして構造化表示する。
-  const { body, sources } = splitBillSources(markdownContent);
-  const content = await parseMarkdown(body);
+  const content = await parseMarkdown(markdownContent);
 
   return (
     <div
@@ -46,7 +41,6 @@ export async function BillContent({ bill }: BillContentProps) {
           "
     >
       {content}
-      {sources ? <BillSourcesSection sources={sources} /> : null}
     </div>
   );
 }

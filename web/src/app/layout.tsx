@@ -30,7 +30,7 @@ const isDev = process.env.NODE_ENV === "development";
 const isStaging = process.env.VERCEL_TARGET_ENV === "staging";
 const siteTitle = "みらい議会＠東広島市";
 const siteDescription =
-  "東広島市議会で今どんな議案が話し合われているか、わかりやすく伝える非公式サイト";
+  "東広島市議会で今どんな議案が検討されているか、わかりやすく伝える非公式プラットフォーム";
 const siteName = "みらい議会＠東広島市";
 // OGP画像は src/app/opengraph-image.tsx で動的生成する（この版のブランド）。
 // 上流の /ogp.jpg はバイナリのためフォーク側では差し替えできない。
@@ -104,6 +104,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
   themeColor: "#8c3a22",
 };
 

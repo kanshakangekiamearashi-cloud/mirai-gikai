@@ -24,7 +24,7 @@ export function BillDetailShareButton({
         variant="outline"
         size="sm"
         onClick={() => setIsModalOpen(true)}
-        className="text-xs gap-1 h-11"
+        className="text-xs gap-1"
       >
         <Image
           src="/icons/ios-share.svg"

@@ -11,12 +11,6 @@ const defaults: BillsListParams = {
   tagId: null,
   sort: "new",
   interviewOnly: false,
-  sessionId: null,
-  typeLabel: null,
-  committee: null,
-  result: null,
-  amountOnly: false,
-  docsOnly: false,
 };
 
 describe("parseBillsListParams", () => {
@@ -34,7 +28,6 @@ describe("parseBillsListParams", () => {
         interview: "1",
       })
     ).toEqual({
-      ...defaults,
       query: "ガソリン",
       status: "enacted",
       tagId: "zeikin",
@@ -123,12 +116,6 @@ describe("buildBillsListQuery", () => {
       tagId: "zeikin",
       sort: "old",
       interviewOnly: true,
-      sessionId: "session-3",
-      typeLabel: "議案",
-      committee: "総務委員会",
-      result: "原案可決",
-      amountOnly: true,
-      docsOnly: true,
     };
     const queryString = buildBillsListQuery(current, {});
     const parsed = Object.fromEntries(

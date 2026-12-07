@@ -1,5 +1,4 @@
 import type { Database } from "@mirai-gikai/supabase";
-import { getEnactedOutcomeLabel } from "../utils/bill-status-label";
 
 // Database types
 export type Bill = Database["public"]["Tables"]["bills"]["Row"];
@@ -74,12 +73,6 @@ export type BillWithContent = Bill & {
    * ローダーが plain_summary とあわせて付与する。
    */
   plain_lead?: string | null;
-  /**
-   * 「注目の議案」に選ばれた理由（賛否が分かれた／委員会で質疑があった）。
-   * getNotableBills がデータから導けた場合のみ付与し、カードに理由として出す。
-   * 選定対象でない議案・理由を導けない議案では未設定のままにする。
-   */
-  notable_reason?: string | null;
   mirai_stance?: MiraiStance;
   tags: BillTag[];
   featured_tag?: FeaturedTag;
@@ -115,12 +108,9 @@ export const HOUSE_LABELS: Record<HouseEnum, string> = {
 };
 
 // ステータスを日本語ラベルに変換する関数
-// enacted（議決済み）は議案の種別で言い方が変わるため、正式名称があれば
-// bill-status-label の変換レイヤで「可決」「認定」「同意」などに変換する。
 export function getBillStatusLabel(
   status: BillStatusEnum,
-  originatingHouse?: HouseEnum | null,
-  billName?: string | null
+  originatingHouse?: HouseEnum | null
 ): string {
   switch (status) {
     case "preparing":
@@ -139,7 +129,7 @@ export function getBillStatusLabel(
       }
       return "審議中"; // フォールバック
     case "enacted":
-      return getEnactedOutcomeLabel(billName);
+      return "成立";
     case "rejected":
       return "否決";
     case "reported":

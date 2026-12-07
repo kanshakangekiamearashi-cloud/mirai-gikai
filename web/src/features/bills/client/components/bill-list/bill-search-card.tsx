@@ -8,7 +8,7 @@ import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import {
   getBillHeading,
-  getBillSubTitleWithNumber,
+  getBillSubTitle,
 } from "../../../shared/utils/bill-display";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
 import { BillPill } from "./bill-pill";
@@ -32,7 +32,7 @@ import { BillTag } from "./bill-tag";
  */
 export function BillSearchCard({ bill }: { bill: BillWithContent }) {
   const heading = getBillHeading(bill);
-  const subTitle = getBillSubTitleWithNumber(bill);
+  const subTitle = getBillSubTitle(bill);
   const summary = bill.bill_content?.summary;
   const reportCount = bill.publicReportCount ?? 0;
   const hasBadges =
@@ -59,11 +59,7 @@ export function BillSearchCard({ bill }: { bill: BillWithContent }) {
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex gap-1.5">
-                <BillStatusBadge
-                  status={bill.status}
-                  billName={bill.name}
-                  className="w-fit"
-                />
+                <BillStatusBadge status={bill.status} className="w-fit" />
                 <BillProposalTypeBadge proposalType={bill.proposal_type} />
               </div>
               {bill.submitted_date && (

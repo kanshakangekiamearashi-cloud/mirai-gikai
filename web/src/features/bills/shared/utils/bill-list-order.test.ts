@@ -66,7 +66,7 @@ describe("sortByBillListOrder", () => {
     expect(ids(result)).toEqual(["b139", "b147", "b150"]);
   });
 
-  it("ステータスのグループ分けは変えない（議決済みが報告より前）", () => {
+  it("ステータスのグループ分けは変えない（成立が報告より前）", () => {
     const result = sortByBillListOrder([
       bill("r14", "報告第14号 専決処分の報告について", { status: "reported" }),
       bill("b156", "議案第156号 決算の認定について"),
@@ -76,20 +76,12 @@ describe("sortByBillListOrder", () => {
     expect(ids(result)).toEqual(["b139", "b156", "r14", "r20"]);
   });
 
-  it("提出日があっても議案番号の昇順を優先する（会期内の番号順を維持）", () => {
+  it("提出日がある場合は同じステータス内で提出日が新しい順を優先する", () => {
     const result = sortByBillListOrder([
       bill("old", "議案第100号 古い議案", { submitted_date: "2026-03-01" }),
       bill("new", "議案第200号 新しい議案", { submitted_date: "2026-06-01" }),
     ]);
-    expect(ids(result)).toEqual(["old", "new"]);
-  });
-
-  it("番号が同点なら提出日が新しい順で決める", () => {
-    const result = sortByBillListOrder([
-      bill("d1", "議案第140号 先に提出", { submitted_date: "2026-03-01" }),
-      bill("d2", "議案第140号 後で提出", { submitted_date: "2026-06-01" }),
-    ]);
-    expect(ids(result)).toEqual(["d2", "d1"]);
+    expect(ids(result)).toEqual(["new", "old"]);
   });
 
   it("提出日が同点なら議案番号の昇順で決める", () => {

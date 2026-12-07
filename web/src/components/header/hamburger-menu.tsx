@@ -110,7 +110,7 @@ export function HamburgerMenu() {
             ref={triggerRef}
             variant="ghost"
             size="icon"
-            className="h-11 w-11"
+            className="h-10 w-10"
             aria-label="メニューを開く"
           >
             <Menu className="h-5 w-5" />
@@ -132,7 +132,7 @@ export function HamburgerMenu() {
             <Button
               variant="ghost"
               onClick={openSearch}
-              className="-mx-2 h-auto justify-start gap-2 px-2 py-3 text-sm font-medium"
+              className="-mx-2 h-auto justify-start gap-2 px-2 py-1.5 text-sm font-medium"
             >
               <Search className="h-4 w-4" aria-hidden />
               議案を検索

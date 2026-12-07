@@ -6,11 +6,8 @@ import type { BillStatusEnum } from "../types";
  * DB の status は8値（preparing / introduced / in_originating_house /
  * in_receiving_house / enacted / rejected / reported / withdrawn）だが、一覧のタブは束ねて表示する。
  * 審議の場所（衆・参）は絞り込みの軸としては細かすぎるため、まとめて「審議中」にする。
- * reported（報告・議決対象外）は「議決済み」と誤認されないよう専用グループにする。
- * withdrawn（撤回承認）も「審議中」や「議決済み」と誤認されないよう専用グループにする。
- * enacted グループには可決・認定・同意・承認などが混在するため、グループの
- * 見出しは種別を問わない汎用の「議決済み」にする（個別の結果は各議案の
- * バッジで bill-status-label の変換を通して表示する）。
+ * reported（報告・議決対象外）は「成立」と誤認されないよう専用グループにする。
+ * withdrawn（撤回承認）も「審議中」や「成立」と誤認されないよう専用グループにする。
  */
 export const BILL_STATUS_GROUPS = [
   "all",
@@ -28,7 +25,7 @@ export const BILL_STATUS_GROUP_LABELS: Record<BillStatusGroup, string> = {
   all: "すべて",
   deliberating: "審議中",
   waiting: "審議待ち",
-  enacted: "議決済み",
+  enacted: "成立",
   rejected: "否決",
   reported: "報告",
   withdrawn: "撤回承認",

@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { findBillIdsWithCommitteeQa } from "@/features/council/server/repositories/council-repository";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { BillWithContent } from "../../shared/types";
-import { buildNotableReason } from "../../shared/utils/notable-reason";
+import { hasSplitVote } from "../../shared/utils/detect-split-vote";
 import { findNormalContentsByBillIds } from "../repositories/bill-repository";
 import { getBillsByDietSession } from "./get-bills-by-diet-session";
 
@@ -70,12 +70,10 @@ export async function getNotableBills(
   const qaBillIds = new Set(qaBillIdList);
   const normalContents = new Map(normalContentEntries);
 
-  // 選定とあわせて、選ばれた理由（データから導ける範囲）もカード表示用に付ける
-  return bills.flatMap((bill) => {
-    const reason = buildNotableReason({
-      hasCommitteeQa: qaBillIds.has(bill.id),
-      normalContent: normalContents.get(bill.id)?.content,
-    });
-    return reason ? [{ ...bill, notable_reason: reason }] : [];
+  return bills.filter((bill) => {
+    if (qaBillIds.has(bill.id)) {
+      return true;
+    }
+    return hasSplitVote(normalContents.get(bill.id)?.content);
   });
 }

@@ -4,7 +4,6 @@ import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { PastCouncilSessionEntry } from "../loaders/get-past-council-session-entries";
 import { EntryCard } from "./council-session-entry-section";
-import { SessionBillStatusLine } from "./session-bill-status-line";
 
 type PastCouncilSessionsSectionProps = {
   entries: PastCouncilSessionEntry[];
@@ -43,18 +42,17 @@ export function PastCouncilSessionsSection({
                 {formatDateWithDots(session.start_date)} -{" "}
                 {formatDateWithDots(session.end_date)}
               </p>
-              <SessionBillStatusLine counts={summary.billStatusCounts} />
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               {summary.billCount > 0 && (
                 <EntryCard
-                  href={routes.sessionBills(session.slug) as Route}
+                  href={routes.kokkaiSessionBills(session.slug) as Route}
                   label={`議案一覧（${summary.billCount}件）`}
                 />
               )}
               {summary.questionCount > 0 && (
                 <EntryCard
-                  href={routes.sessionQuestions(session.slug) as Route}
+                  href={routes.kokkaiSessionQuestions(session.slug) as Route}
                   label={`一般質問（${summary.questionCount}項目・${summary.speakerCount}名）`}
                 />
               )}

@@ -1,22 +1,14 @@
 import type { BillStatusEnum } from "../types";
-import { getEnactedOutcomeLabel } from "./bill-status-label";
 
-/**
- * カード用の簡略化されたステータスラベルを取得。
- * enacted（議決済み）は議案の種別で言い方が変わるため、正式名称を渡すと
- * bill-status-label の変換レイヤで「可決」「認定」「同意」などに変換する。
- */
-export function getCardStatusLabel(
-  status: BillStatusEnum,
-  billName?: string | null
-): string {
+/** カード用の簡略化されたステータスラベルを取得 */
+export function getCardStatusLabel(status: BillStatusEnum): string {
   switch (status) {
     case "introduced":
     case "in_originating_house":
     case "in_receiving_house":
       return "市議会審議中";
     case "enacted":
-      return getEnactedOutcomeLabel(billName);
+      return "議案成立";
     case "rejected":
       return "否決";
     case "reported":

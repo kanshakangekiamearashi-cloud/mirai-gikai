@@ -16,9 +16,9 @@ type CurrentDietSessionProps = {
  * 東広島市議会の会期状況カード。
  *
  * 会期中は進行バーと残り日数を出す。パーセンテージだけだと寄付の目標額のように
- * 読まれるため、招集日と閉会予定日を併記する。
+ * 読まれるため、召集日と閉会予定日を併記する。
  * 閉会中は、どの会期が終わったのかをテキストで示した上で、100%の進行バーと
- * 招集日・閉会日を併記する（残り日数は出さない）。
+ * 召集日・閉会日を併記する（残り日数は出さない）。
  */
 export function CurrentDietSession({
   session,
@@ -118,7 +118,7 @@ function SessionProgressBar({
       {/* パーセンテージ単独だと目標額のように読まれるので、日付を両端に置く。 */}
       <div className="flex items-baseline justify-between gap-2 text-xs font-bold text-mirai-text-secondary">
         <span className="whitespace-nowrap">
-          {formatDateWithDots(session.start_date)} 招集
+          {formatDateWithDots(session.start_date)} 召集
         </span>
         <span className="whitespace-nowrap">
           {formatDateWithDots(session.end_date)} {closed ? "閉会" : "閉会予定"}

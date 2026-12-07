@@ -30,7 +30,7 @@ export async function getBillsByFeaturedTags(): Promise<BillsByTag[]> {
   } catch (error) {
     // 取得失敗はキャッシュ関数の外で受ける。中で空配列に変換すると、失敗が
     // 正常な結果として10分キャッシュされてしまう。トップは他のセクションが
-    // 出れば可決するので、ここで空に縮退させる。
+    // 出れば成立するので、ここで空に縮退させる。
     console.error("Failed to fetch bills by featured tags:", error);
     return [];
   }

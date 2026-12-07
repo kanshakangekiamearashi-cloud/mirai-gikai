@@ -71,7 +71,7 @@ export function MobileChatDialog({
               type="button"
               variant="ghost"
               size="icon"
-              className="self-end m-2 h-11 w-11"
+              className="self-end m-2"
               aria-label="AIチャットを閉じる"
             >
               <X className="h-5 w-5" />

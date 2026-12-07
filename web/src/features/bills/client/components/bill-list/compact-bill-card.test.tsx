@@ -9,7 +9,7 @@ import {
 import { CompactBillCard } from "./compact-bill-card";
 
 /** 日付の行だけを狙う。行全体に一致させて、ステータスバッジの文言と混ざらないようにする。 */
-const DATE_LINE = /^\d{4}\.\d+\.\d+ (提出|可決|認定|同意|承認|議決済み)$/;
+const DATE_LINE = /^\d{4}\.\d+\.\d+ (提出|成立)$/;
 
 describe("CompactBillCard", () => {
   it("やさしい一文を見出しにし、正式な件名を添えに出す", () => {
@@ -142,7 +142,7 @@ describe("CompactBillCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("議決済みの日付には結果ラベル（通常の議案は「可決」）を添える", () => {
+  it("成立済みの日付には「成立」を添える", () => {
     render(
       <CompactBillCard
         bill={createMockBill({
@@ -152,10 +152,10 @@ describe("CompactBillCard", () => {
       />
     );
 
-    expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026.2.3 可決");
+    expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026.2.3 成立");
   });
 
-  it("議決済みでなければ「提出」を添える", () => {
+  it("成立していなければ「提出」を添える", () => {
     render(
       <CompactBillCard
         bill={createMockBill({
@@ -168,7 +168,7 @@ describe("CompactBillCard", () => {
     expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026.2.3 提出");
   });
 
-  // 議決済みでも日付が無いことはある。バッジの結果ラベルと取り違えない。
+  // 成立済みでも日付が無いことはある。バッジの「法案成立」と取り違えない。
   it("日付が無ければ日付の行を出さない", () => {
     render(
       <CompactBillCard

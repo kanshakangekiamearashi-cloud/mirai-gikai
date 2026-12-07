@@ -39,8 +39,7 @@ const PROMPT_BUILDERS: Record<string, (variables: PromptVariables) => string> =
         v.billTitle,
         v.billSummary,
         v.billContent,
-        v.knowledgeSource,
-        v.councilDigest ?? ""
+        v.knowledgeSource
       );
     },
     "bill-chat-system-hard": (v) => {
@@ -50,8 +49,7 @@ const PROMPT_BUILDERS: Record<string, (variables: PromptVariables) => string> =
         v.billTitle,
         v.billSummary,
         v.billContent,
-        v.knowledgeSource,
-        v.councilDigest ?? ""
+        v.knowledgeSource
       );
     },
   };

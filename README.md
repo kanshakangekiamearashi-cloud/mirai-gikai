@@ -10,8 +10,6 @@
 > - データ出典: [東広島市議会公式サイト](https://www.city.higashihiroshima.lg.jp/shgikai/)
 > - 改修内容（名称・カラー・ロゴ・免責表示・リンク先の変更、東広島市議会データの収録方針）: [HIGASHIHIROSHIMA.md](./HIGASHIHIROSHIMA.md) を参照
 > - ライセンスは上流と同じ AGPL-3.0 を継承します
->
-> **本番の環境変数（Vercel 側の設定は運営者が行う）**: `NEXT_PUBLIC_WEB_URL` に公開URL（https://mirai-gikai-higashihiroshima-shi.vercel.app）を設定すること。OGP 画像や共有URLの起点になる。未設定でも `VERCEL_PROJECT_PRODUCTION_URL` 等から自動で補完され、本番で localhost にはならないが、正式な公開URLを明示するのが正規の手順。
 
 ---
 以下はフォーク元の README です。

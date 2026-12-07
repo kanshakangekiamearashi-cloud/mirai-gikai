@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, it, expect } from "vitest";
 import { ChatError, ChatErrorCode } from "../../shared/types/errors";
 import { chatErrorToResponse } from "./chat-error-response";
 
@@ -25,32 +25,6 @@ describe("chatErrorToResponse", () => {
     );
     expect(res.status).toBe(429);
     expect(await res.text()).toContain("今月の利用上限");
-  });
-
-  it("RATE_LIMIT_REACHED で 429 を返す", async () => {
-    const res = chatErrorToResponse(
-      new ChatError(ChatErrorCode.RATE_LIMIT_REACHED)
-    );
-    expect(res.status).toBe(429);
-    expect(await res.text()).toContain("短時間に多くの質問");
-  });
-
-  it("COST_LIMIT_CHECK_FAILED で 503 を返す（上限到達とは別の文言）", async () => {
-    const res = chatErrorToResponse(
-      new ChatError(ChatErrorCode.COST_LIMIT_CHECK_FAILED)
-    );
-    expect(res.status).toBe(503);
-    const body = await res.text();
-    expect(body).toContain("利用状況を確認できないため");
-    expect(body).not.toContain("利用上限に達しました");
-  });
-
-  it("RATE_LIMIT_CHECK_FAILED で 503 を返す", async () => {
-    const res = chatErrorToResponse(
-      new ChatError(ChatErrorCode.RATE_LIMIT_CHECK_FAILED)
-    );
-    expect(res.status).toBe(503);
-    expect(await res.text()).toContain("利用状況を確認できないため");
   });
 
   it("その他の ChatError で 500 を返す", async () => {

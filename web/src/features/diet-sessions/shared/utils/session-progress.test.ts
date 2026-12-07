@@ -9,7 +9,7 @@ const session = { start_date: "2026-02-18", end_date: "2026-07-17" };
 const at = (wallClock: string) => new Date(wallClock);
 
 describe("calculateSessionProgress", () => {
-  it("招集日は0%で、残り日数は会期の全日数になる", () => {
+  it("召集日は0%で、残り日数は会期の全日数になる", () => {
     const result = calculateSessionProgress(session, at("2026-02-18 09:00"));
 
     expect(result.percentage).toBe(0);
@@ -37,7 +37,7 @@ describe("calculateSessionProgress", () => {
     expect(result).toEqual({ percentage: 100, daysLeft: 0 });
   });
 
-  it("招集前は0%で、残り日数は閉会日まで数える", () => {
+  it("召集前は0%で、残り日数は閉会日まで数える", () => {
     const result = calculateSessionProgress(session, at("2026-01-01 09:00"));
 
     expect(result.percentage).toBe(0);
@@ -67,7 +67,7 @@ describe("calculateSessionProgress", () => {
     );
   });
 
-  it("招集日と閉会日が同じ会期でも0除算しない", () => {
+  it("召集日と閉会日が同じ会期でも0除算しない", () => {
     const sameDay = { start_date: "2026-05-01", end_date: "2026-05-01" };
 
     expect(calculateSessionProgress(sameDay, at("2026-05-01 09:00"))).toEqual({

@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
-import type { Bill, BillStatusEnum } from "../../shared/types";
+import type { Bill } from "../../shared/types";
 
 // ============================================================
 // Bills
@@ -357,7 +357,7 @@ export async function findPublishedBillsByDietSession(
 /** チャット用ダイジェストに必要な議案の最小カラム */
 export type BillDigestRow = Pick<
   Bill,
-  "id" | "name" | "status" | "status_note" | "submitted_date" | "decision_date"
+  "id" | "name" | "status" | "status_note" | "submitted_date"
 >;
 
 /**
@@ -373,7 +373,7 @@ export async function findPublishedBillDigestRowsByDietSession(
 
   const { data, error } = await supabase
     .from("bills")
-    .select("id, name, status, status_note, submitted_date, decision_date")
+    .select("id, name, status, status_note, submitted_date")
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
     .order("status_order", { ascending: true })
@@ -388,7 +388,7 @@ export async function findPublishedBillDigestRowsByDietSession(
 }
 
 /**
- * 前回の国会会期の公開済み議案を取得（可決した議案を優先、件数制限あり）
+ * 前回の国会会期の公開済み議案を取得（成立法案を優先、件数制限あり）
  */
 export async function findPreviousSessionBills(
   dietSessionId: string,
@@ -454,32 +454,6 @@ export async function countPublishedBillsByDietSession(
   }
 
   return count ?? 0;
-}
-
-/**
- * 会期ごとの公開議案のステータス値の一覧。
- * 件数への集計（グループ分け）は呼び出し側の純粋関数に任せるため、
- * ここでは値そのものを返す。
- */
-export async function getPublishedBillStatusesByDietSession(
-  dietSessionId: string,
-  difficultyLevel: DifficultyLevelEnum
-): Promise<BillStatusEnum[]> {
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("bills")
-    .select("status, bill_contents!inner(difficulty_level)")
-    .eq("diet_session_id", dietSessionId)
-    .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel);
-
-  if (error) {
-    throw new Error(
-      `Failed to get published bill statuses by diet session: ${error.message}`
-    );
-  }
-
-  return (data ?? []).map((row) => row.status);
 }
 
 // ============================================================

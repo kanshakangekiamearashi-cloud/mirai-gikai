@@ -89,7 +89,7 @@ export default async function OpengraphImage() {
           }}
         />
         <div style={{ fontSize: 24, color: "rgba(255,255,255,0.8)" }}>
-          東広島市議会で今どんな議案が話し合われているか、わかりやすく伝える非公式サイト
+          東広島市議会で今どんな議案が検討されているか、わかりやすく伝える非公式プラットフォーム
         </div>
       </div>
     </div>,

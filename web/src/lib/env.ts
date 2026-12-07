@@ -54,10 +54,8 @@ if (
   );
 }
 
-import { resolveWebUrl } from "./site-url";
-
 export const env = {
-  webUrl: resolveWebUrl(),
+  webUrl: process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3000",
   adminUrl: process.env.ADMIN_URL || "http://localhost:3001",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   supabasePublishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

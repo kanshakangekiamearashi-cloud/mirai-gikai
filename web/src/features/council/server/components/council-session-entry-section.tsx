@@ -6,7 +6,6 @@ import type { SluggedDietSession } from "@/features/diet-sessions/shared/types";
 import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { CouncilSessionSummary } from "../loaders/get-council-session-summary";
-import { SessionBillStatusLine } from "./session-bill-status-line";
 
 type CouncilSessionEntrySectionProps = {
   session: SluggedDietSession;
@@ -46,25 +45,24 @@ export function CouncilSessionEntrySection({
               この会期の議案・一般質問・議員名簿を掲載しています
             </span>
           </p>
-          <SessionBillStatusLine counts={summary.billStatusCounts} />
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">
           {billCount > 0 && (
             <EntryCard
-              href={routes.sessionBills(session.slug) as Route}
+              href={routes.kokkaiSessionBills(session.slug) as Route}
               label={`議案一覧（${billCount}件）`}
             />
           )}
           {questionCount > 0 && (
             <EntryCard
-              href={routes.sessionQuestions(session.slug) as Route}
+              href={routes.kokkaiSessionQuestions(session.slug) as Route}
               label={`一般質問（${questionCount}項目・${speakerCount}名）`}
             />
           )}
           {memberCount > 0 && (
             <EntryCard
-              href={routes.sessionMembers(session.slug) as Route}
+              href={routes.kokkaiSessionMembers(session.slug) as Route}
               label={`議員名簿（${memberCount}名）`}
             />
           )}

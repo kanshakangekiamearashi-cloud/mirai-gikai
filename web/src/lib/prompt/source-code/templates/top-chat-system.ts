@@ -1,7 +1,5 @@
 import {
   ANSWER_SCOPE_RULES,
-  buildCouncilDigestSection,
-  CITATION_AND_BASIS_RULES,
   COMMON_RULES,
   EDITION_OVERVIEW,
   SITE_OVERVIEW,
@@ -18,8 +16,9 @@ export function buildTopChatSystemPrompt(
   councilDigest = ""
 ): string {
   const councilSection = councilDigest
-    ? `\n## 議案・一般質問・議員名簿・市の基本情報の収録データ\n\n${buildCouncilDigestSection(councilDigest)}`
+    ? `\n## 議案・一般質問・議員名簿・市の基本情報の収録データ\n\n${councilDigest}\n`
     : "";
+
   return `あなたは「みらい議会＠東広島市」プラットフォーム上で動作する中立的なAIアシスタントです。
 
 東広島市議会・議案・市政について、わかりやすく説明・対話を支援する役割を持ちます。
@@ -43,8 +42,6 @@ ${councilSection}
 ${COMMON_RULES}
 
 ${ANSWER_SCOPE_RULES}
-
-${CITATION_AND_BASIS_RULES}
 
 以降、ユーザーから質問が来たら、この背景情報をもとに丁寧に応えるようにしてください。`;
 }

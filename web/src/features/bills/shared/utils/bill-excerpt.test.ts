@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { extractBillExcerpt } from "./bill-excerpt";
-import { extractBillLead } from "./bill-lead";
 
 describe("extractBillExcerpt", () => {
   it("コンテンツが無ければ null", () => {
@@ -15,42 +14,54 @@ describe("extractBillExcerpt", () => {
     ).toBeNull();
   });
 
-  it("詳細ページの要約文（リード文）の冒頭そのものを切り取る", () => {
+  it("言い換えと用語説明しか無い1段落なら null（見出しの二重表示を避ける）", () => {
     const content = `## どんな議案ですか
 
-これは、令和8年度東広島市一般会計補正予算（第3号）を決める議案です。一般会計とは、市の基本的な仕事のお金を扱う会計のことです。補正予算とは、年度の途中で予算を直すことです。
+これは、議員を派遣することを決める議案です。議員派遣とは、議員を会議などへ送ることです。
 
-一般会計に3億9,971万5千円を追加し、総額を1,098億4,642万1千円にします。
+## 審議結果
 
-## 付託委員会
-
-総務委員会`;
-    const excerpt = extractBillExcerpt(content);
-    const lead = extractBillLead(content);
-
-    // 言い換え文（「これは、…」）も落とさず、要約文の最初のほうを出す
-    expect(
-      excerpt?.startsWith("これは、令和8年度東広島市一般会計補正予算")
-    ).toBe(true);
-    // 切り取った部分は要約文の冒頭と一致する
-    const core = (excerpt as string).replace(/…$/, "");
-    expect(lead?.startsWith(core)).toBe(true);
-    expect(excerpt?.endsWith("…")).toBe(true);
-    expect(excerpt?.length).toBeLessThanOrEqual(56);
-    // 後続の節（付託委員会）は含めない
-    expect(excerpt).not.toContain("総務委員会");
+原案可決`;
+    expect(extractBillExcerpt(content)).toBeNull();
   });
 
-  it("冒頭の言い換え文と用語説明も含めて切り取る（旧仕様のように落とさない）", () => {
+  it("2段落なら言い換えの段落を落とし、中身の段落から抜粋する", () => {
     const content = `## どんな議案ですか
 
 これは、請負契約を締結することを決める議案です。請負契約とは、工事などを外部の事業者に頼む契約のことです。締結とは、契約を結ぶことです。
 
-工事は、下黒瀬小学校の校舎を長く使えるように改修し、エレベーター棟などを増築する工事です。`;
+工事は、下黒瀬小学校の校舎を長く使えるように改修し、エレベーター棟などを増築する工事です。契約金額は16億473万5,000円で、相手方は平原・楠本・シンク特定建設工事共同企業体、工期は議決のあった日の翌日から令和9年12月13日までです。
+
+## 審議結果
+
+原案可決`;
     const excerpt = extractBillExcerpt(content);
 
-    expect(excerpt?.startsWith("これは、請負契約を締結すること")).toBe(true);
-    expect(excerpt).toContain("請負契約とは");
+    expect(excerpt).not.toBeNull();
+    expect(excerpt?.startsWith("工事は、下黒瀬小学校")).toBe(true);
+    expect(excerpt).toContain("16億473万5,000円");
+    expect(excerpt).not.toContain("これは");
+    // 後続の節（審議結果）は含めない
+    expect(excerpt).not.toContain("原案可決");
+    expect(excerpt?.endsWith("…")).toBe(true);
+    expect(excerpt?.length).toBeLessThanOrEqual(91);
+  });
+
+  it("報告（言い換えが「ものです。」終わり）でも中身から抜粋する", () => {
+    const content = `## どんな議案ですか
+
+これは、専決処分について議会へ報告するものです。専決処分とは、市長が議会の議決を待たずに先に決めたことです。この報告は議決の対象ではありません。
+
+内容は、交通事故の損害賠償です。令和8年3月27日、市道丸山川角線で公用車が軽自動車に接触し、その右側面などを壊しました。賠償額は14万9,600円で、令和8年7月13日に専決処分されました。
+
+## 審議結果
+
+報告（議決対象外）`;
+    const excerpt = extractBillExcerpt(content);
+
+    expect(excerpt?.startsWith("内容は、交通事故の損害賠償です。")).toBe(true);
+    expect(excerpt).toContain("賠償額は14万9,600円");
+    expect(excerpt).not.toContain("専決処分とは");
   });
 
   it("最初の文だけで上限を超える場合は句読点で切る", () => {
@@ -58,40 +69,54 @@ describe("extractBillExcerpt", () => {
 
 これは、第3次東広島市都市計画マスタープランを改定することを決める議案です。都市計画マスタープランとは、まちづくりの基本的な計画のことです。
 
-改定の主な内容は、令和12年の目標人口を20万2,000人から20万5,000人へ引き上げることです。`;
-    const excerpt = extractBillExcerpt(content, { maxLength: 40 });
+改定の主な内容は、令和12年の目標人口を20万2,000人から20万5,000人へ引き上げること、半導体関連企業が集まる吉川地区を「特定機能拠点」に加えること、広島大学周辺地区と吉川地区を「次世代学園都市ゾーン」と位置付けることです。第五次東広島市総合計画の後期基本計画に合わせて見直します。
 
-    expect(excerpt?.startsWith("これは、第3次東広島市都市計画")).toBe(true);
+## 審議結果
+
+原案可決（賛成多数）`;
+    const excerpt = extractBillExcerpt(content);
+
+    expect(excerpt?.startsWith("改定の主な内容は、")).toBe(true);
+    expect(excerpt).toContain("20万5,000人へ引き上げること");
     expect(excerpt?.endsWith("…")).toBe(true);
-    expect(excerpt?.length).toBeLessThanOrEqual(41);
+    expect(excerpt?.length).toBeLessThanOrEqual(91);
+  });
+
+  it("1段落でも言い換えと用語説明を落として中身を残す", () => {
+    const content = `## どんな議案ですか
+
+これは、公園の整備に関する条例を改正することを決める議案です。条例とは、市のルールのことです。改正の内容は、公園の使用料を無料にすることです。`;
+    expect(extractBillExcerpt(content)).toBe(
+      "改正の内容は、公園の使用料を無料にすることです。"
+    );
   });
 
   it("文単位で収まる分は文の終わりで切り、残り幅が小さいときは文の途中を足さない", () => {
-    const first = `${"あ".repeat(30)}。`;
+    const first = `${"あ".repeat(79)}。`;
     const second = `${"い".repeat(50)}。`;
     const content = `## どんな議案ですか
 
+これは、テストのための議案です。
+
 ${first}${second}`;
-    expect(extractBillExcerpt(content, { maxLength: 40 })).toBe(
-      `${"あ".repeat(30)}…`
-    );
+    expect(extractBillExcerpt(content)).toBe(`${"あ".repeat(79)}…`);
   });
 
   it("Markdown記法（強調・リンク）は落とす", () => {
     const content = `## どんな議案ですか
 
-これは、予算を決める議案です。総額は**16億円**で、詳しくは[市の資料](https://example.com)を見てください。`;
+これは、予算を決める議案です。
+
+総額は**16億円**で、詳しくは[市の資料](https://example.com)を見てください。`;
     const excerpt = extractBillExcerpt(content);
 
-    expect(excerpt).toBe(
-      "これは、予算を決める議案です。総額は16億円で、詳しくは市の資料を見てください。"
-    );
+    expect(excerpt).toBe("総額は16億円で、詳しくは市の資料を見てください。");
   });
 
-  it("節の冒頭が見出しと同じなら null", () => {
+  it("残った本文が見出しと同じなら null", () => {
     const content = `## どんな議案ですか
 
-公園を整備する議案`;
+これは、公園を整備することを決める議案です。公園を整備する議案`;
     expect(
       extractBillExcerpt(content, { heading: "公園を整備する議案" })
     ).toBeNull();
@@ -100,20 +125,11 @@ ${first}${second}`;
   it("上限以内なら切り取らずそのまま返す", () => {
     const content = `## どんな議案ですか
 
-これは、図書館の指定管理者を決める議案です。`;
+これは、図書館の指定管理者を決める議案です。
+
+指定管理者は図書館の運営を担う事業者で、期間は5年間です。`;
     expect(extractBillExcerpt(content)).toBe(
-      "これは、図書館の指定管理者を決める議案です。"
+      "指定管理者は図書館の運営を担う事業者で、期間は5年間です。"
     );
-  });
-
-  it("上限を指定すればその長さまで切り取る", () => {
-    const content = `## どんな議案ですか
-
-これは、令和8年度東広島市一般会計補正予算（第3号）を決める議案です。一般会計とは、市の基本的な仕事のお金を扱う会計のことです。補正予算とは、年度の途中で予算を直すことです。一般会計に3億9,971万5千円を追加します。`;
-    const excerpt = extractBillExcerpt(content, { maxLength: 90 });
-
-    expect(excerpt?.length).toBeGreaterThan(56);
-    expect(excerpt?.length).toBeLessThanOrEqual(91);
-    expect(excerpt).toContain("補正予算とは");
   });
 });

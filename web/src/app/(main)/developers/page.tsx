@@ -16,9 +16,6 @@ export const metadata: Metadata = {
   title: "開発者向け | みらい議会＠東広島市",
   description:
     "みらい議会＠東広島市のオープンデータAPIなど、開発者・研究者向けの情報をまとめています。",
-  alternates: {
-    canonical: routes.developers(),
-  },
 };
 
 const links = [

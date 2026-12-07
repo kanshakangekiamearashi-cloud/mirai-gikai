@@ -30,15 +30,13 @@ type BillListOrderTarget = {
  * 議案一覧の標準並び順。
  *
  * 1. 審議状況（BILL_STATUS_ORDER。DB の status_order と一致させる）
- * 2. 議案番号の昇順（番号なしは最後尾）
- * 3. 提出日が新しい順（null は最後尾）
+ * 2. 提出日が新しい順（null は最後尾）
+ * 3. 議案番号の昇順（番号なしは最後尾）
  * 4. id 昇順
  *
- * 東広島市議会版では、会期内の議案一覧が「議案番号の昇順」で統一されて
- * いる（2026-12-06 の P2 修正）。提出日は長らく全件 null で番号順に
- * 並んでいたが、公式6列からの転記で提出日が入ったあとも表示順が
- * 変わらないよう、番号を提出日より先に判定する。提出日での並び替えは
- * /bills の sort パラメータ（sort-bills）が担う。
+ * 提出日は会期によっては全件 null になりうる（東広島市議会版の収録分が
+ * 該当）。その場合でも 3 の議案番号で並びが一意に決まるため、DB の
+ * 返却順に依存しない決定的な順序になる。
  */
 export function compareBillListOrder(
   a: BillListOrderTarget,
@@ -49,31 +47,34 @@ export function compareBillListOrder(
     return statusDiff;
   }
 
-  const aNum = extractBillNumber(a.name);
-  const bNum = extractBillNumber(b.name);
-  if (aNum !== null && bNum !== null && aNum !== bNum) {
-    return aNum - bNum;
-  }
-  if (aNum === null && bNum !== null) {
-    return 1;
-  }
-  if (aNum !== null && bNum === null) {
-    return -1;
-  }
-
   // 提出日なしは常に最後尾（sort-bills の bySubmittedDate と同じ扱い）
   if (!a.submitted_date && !b.submitted_date) {
+    // 両方なしは議案番号で判定する
+  } else if (!a.submitted_date) {
+    return 1;
+  } else if (!b.submitted_date) {
+    return -1;
+  } else {
+    const dateDiff =
+      Date.parse(b.submitted_date) - Date.parse(a.submitted_date);
+    if (dateDiff !== 0) {
+      return dateDiff;
+    }
+  }
+
+  const aNum = extractBillNumber(a.name);
+  const bNum = extractBillNumber(b.name);
+  if (aNum === null && bNum === null) {
     return a.id.localeCompare(b.id);
   }
-  if (!a.submitted_date) {
+  if (aNum === null) {
     return 1;
   }
-  if (!b.submitted_date) {
+  if (bNum === null) {
     return -1;
   }
-  const dateDiff = Date.parse(b.submitted_date) - Date.parse(a.submitted_date);
-  if (dateDiff !== 0) {
-    return dateDiff;
+  if (aNum !== bNum) {
+    return aNum - bNum;
   }
   return a.id.localeCompare(b.id);
 }

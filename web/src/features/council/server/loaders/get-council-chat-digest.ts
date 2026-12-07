@@ -9,10 +9,8 @@ import { getJapanTime } from "@/lib/utils/date";
 import type {
   CouncilBillDigestEntry,
   CouncilCommitteeDigestEntry,
-  CouncilCommitteeQaDigestEntry,
 } from "../../shared/types";
 import { buildMultiSessionCouncilDigest } from "../../shared/utils/build-council-digest";
-import { getCommitteeQaForDigest } from "./get-committee-qa-for-digest";
 import { getCouncilCommitteesForDigest } from "./get-council-committees-for-digest";
 import { getCouncilMembersBySessionId } from "./get-council-members-by-session";
 import { getGeneralQuestionsBySessionId } from "./get-general-questions-by-session";
@@ -47,18 +45,12 @@ export async function getCouncilChatDigest(): Promise<string> {
 
   const sessions: DietSession[] = [targetSession, ...pastSessions];
   const sessionData = await Promise.all(
-    sessions.map(async (session) => {
+    sessions.map(async (session) => ({
+      sessionName: session.name,
+      questions: await getGeneralQuestionsBySessionId(session.id),
       // 議案の取得に失敗した会期は、一般質問のみでダイジェストに含める。
-      const bills = await fetchBillsSafely(session.id);
-      return {
-        sessionName: session.name,
-        sessionSlug: session.slug ?? "",
-        questions: await getGeneralQuestionsBySessionId(session.id),
-        bills,
-        // 委員会質疑の取得に失敗しても、質疑なしでダイジェストに含める。
-        committeeQa: await fetchCommitteeQaSafely(bills),
-      };
-    })
+      bills: await fetchBillsSafely(session.id),
+    }))
   );
 
   return buildMultiSessionCouncilDigest(
@@ -87,17 +79,6 @@ async function fetchBillsSafely(
     return await getBillDigestEntries(sessionId);
   } catch (error) {
     console.error("Failed to fetch bill digest entries:", error);
-    return [];
-  }
-}
-
-async function fetchCommitteeQaSafely(
-  bills: CouncilBillDigestEntry[]
-): Promise<CouncilCommitteeQaDigestEntry[]> {
-  try {
-    return await getCommitteeQaForDigest(bills);
-  } catch (error) {
-    console.error("Failed to fetch committee Q&A for chat digest:", error);
     return [];
   }
 }

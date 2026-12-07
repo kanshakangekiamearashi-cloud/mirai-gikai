@@ -15,14 +15,11 @@ import {
   findPublishedBillById,
 } from "@/features/bills/server/repositories/bill-repository";
 import type { BillWithContent } from "@/features/bills/shared/types";
-import { getChatValidationFacts } from "@/features/chat/server/loaders/get-chat-validation-facts";
-import { createAnswerValidationTransform } from "@/features/chat/server/utils/answer-validation-transform";
 import {
   CHAT_MAX_STEPS,
   hasTextInLastStep,
   selectActiveChatTools,
 } from "@/features/chat/server/utils/chat-step-control";
-import { runCostLimitChecks } from "@/features/chat/server/utils/cost-limit-check";
 import { extractGatewayCost } from "@/features/chat/server/utils/extract-gateway-cost";
 import {
   SUGGEST_INTERVIEW_TOOL_NAME,
@@ -91,11 +88,7 @@ export async function handleChatRequest({
   // Extract context from messages
   const context = extractChatContext(messages);
 
-  // コスト上限チェック。上限到達なら ChatError がそのまま伝播し、
-  // 確認自体に失敗した場合は runCostLimitChecks が
-  // COST_LIMIT_CHECK_FAILED を投げる（フェイルクローズ: 生成を止める）。
-  // AI以外の機能（議案閲覧・検索）はこのチェックの対象外。
-  await runCostLimitChecks(async () => {
+  try {
     // Check per-user cost limit before processing
     const isWithinLimit = await isWithinDailyCostLimit(
       userId,
@@ -108,31 +101,19 @@ export async function handleChatRequest({
     // Check system-wide cost limits before processing
     await checkSystemDailyCostLimit();
     await checkSystemMonthlyCostLimit();
-  });
-
-  // 議会ダイジェストはプロンプトと回答バリデータの両方で使うため、ここで
-  // 一度だけ取得して使い回す。取得に失敗してもチャット自体は継続する
-  // （議案情報のみで回答させ、バリデータは事実集合なしで無効化される）。
-  let councilDigest = "";
-  try {
-    councilDigest = await getCouncilChatDigest();
   } catch (error) {
-    console.error("Council chat digest fetch error:", error);
+    if (error instanceof ChatError) {
+      throw error;
+    }
+    // コストチェックに失敗した場合はログに記録して続行
+    console.error("Cost limit check error:", error);
   }
 
   // Build prompt configuration
   const { promptName, promptResult } = await buildPrompt(
     context,
-    promptProvider,
-    councilDigest
+    promptProvider
   );
-
-  // 回答バリデータの事実集合（金額・日付・議決結果の照合用）。
-  // 取得できない場合は null になり、検証なしで回答が流れる（フェイルオープン。
-  // ただし検証できない事実はログに残る）。
-  const validationFacts = councilDigest
-    ? await getChatValidationFacts(councilDigest)
-    : null;
   // Model configuration
   const model = deps?.model ?? DEFAULT_CHAT_MODEL;
   const modelName =
@@ -164,9 +145,6 @@ export async function handleChatRequest({
       system: systemPrompt,
       messages: await convertToModelMessages(messages),
       tools,
-      // 回答の金額・日付・議決結果を DB の事実集合と照合し、不一致なら
-      // 定型文に差し替える（フェーズ5・段階1のバリデータ）
-      experimental_transform: createAnswerValidationTransform(validationFacts),
       // ツール呼び出しのみでテキストが無い場合は、もう1ステップ回して応答文を生成させる
       stopWhen: [stepCountIs(CHAT_MAX_STEPS), hasTextInLastStep],
       prepareStep: ({ steps }) => ({
@@ -228,8 +206,7 @@ function extractChatContext(
  */
 async function buildPrompt(
   context: ChatMessageMetadata,
-  promptProvider: PromptProvider,
-  councilDigest: string
+  promptProvider: PromptProvider
 ) {
   // Determine prompt name
   const promptName =
@@ -243,6 +220,14 @@ async function buildPrompt(
   // 公開済み bill が引けない場合は bill コンテキスト自体を空にする。
   let variables: Record<string, string>;
   if (context.pageContext?.type === "home") {
+    // 一般質問・議員名簿のダイジェストもサーバー側で DB から取得して渡す。
+    // 取得に失敗してもチャット自体は継続する（議案情報のみで回答させる）。
+    let councilDigest = "";
+    try {
+      councilDigest = await getCouncilChatDigest();
+    } catch (error) {
+      console.error("Council chat digest fetch error:", error);
+    }
     variables = {
       billSummary: JSON.stringify(context.pageContext.bills ?? ""),
       councilDigest,
@@ -255,16 +240,12 @@ async function buildPrompt(
           findBillContentByDifficulty(billId, context.difficultyLevel),
         ])
       : [null, null];
-    // 議案詳細チャットでも、トップチャットと同じ議会ダイジェスト（市の基本
-    // 情報を含む）を使えるようにする。市長名など、その議案の範囲外の質問に
-    // も収録データの範囲で答えられるようにするため。
     variables = {
       billName: serverBill?.name ?? "",
       billTitle: serverContent?.title ?? "",
       billSummary: serverContent?.summary ?? "",
       billContent: serverContent?.content ?? "",
       knowledgeSource: pickChatKnowledgeSource(serverBill),
-      councilDigest,
     };
   }
 
