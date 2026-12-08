@@ -17,6 +17,13 @@ export type PublishedAnalysisData = {
 };
 
 /**
+ * DB クエリのタイムアウト（約5秒）。DB が詰まったときにクエリが長時間
+ * 応答を待ち続けてサーバー関数を占有しないよう、即座に諦めさせる
+ * （web 側の `@/lib/supabase/query-timeout` と同じ値・同じ方針）。
+ */
+const DB_QUERY_TIMEOUT_MS = 5000;
+
+/**
  * 指定 version のトピック＋意見（§8 判定に必要な interview_report 属性込み）を生データで取得する。
  * version の選び方（公開中 / 最新）に依存しない共通処理。フィルタ・集計は純粋関数側で行う。
  */
@@ -37,7 +44,8 @@ async function fetchAnalysisData(
        )`
     )
     .eq("version_id", version.id)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true })
+    .abortSignal(AbortSignal.timeout(DB_QUERY_TIMEOUT_MS));
   if (topicsError) {
     throw new Error(`Failed to fetch topics: ${topicsError.message}`);
   }
@@ -109,6 +117,7 @@ export async function findPublishedAnalysis(
     .select("id, version, completed_at")
     .eq("bill_id", billId)
     .eq("is_published", true)
+    .abortSignal(AbortSignal.timeout(DB_QUERY_TIMEOUT_MS))
     .maybeSingle();
   if (error) {
     throw new Error(`Failed to fetch published version: ${error.message}`);
@@ -180,7 +189,9 @@ export async function findRespondentRows(
   if (filter.moderationStatus !== undefined) {
     query = query.eq("moderation_status", filter.moderationStatus);
   }
-  const { data, error } = await query.order("created_at", { ascending: false });
+  const { data, error } = await query
+    .abortSignal(AbortSignal.timeout(DB_QUERY_TIMEOUT_MS))
+    .order("created_at", { ascending: false });
   if (error) {
     throw new Error(`Failed to fetch bill respondents: ${error.message}`);
   }
@@ -246,7 +257,9 @@ export async function findRespondentDetail(
   if (filter.moderationStatus !== undefined) {
     query = query.eq("moderation_status", filter.moderationStatus);
   }
-  const { data: report, error } = await query.maybeSingle();
+  const { data: report, error } = await query
+    .abortSignal(AbortSignal.timeout(DB_QUERY_TIMEOUT_MS))
+    .maybeSingle();
   if (error) {
     throw new Error(`Failed to fetch respondent detail: ${error.message}`);
   }
@@ -256,7 +269,8 @@ export async function findRespondentDetail(
     .from("interview_messages")
     .select("id, role, content, created_at")
     .eq("interview_session_id", report.interview_session_id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .abortSignal(AbortSignal.timeout(DB_QUERY_TIMEOUT_MS));
   if (messagesError) {
     throw new Error(`Failed to fetch transcript: ${messagesError.message}`);
   }

@@ -18,7 +18,7 @@ const _getCachedCommitteeQa = unstable_cache(
   },
   ["committee-qa-by-bill"],
   {
-    revalidate: 3600, // 1時間
+    revalidate: 86400, // 1日（86400秒）
     tags: [CACHE_TAGS.COMMITTEE_QA],
   }
 );

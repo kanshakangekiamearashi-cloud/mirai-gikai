@@ -12,7 +12,7 @@ export const getBillVideos = unstable_cache(
   async (billId: string): Promise<BillVideo[]> => findVideosByBillId(billId),
   ["bill-videos"],
   {
-    revalidate: 600, // 10分（600秒）
+    revalidate: 86400, // 1日（86400秒）
     tags: [CACHE_TAGS.BILLS],
   }
 );

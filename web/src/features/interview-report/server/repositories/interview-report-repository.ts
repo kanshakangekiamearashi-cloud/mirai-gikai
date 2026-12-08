@@ -2,6 +2,7 @@ import "server-only";
 
 import { shouldAutoPublishOnUserSettingChange } from "@mirai-gikai/shared/report-publication/auto-publish";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import { dbQueryTimeoutSignal } from "@/lib/supabase/query-timeout";
 import type { SortOrder } from "../../shared/utils/sort-order";
 
 /**
@@ -92,16 +93,15 @@ export async function findPublicReportsByBillId(
   sortOrder: SortOrder = "recommended"
 ) {
   const supabase = createAdminClient();
-  const { data, error } = await supabase.rpc(
-    "find_public_reports_by_bill_id_ordered_by_reactions",
-    {
+  const { data, error } = await supabase
+    .rpc("find_public_reports_by_bill_id_ordered_by_reactions", {
       p_bill_id: billId,
       p_limit: limit,
       p_offset: offset,
       p_stance: stance,
       p_sort_order: sortOrder,
-    }
-  );
+    })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     throw new Error(

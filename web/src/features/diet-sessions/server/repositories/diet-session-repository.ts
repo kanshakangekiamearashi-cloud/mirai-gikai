@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import { dbQueryTimeoutSignal } from "@/lib/supabase/query-timeout";
 import type { DietSession, SluggedDietSession } from "../../shared/types";
 
 /**
@@ -12,6 +13,7 @@ export async function findActiveDietSession(): Promise<DietSession | null> {
     .from("diet_sessions")
     .select("*")
     .eq("is_active", true)
+    .abortSignal(dbQueryTimeoutSignal())
     .maybeSingle();
 
   if (error) {
@@ -37,6 +39,7 @@ export async function findCurrentDietSession(
     .gte("end_date", targetDate)
     .order("start_date", { ascending: false })
     .limit(1)
+    .abortSignal(dbQueryTimeoutSignal())
     .maybeSingle();
 
   if (error) {
@@ -59,6 +62,7 @@ export async function findDietSessionBySlug(
     .from("diet_sessions")
     .select("*")
     .eq("slug", slug)
+    .abortSignal(dbQueryTimeoutSignal())
     .maybeSingle();
 
   if (error) {
@@ -83,6 +87,7 @@ export async function findPreviousDietSession(
     .lt("start_date", beforeStartDate)
     .order("start_date", { ascending: false })
     .limit(1)
+    .abortSignal(dbQueryTimeoutSignal())
     .maybeSingle();
 
   if (error) {
@@ -111,6 +116,7 @@ export async function findLatestClosedDietSession(
     .lt("end_date", onDate)
     .order("end_date", { ascending: false })
     .limit(1)
+    .abortSignal(dbQueryTimeoutSignal())
     .maybeSingle();
 
   if (error) {
@@ -137,7 +143,8 @@ export async function findDietSessionsBefore(
     .select("*")
     .lt("start_date", beforeStartDate)
     .not("slug", "is", null)
-    .order("start_date", { ascending: false });
+    .order("start_date", { ascending: false })
+    .abortSignal(dbQueryTimeoutSignal());
 
   // 空配列で返すとキャッシュに載って固定されるため、呼び出し側（キャッシュの外）で扱う
   if (error) {
