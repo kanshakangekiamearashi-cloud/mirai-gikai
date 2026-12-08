@@ -21,15 +21,16 @@ const _getCachedInterviewConfig = unstable_cache(
       if (error.code === "PGRST116") {
         return null;
       }
-      console.error("Failed to fetch interview config:", error);
-      return null;
+      // DB 障害等のエラーを null に潰してキャッシュすると、障害時の結果が
+      // 固定されてしまうため throw する（エラーはキャッシュに載らない）。
+      throw new Error(`Failed to fetch interview config: ${error.message}`);
     }
 
     return data;
   },
   ["interview-config"],
   {
-    revalidate: 600, // 10分（600秒）
+    revalidate: 86400, // 1日（86400秒）
     tags: [CACHE_TAGS.INTERVIEW_CONFIGS],
   }
 );

@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import { dbQueryTimeoutSignal } from "@/lib/supabase/query-timeout";
 import type {
   BillCommitteeQa,
   CouncilCommittee,
@@ -21,11 +22,12 @@ export async function findGeneralQuestionsBySessionId(
     .from("general_questions")
     .select("*")
     .eq("diet_session_id", sessionId)
-    .order("seq", { ascending: true });
+    .order("seq", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch general questions:", error);
-    return [];
+    // 空配列に潰すと障害時の結果がキャッシュに載って固定されてしまうため throw する
+    throw new Error(`Failed to fetch general questions: ${error.message}`);
   }
 
   return data;
@@ -43,11 +45,11 @@ export async function findQuestionVideosBySessionId(
     .from("council_question_videos")
     .select("*")
     .eq("diet_session_id", sessionId)
-    .order("asked_on", { ascending: true });
+    .order("asked_on", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch question videos:", error);
-    return [];
+    throw new Error(`Failed to fetch question videos: ${error.message}`);
   }
 
   return data;
@@ -65,11 +67,11 @@ export async function findCouncilCommitteesBySessionId(
     .from("council_committees")
     .select("*")
     .eq("diet_session_id", sessionId)
-    .order("seq", { ascending: true });
+    .order("seq", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch council committees:", error);
-    return [];
+    throw new Error(`Failed to fetch council committees: ${error.message}`);
   }
 
   return data;
@@ -91,11 +93,13 @@ export async function findMemberCommitteesByCommitteeIds(
     .from("council_member_committees")
     .select("*")
     .in("council_committee_id", committeeIds)
-    .order("seq", { ascending: true });
+    .order("seq", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch council member committees:", error);
-    return [];
+    throw new Error(
+      `Failed to fetch council member committees: ${error.message}`
+    );
   }
 
   return data;
@@ -113,11 +117,11 @@ export async function findCommitteeQaByBillId(
     .from("bill_committee_qa")
     .select("*")
     .eq("bill_id", billId)
-    .order("seq", { ascending: true });
+    .order("seq", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch committee Q&A:", error);
-    return [];
+    throw new Error(`Failed to fetch committee Q&A: ${error.message}`);
   }
 
   return data;
@@ -138,11 +142,13 @@ export async function findBillIdsWithCommitteeQa(
   const { data, error } = await supabase
     .from("bill_committee_qa")
     .select("bill_id")
-    .in("bill_id", billIds);
+    .in("bill_id", billIds)
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch bill ids with committee Q&A:", error);
-    return new Set();
+    throw new Error(
+      `Failed to fetch bill ids with committee Q&A: ${error.message}`
+    );
   }
 
   return new Set((data ?? []).map((row) => row.bill_id));
@@ -160,11 +166,11 @@ export async function findCouncilMembersBySessionId(
     .from("council_members")
     .select("*")
     .eq("diet_session_id", sessionId)
-    .order("seq", { ascending: true });
+    .order("seq", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch council members:", error);
-    return [];
+    throw new Error(`Failed to fetch council members: ${error.message}`);
   }
 
   return data;

@@ -10,6 +10,7 @@ export const CACHE_TAGS = {
   INTERVIEW_CONFIGS: "interview-configs",
   // admin のレポート公開操作が revalidate するタグ。
   PUBLIC_INTERVIEW_REPORTS: "public-interview-reports",
+  TOPIC_ANALYSIS: "topic-analysis",
 } as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];

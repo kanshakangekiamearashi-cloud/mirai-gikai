@@ -3,6 +3,13 @@ import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
 
 /**
+ * DB クエリのタイムアウト（約5秒）。DB が詰まったときにクエリが長時間
+ * 応答を待ち続けてサーバー関数を占有しないよう、即座に諦めさせる
+ * （web 側の `@/lib/supabase/query-timeout` と同じ値・同じ方針）。
+ */
+const DB_QUERY_TIMEOUT_MS = 5000;
+
+/**
  * 議案の公開レポート件数を数える（公開 = is_public_by_admin × is_public_by_user）。
  * 一覧の回答数バッジ、オープンデータAPIの配布下限判定などに使う共通関数。
  *
@@ -18,6 +25,7 @@ export async function countPublicReportsByBillId(
       count: "exact",
       head: true,
     })
+    .abortSignal(AbortSignal.timeout(DB_QUERY_TIMEOUT_MS))
     .eq("is_public_by_admin", true)
     .eq("is_public_by_user", true)
     .eq("interview_sessions.interview_configs.bill_id", billId);
@@ -43,10 +51,11 @@ export async function countPublicReportsByBillIds(
   if (billIds.length === 0) return new Map();
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase.rpc(
-    "count_public_reports_by_bill_ids",
-    { p_bill_ids: [...billIds] }
-  );
+  const { data, error } = await supabase
+    .rpc("count_public_reports_by_bill_ids", {
+      p_bill_ids: [...billIds],
+    })
+    .abortSignal(AbortSignal.timeout(DB_QUERY_TIMEOUT_MS));
 
   if (error) {
     throw new Error(

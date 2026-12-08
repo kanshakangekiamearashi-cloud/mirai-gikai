@@ -234,12 +234,22 @@ async function buildPrompt(
     };
   } else {
     const billId = context.billContext?.id;
-    const [serverBill, serverContent] = billId
-      ? await Promise.all([
+    let serverBill: Awaited<ReturnType<typeof findPublishedBillById>> = null;
+    let serverContent: Awaited<ReturnType<typeof findBillContentByDifficulty>> =
+      null;
+    if (billId) {
+      try {
+        [serverBill, serverContent] = await Promise.all([
           findPublishedBillById(billId),
           findBillContentByDifficulty(billId, context.difficultyLevel),
-        ])
-      : [null, null];
+        ]);
+      } catch (error) {
+        // リポジトリは DB 障害と「存在しない」を区別するため障害時に throw
+        // する。チャットは bill コンテキストを空にして継続する（従来どおり
+        // 引けない場合はコンテキスト自体を空にする方針）。
+        console.error("Bill context fetch error:", error);
+      }
+    }
     variables = {
       billName: serverBill?.name ?? "",
       billTitle: serverContent?.title ?? "",

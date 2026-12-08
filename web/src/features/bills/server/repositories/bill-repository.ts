@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
+import { dbQueryTimeoutSignal } from "@/lib/supabase/query-timeout";
 import type { Bill } from "../../shared/types";
 
 // ============================================================
@@ -36,7 +37,8 @@ export async function findPublishedBillsWithContents(
     )
     .eq("publish_status", "published")
     .eq("bill_contents.difficulty_level", difficultyLevel)
-    .order("submitted_date", { ascending: false, nullsFirst: false });
+    .order("submitted_date", { ascending: false, nullsFirst: false })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     throw new Error(`Failed to fetch bills: ${error.message}`);
@@ -72,7 +74,8 @@ export async function findPublishedBillsForSuggest(
     // 提出日は null と同日の重複があるので、id を第2キーにして順序を固定する。
     // 候補は上位数件で打ち切るため、並びが揺れると出る候補そのものが変わる。
     .order("submitted_date", { ascending: false, nullsFirst: false })
-    .order("id", { ascending: true });
+    .order("id", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     // 候補は検索の補助なので、落とさずに空で返して検索自体は使える状態にする。
@@ -103,10 +106,17 @@ export async function findPublishedBillById(id: string) {
     .select("*")
     .eq("id", id)
     .eq("publish_status", "published")
+    .abortSignal(dbQueryTimeoutSignal())
     .single();
 
   if (error) {
-    return null;
+    // レコードが存在しない場合のみ null を返す（呼び出し側で 404 として扱う）。
+    // DB 障害・タイムアウト等のエラーを null に潰すと、障害時の結果が
+    // キャッシュに載って 404 が固定されてしまうため throw する。
+    if (error.code === "PGRST116") {
+      return null;
+    }
+    throw new Error(`Failed to fetch bill: ${error.message}`);
   }
 
   return data;
@@ -121,6 +131,7 @@ export async function findBillById(id: string) {
     .from("bills")
     .select("*")
     .eq("id", id)
+    .abortSignal(dbQueryTimeoutSignal())
     .single();
 
   if (error) {
@@ -141,10 +152,16 @@ export async function findMiraiStanceByBillId(billId: string) {
     .from("mirai_stances")
     .select("*")
     .eq("bill_id", billId)
+    .abortSignal(dbQueryTimeoutSignal())
     .single();
 
   if (error) {
-    return null;
+    // 見解が未登録の場合のみ null を返す。それ以外のエラーは、障害時の結果が
+    // キャッシュに載らないよう throw する（findPublishedBillById と同じ方針）。
+    if (error.code === "PGRST116") {
+      return null;
+    }
+    throw new Error(`Failed to fetch mirai stance: ${error.message}`);
   }
 
   return data;
@@ -158,10 +175,12 @@ export async function findTagsByBillId(billId: string) {
   const { data, error } = await supabase
     .from("bills_tags")
     .select("tags(id, label)")
-    .eq("bill_id", billId);
+    .eq("bill_id", billId)
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    return null;
+    // null に潰すと障害時の結果がキャッシュに載ってしまうため throw する
+    throw new Error(`Failed to fetch bill tags: ${error.message}`);
   }
 
   return data;
@@ -175,7 +194,8 @@ export async function findVideosByBillId(billId: string) {
   const { data, error } = await supabase
     .from("bill_videos")
     .select("id, kind, youtube_video_id, title")
-    .eq("bill_id", billId);
+    .eq("bill_id", billId)
+    .abortSignal(dbQueryTimeoutSignal());
 
   // 空配列を返すとエラー結果がキャッシュされ動画が消えるため throw する
   if (error) {
@@ -202,11 +222,16 @@ export async function findBillContentByDifficulty(
     .select("*")
     .eq("bill_id", billId)
     .eq("difficulty_level", difficultyLevel)
+    .abortSignal(dbQueryTimeoutSignal())
     .single();
 
   if (error) {
-    console.error(`Failed to fetch bill content: ${error.message}`);
-    return null;
+    // コンテンツが存在しない場合のみ null を返す。それ以外のエラーは
+    // findPublishedBillById と同じ方針で throw する。
+    if (error.code === "PGRST116") {
+      return null;
+    }
+    throw new Error(`Failed to fetch bill content: ${error.message}`);
   }
 
   return data;
@@ -231,7 +256,8 @@ export async function findBillPlainSummaries(
     .from("bill_contents")
     .select("bill_id, summary")
     .eq("difficulty_level", "normal")
-    .in("bill_id", billIds);
+    .in("bill_id", billIds)
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error("Failed to fetch bill plain summaries:", error);
@@ -265,11 +291,12 @@ export async function findNormalContentsByBillIds(
     .from("bill_contents")
     .select("bill_id, summary, content")
     .eq("difficulty_level", "normal")
-    .in("bill_id", billIds);
+    .in("bill_id", billIds)
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
-    console.error("Failed to fetch normal bill contents:", error);
-    return new Map();
+    // 空の Map に潰すと障害時の結果がキャッシュに載ってしまうため throw する
+    throw new Error(`Failed to fetch normal bill contents: ${error.message}`);
   }
 
   return new Map(
@@ -301,7 +328,8 @@ export async function findTagsByBillIds(
   const { data, error } = await supabase
     .from("bills_tags")
     .select("bill_id, tags(id, label)")
-    .in("bill_id", billIds);
+    .in("bill_id", billIds)
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     throw new Error(`Failed to fetch tags: ${error.message}`);
@@ -343,7 +371,8 @@ export async function findPublishedBillsByDietSession(
     .eq("publish_status", "published")
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .order("status_order", { ascending: true })
-    .order("submitted_date", { ascending: false, nullsFirst: false });
+    .order("submitted_date", { ascending: false, nullsFirst: false })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     throw new Error(`Failed to fetch bills by diet session: ${error.message}`);
@@ -377,7 +406,8 @@ export async function findPublishedBillDigestRowsByDietSession(
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
     .order("status_order", { ascending: true })
-    .order("submitted_date", { ascending: false, nullsFirst: false });
+    .order("submitted_date", { ascending: false, nullsFirst: false })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error("Failed to fetch bill digest rows:", error);
@@ -418,7 +448,8 @@ export async function findPreviousSessionBills(
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .order("status_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false })
-    .limit(limit);
+    .limit(limit)
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error("Failed to fetch previous session bills:", error);
@@ -442,6 +473,7 @@ export async function countPublishedBillsByDietSession(
       count: "exact",
       head: true,
     })
+    .abortSignal(dbQueryTimeoutSignal())
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
     .eq("bill_contents.difficulty_level", difficultyLevel);
@@ -479,7 +511,8 @@ export async function findFeaturedTags() {
     // 同じ優先度のタグは label で並べる。指定しないと順序が不定で、
     // カテゴリタブの並びがデプロイごとに入れ替わりうる。
     .order("featured_priority", { ascending: true })
-    .order("label", { ascending: true });
+    .order("label", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error("Failed to fetch featured tags:", error);
@@ -532,7 +565,7 @@ export async function findPublishedBillsByTag(
     query = query.eq("bills.diet_session_id", dietSessionId);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await query.abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error(`Failed to fetch bills for tag:`, error);
@@ -581,7 +614,7 @@ export async function findFeaturedBillsWithContents(
     query = query.eq("diet_session_id", dietSessionId);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await query.abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error("Failed to fetch featured bills:", error);
@@ -639,7 +672,8 @@ export async function findBillsWithPublicInterview(
     .eq("publish_status", "published")
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .eq("interview_configs.status", "public")
-    .order("submitted_date", { ascending: false, nullsFirst: false });
+    .order("submitted_date", { ascending: false, nullsFirst: false })
+    .abortSignal(dbQueryTimeoutSignal());
 
   // 空配列に潰さず投げる。呼び出し元は unstable_cache の外で受けるので、
   // 一時的なDBエラーが「0件」としてキャッシュに載ることを避けられる。
@@ -691,7 +725,7 @@ export async function findComingSoonBills(dietSessionId: string | null) {
     query = query.eq("diet_session_id", dietSessionId);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await query.abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error("Failed to fetch coming soon bills:", error);
@@ -715,6 +749,7 @@ export async function findPreviewToken(billId: string, token: string) {
     .select("expires_at")
     .eq("bill_id", billId)
     .eq("token", token)
+    .abortSignal(dbQueryTimeoutSignal())
     .single();
 
   if (error || !data) {
@@ -747,7 +782,8 @@ export async function findBillIdsWithPublicInterview(
     .from("interview_configs")
     .select("bill_id")
     .in("bill_id", billIds)
-    .eq("status", "public");
+    .eq("status", "public")
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     console.error("Failed to fetch interview configs:", error);

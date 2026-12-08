@@ -18,7 +18,7 @@ export async function getBillById(id: string): Promise<BillWithContent | null> {
   // キャッシュ外でcookiesにアクセス
   const difficultyLevel = await getDifficultyLevel();
   const bill = await _getCachedBillById(id, difficultyLevel);
-  // 賛否の予約公開はキャッシュ（10分）の外で判定し、公開日時ちょうどに切り替える
+  // 賛否の予約公開はキャッシュの外で判定し、公開日時ちょうどに切り替える
   return bill ? hideUnpublishedStance(bill, new Date()) : null;
 }
 
@@ -82,7 +82,7 @@ const _getCachedBillById = unstable_cache(
   },
   ["bill-by-id"],
   {
-    revalidate: 600, // 10分（600秒）
+    revalidate: 86400, // 1日（86400秒）
     tags: [CACHE_TAGS.BILLS],
   }
 );

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@mirai-gikai/supabase";
+import { dbQueryTimeoutSignal } from "@/lib/supabase/query-timeout";
 
 /**
  * bill_idから公開ステータスのインタビュー設定を取得
@@ -13,6 +14,7 @@ export async function findPublicInterviewConfigByBillId(billId: string) {
     .eq("bill_id", billId)
     .eq("status", "public")
     .is("deleted_at", null)
+    .abortSignal(dbQueryTimeoutSignal())
     .single();
 
   return { data, error };
@@ -30,6 +32,7 @@ export async function findLatestInterviewConfigByBillId(billId: string) {
     .is("deleted_at", null)
     .order("updated_at", { ascending: false })
     .limit(1)
+    .abortSignal(dbQueryTimeoutSignal())
     .single();
 
   return { data, error };
@@ -46,7 +49,8 @@ export async function findInterviewQuestionsByConfigId(
     .from("interview_questions")
     .select("*")
     .eq("interview_config_id", interviewConfigId)
-    .order("question_order", { ascending: true });
+    .order("question_order", { ascending: true })
+    .abortSignal(dbQueryTimeoutSignal());
 
   if (error) {
     throw new Error(`Failed to fetch interview questions: ${error.message}`);
