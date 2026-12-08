@@ -13,6 +13,35 @@ import {
 import { updateSupabaseSession } from "./lib/supabase/middleware";
 
 /**
+ * 工事中表示（2026-12-08、ユーザー指示で一時的にトップページを差し替え）。
+ * 再開するときは MAINTENANCE_MODE を false に戻して push する。
+ */
+const MAINTENANCE_MODE = true;
+
+const MAINTENANCE_HTML = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>みらい議会＠東広島｜工事中</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #faf6f0; color: #333; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  main { text-align: center; padding: 24px; }
+  h1 { font-size: 20px; color: #8c3a22; margin: 0 0 16px; }
+  p.status { font-size: 40px; font-weight: bold; margin: 0 0 16px; }
+  p.note { font-size: 14px; color: #666; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>みらい議会＠東広島</h1>
+<p class="status">工事中</p>
+<p class="note">ただいま工事中です。しばらくお待ちください。</p>
+</main>
+</body>
+</html>`;
+
+/**
  * 開発用プレビュー（/dev 配下）のルートか判定する。
  * 単純な startsWith("/dev") だと /developers 等の通常ページまで
  * 巻き込むため、完全一致か "/dev/" 配下のみを対象にする。
@@ -22,6 +51,14 @@ export function isDevRoute(pathname: string): boolean {
 }
 
 export async function middleware(request: NextRequest) {
+  // 工事中表示中は、トップページだけを工事中ページに差し替える
+  if (MAINTENANCE_MODE && request.nextUrl.pathname === "/") {
+    return new NextResponse(MAINTENANCE_HTML, {
+      status: 503,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  }
+
   // /dev routes: 本番では404、開発ではauthスキップ
   if (isDevRoute(request.nextUrl.pathname)) {
     if (process.env.NODE_ENV !== "development") {
