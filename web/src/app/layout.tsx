@@ -31,6 +31,9 @@ export const metadata: Metadata = {
   title: siteConfig.siteName,
   description: siteConfig.siteDescription,
   keywords: [...siteConfig.keywords],
+  verification: {
+    google: "x85h4idtHSpPvhEWX1l0JKNhQGQ7pvfupDTBCukfdas",
+  },
   icons: {
     icon: isDev
       ? "/icons/pwa/icon_dev_192_v3.png"
