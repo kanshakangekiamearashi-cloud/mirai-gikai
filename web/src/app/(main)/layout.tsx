@@ -1,5 +1,6 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import { Header } from "@/components/header";
 import { AuthGate } from "@/components/layouts/auth-gate";
@@ -15,6 +16,7 @@ export default function MainGroupLayout({
 }>) {
   return (
     <>
+      <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
       <SpeedInsights />
       <GoogleAnalytics gaId={env.analytics.gaTrackingId ?? ""} />
       <RubyfulInitializer />
