@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { BillCard, KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import { PrototypeBadge } from "@/components/hiroshima-ken";
+import { KenSessionFilter } from "@/components/ken-session-filter";
 import { Container } from "@/components/layouts/container";
 import {
   billsOfSession,
@@ -30,19 +31,22 @@ export default async function SessionBillsPage({
     <Container className="py-16">
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">
-        {session.name}の案件一覧
+        {session.name}に上程された議案
       </h1>
+      <p className="mt-6 text-base font-bold">2026年</p>
+      <h2 className="mt-1 text-2xl font-bold">
+        {session.name}の提出議案 {list.length}件
+      </h2>
       <p className="mt-3 text-base leading-[1.75]">
-        会期 {formatDate(session.start)}〜{formatDate(session.end)}／全
-        {list.length}件（賛否が分かれた{split}件）／代表・一般質問{questions}
-        項目（{session.basis}）。最終確認日 {formatDate(session.checked)}。
+        {formatDate(session.start)}〜{formatDate(session.end)}に実施された
+        {session.name}
       </p>
-      <KenNav />
-      <div className="mt-10 grid gap-4">
-        {list.map((b) => (
-          <BillCard key={b.slug} bill={b} />
-        ))}
-      </div>
+      <p className="mt-1 text-base leading-[1.75]">議案番号順に並んでいます</p>
+      <p className="mt-1 text-sm leading-relaxed">
+        賛否が分かれた{split}件／代表・一般質問{questions}項目（
+        {session.basis}）。最終確認日 {formatDate(session.checked)}。
+      </p>
+      <KenSessionFilter bills={list} />
     </Container>
   );
 }

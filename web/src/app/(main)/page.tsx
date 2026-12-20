@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { BillCard, KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import { BillCard, PrototypeBadge } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import {
   billFields,
   bills,
-  billsOfField,
   billsOfSession,
   fieldsOfBill,
   formatDate,
@@ -26,7 +25,7 @@ export default function Home() {
   const archiveBills = billsOfSession(archive.key);
   return (
     <Container className="pb-16 pt-6">
-      <section className="relative overflow-hidden rounded-3xl">
+      <section className="relative h-[70vh] min-h-[440px] overflow-hidden rounded-3xl">
         {/* 写真: Wikimedia Commons「File:厳島神社その2満潮 - panoramio.jpg」CC BY-SA 3.0（静的版みえるみらい＠広島県と同画像） */}
         {/* biome-ignore lint/performance/noImgElement: 外部ホストの写真をそのまま使う */}
         <img
@@ -37,17 +36,15 @@ export default function Home() {
         <div className="absolute inset-0 bg-white/70" aria-hidden="true" />
         <div className="relative px-6 py-10 md:px-10 md:py-14">
           <PrototypeBadge />
-          <h1 className="mt-6 text-3xl font-bold leading-snug md:text-4xl">
+          <h1 className="mt-6 text-2xl font-bold leading-relaxed md:text-3xl">
             いま広島県議会で議論されていること
             <br />
             やさしい言葉で説明します
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-[1.75]">
-            令和8年2月・6月・9月の3定例会について、案件{bills.length}
-            件、代表・一般質問
-            {questionItems.length}項目、議員{members.length}
-            人を収録しています。出典は広島県議会の公式資料のみで、公表されていないものは「未公表」と明記し、推測で埋めていません。
-          </p>
+        </div>
+        <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center" aria-hidden="true">
+          <div className="h-[34px] w-[1px] bg-black" />
+          <p className="mt-2 text-[10px] leading-[20px] text-black">Scroll</p>
         </div>
       </section>
       <p className="mt-2 text-sm leading-relaxed">
@@ -62,7 +59,6 @@ export default function Home() {
         </a>
         、ライセンス：CC BY-SA 3.0
       </p>
-      <KenNav />
       <form action={routes.search()} method="get" role="search" className="mt-6">
         <label htmlFor="top-search-input" className="text-base font-bold">
           案件・質問・議員を検索
@@ -96,7 +92,7 @@ export default function Home() {
       <section className="mt-14">
         <h2 className="text-2xl font-bold">注目の議案🔥</h2>
         <p className="mt-2 text-base leading-[1.75]">
-          {latest.name}で賛否が分かれた案件です。会派間で意見が分かれたことが公式の審議結果で分かる案件を、全部載せています。
+          県民の暮らしへの影響が大きいものを中心に、運営者が選んだ議案です（{latest.name}で賛否が分かれた案件を全部載せています）。
         </p>
         <div className="mt-4 grid gap-4">
           {featured.map((b) => (
@@ -110,12 +106,11 @@ export default function Home() {
           fieldsOfBill(b).some((f) => f.key === field.key),
         );
         if (inLatest.length === 0) return null;
-        const total = billsOfField(field.key).length;
         return (
           <section key={field.key} className="mt-14">
             <h2 className="text-2xl font-bold">{field.label}</h2>
             <p className="mt-2 text-base leading-[1.75]">
-              {field.description}（{latest.name}では{inLatest.length}件、3定例会あわせて{total}件）
+              {field.description}
             </p>
             <div className="mt-4 grid gap-4">
               {inLatest.slice(0, 3).map((b) => (
@@ -137,7 +132,8 @@ export default function Home() {
       <section className="mt-14">
         <h2 className="text-2xl font-bold">Archive</h2>
         <p className="mt-2 text-base leading-[1.75]">過去の定例会に上程された議案</p>
-        <h3 className="mt-6 text-xl font-bold">
+        <p className="mt-6 text-base font-bold">2026年</p>
+        <h3 className="mt-1 text-xl font-bold">
           {archive.name}の議案{archiveBills.length}件
         </h3>
         <p className="mt-2 text-base leading-[1.75]">
@@ -145,7 +141,7 @@ export default function Home() {
         </p>
         <div className="mt-4 grid gap-4">
           {archiveBills.slice(0, 5).map((b) => (
-            <BillCard key={b.slug} bill={b} />
+            <BillCard key={b.slug} bill={b} variant="list" />
           ))}
         </div>
         <p className="mt-3">
@@ -175,10 +171,10 @@ export default function Home() {
                 >
                   <span>{s.name}</span>
                   <span>
-                    {formatDate(s.start)}〜{formatDate(s.end)}
+                    {s.start.replaceAll("-", ".")}〜{s.end.replaceAll("-", ".")}
                   </span>
                   <span>
-                    案件{sb.length}件／質問{sq.length}項目
+                    {sb.length}件（質問{sq.length}項目）
                   </span>
                 </Link>
               </li>
@@ -188,30 +184,58 @@ export default function Home() {
       </section>
 
       <section className="mt-14">
-        <h2 className="text-2xl font-bold">About</h2>
-        <h3 className="mt-4 text-xl font-bold">みらい議会＠広島県とは</h3>
-        <p className="mt-2 text-base leading-[1.75]">
-          広島県議会でどんな議案が検討され、どんな質問が交わされたかを、公式資料をもとにやさしい言葉で伝える非公式のサイトです。運営：まつき
+        <h2 className="text-2xl font-bold">みらい議会＠広島県とは</h2>
+        <p className="mt-3 text-xl font-bold leading-relaxed">
+          議会での議論を
+          <br />
+          できる限りわかりやすく
         </p>
-        <p className="mt-2 text-base leading-[1.75]">
-          このサイトは政党「チームみらい」が運営するものではありません。本家「みらい議会」をフォークして作っています。
+        <p className="mt-3 text-base leading-[1.75]">
+          みらい議会＠広島県は、広島県議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです。皆さまの意見を政治に届けることを目指して、継続的にアップデートしていきます。令和8年2月・6月・9月の3定例会について、案件{bills.length}件、代表・一般質問{questionItems.length}項目、議員{members.length}人を収録しています。
         </p>
-        <p className="mt-2 text-base leading-[1.75]">
-          出典は広島県議会の公式資料のみです。公表されていないものは「未公表」と明記し、答弁要旨は出典区分（正式会議録／県議会だより／本会議録画の字幕由来）を分けて表示します。賛否が分かれた案件は全{split.length}
-          件で、票数は公式「議案等審議結果」の会派別賛否記号と会派人数からの算出値であることを案件ページに併記しています。
+        <p className="mt-3 text-base leading-[1.75]">
+          このサイトは「チームみらい」開発の「みらい議会」をベースに作成しています。
         </p>
+        <p className="mt-4 flex flex-wrap gap-3">
+          <a className="inline-flex min-h-11 items-center rounded-full border border-primary px-4 font-bold text-primary" href="https://team-mir.ai/" target="_blank" rel="noreferrer">
+            「チームみらい」について
+          </a>
+          <a className="inline-flex min-h-11 items-center rounded-full border border-primary px-4 font-bold text-primary" href="https://gikai.team-mir.ai/" target="_blank" rel="noreferrer">
+            本家「みらい議会」を見に行く
+          </a>
+        </p>
+        <p className="mt-4 text-base leading-[1.75]">
+          このサイトは「チームみらい」の公式ではない、非公式のサイトです。ご意見や不具合等がございましたら党公式への連絡ではなく、開発者のまつき（運営：まつき）にご連絡お願いします。
+        </p>
+        <h3 className="mt-8 text-xl font-bold">掲載コンテンツについて</h3>
         <p className="mt-2 text-base leading-[1.75]">
-          同じ内容の静的版「
-          <a
-            className="font-bold text-primary underline"
-            href="https://muse.ai/s/mirai-gikai-hiroshima-ken-wxs6qxaj5gxr3c/7nYk4EGmVToTSKY3oml80IMJR6FBZIJ3bX7rL_KyE8I"
-            target="_blank"
-            rel="noreferrer"
-          >
+          掲載されている議案情報は、広島県議会に上程された議案などの公開情報を基に、AIを活用しながら背景情報を整理したものです。出典は広島県議会の公式資料のみで、公表されていないものは「未公表」と明記し、答弁要旨は出典区分（正式会議録／県議会だより／本会議録画の字幕由来）を分けて表示します。賛否が分かれた案件は全{split.length}件で、票数は公式「議案等審議結果」の会派別賛否記号と会派人数からの算出値であることを案件ページに併記しています。同じ内容の静的版「
+          <a className="font-bold text-primary underline" href="https://muse.ai/s/mirai-gikai-hiroshima-ken-wxs6qxaj5gxr3c/7nYk4EGmVToTSKY3oml80IMJR6FBZIJ3bX7rL_KyE8I" target="_blank" rel="noreferrer">
             みえるみらい＠広島県
           </a>
-          」も並行して公開しています。右下の「収録データから探す案内」で、収録の中だけを探して質問できます。
+          」も並行して公開しています。
         </p>
+        <h3 className="mt-8 text-xl font-bold">免責事項</h3>
+        <p className="mt-2 text-base leading-[1.75]">
+          本サイトで公開する情報は、可能な限り正確かつ最新の情報を反映するよう努めていますが、その正確性・完全性・即時性について保証するものではありません。また、AIチャットは不正確または誤解を招く回答を生成する可能性があります。正確な情報は、公式文書や一次資料をご確認ください。
+        </p>
+        <nav aria-label="県版の主要ページ" className="mt-8">
+          <ul className="flex flex-wrap gap-2">
+            {[
+              { href: routes.search(), label: "🔍 検索" },
+              { href: routes.questions(), label: "代表・一般質問" },
+              { href: routes.members(), label: "議員名簿" },
+              { href: routes.committees(), label: "委員会" },
+              { href: routes.sources(), label: "出典" },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="flex min-h-11 items-center rounded-full border border-primary px-4 text-base font-bold text-primary">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </section>
     </Container>
   );

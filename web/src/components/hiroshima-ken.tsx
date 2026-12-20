@@ -51,35 +51,50 @@ export function voteText(bill: Bill): string | null {
 export function BillCard({
   bill,
   featured = false,
+  variant = "top",
 }: {
   bill: Bill;
   featured?: boolean;
+  variant?: "top" | "list";
 }) {
   const vote = voteText(bill);
-  // カードは「やさしい見出し＋概要1文」に整理する。
-  // 正式件名（bill.name）は案件詳細ページに置く（三重表示を避ける、情報は落とさない）。
+  const submitted = bill.submitted_date
+    ? bill.submitted_date.replaceAll("-", "/")
+    : (bill.submitted_date_label ?? "未公表");
+  // 広島市版カードの並び: 注目バッジ → 見出し → 結果・提出日 → 概要 → 分野タグ。
+  // 一覧（会期・Archive）では広島市版と同じく正式件名も見出しの下に出す。
   return (
     <Link
       href={routes.billDetail(bill.slug)}
       className="block rounded-2xl border border-primary-accent bg-white p-5 shadow-sm"
     >
-      <p className="text-sm font-bold leading-relaxed text-primary-accent">
-        {bill.bill_number}・{bill.decision_result}
-        {bill.is_split_vote && vote ? `（${vote}）` : ""}
-        {bill.is_unpublished ? "・本文未公表" : ""}
+      {featured ? (
+        <span className="mb-2 inline-block rounded-full bg-primary-accent px-3 py-1 text-sm font-bold text-white">
+          注目🔥
+        </span>
+      ) : null}
+      <p className="text-lg font-bold leading-relaxed">{bill.plain_title}</p>
+      {variant === "list" ? (
+        <p className="mt-1 text-base leading-[1.7]">
+          {bill.bill_number} {bill.name}
+        </p>
+      ) : null}
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-base leading-[1.7]">
+        <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">
+          {bill.decision_result}
+        </span>
+        <span>
+          {submitted} 提出
+        </span>
+        {bill.is_split_vote && vote ? <span>（{vote}）</span> : null}
+        {bill.is_unpublished ? <span>本文未公表</span> : null}
       </p>
-      <p className="mt-2 text-lg font-bold leading-relaxed">
-        {bill.plain_title}
-      </p>
-      <p className="mt-2 line-clamp-3 text-base leading-[1.7]">
-        {bill.one_line_summary}
-      </p>
+      {variant === "top" ? (
+        <p className="mt-2 line-clamp-3 text-base leading-[1.7]">
+          {bill.one_line_summary}
+        </p>
+      ) : null}
       <p className="mt-3 flex flex-wrap gap-2">
-        {featured ? (
-          <span className="rounded-full bg-primary-accent px-3 py-1 text-sm font-bold text-white">
-            注目🔥
-          </span>
-        ) : null}
         {fieldsOfBill(bill).map((f) => (
           <span
             key={f.key}
