@@ -348,3 +348,17 @@
 button {
   cursor: pointer;
 }
+
+/* 文字のコピーを妨げない: カード全体がリンクでも長押しで文字選択できるようにする */
+main,
+main p,
+main h1,
+main h2,
+main h3,
+main li,
+main a,
+main a * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}

@@ -1,3 +1,4 @@
+import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { billsOfSession } from "@/lib/data/hiroshima-ken";
 import {
   kenCouncilSessions,
@@ -16,10 +17,11 @@ export type PreviousSessionBillsResult = {
 export async function getPreviousSessionBills(): Promise<PreviousSessionBillsResult> {
   const session = kenCouncilSessions.find((s) => s.slug === "reiwa8-6");
   if (!session) return null;
+  const difficultyLevel = await getDifficultyLevel();
   const list = billsOfSession("jun");
   return {
     session,
-    bills: list.slice(0, 5).map((b) => toBillWithContent(b)),
+    bills: list.slice(0, 5).map((b) => toBillWithContent(b, difficultyLevel)),
     totalBillCount: list.length,
   };
 }

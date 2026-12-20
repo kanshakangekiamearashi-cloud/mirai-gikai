@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { BillCard, KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { Container } from "@/components/layouts/container";
 import {
   billFields,
@@ -22,6 +23,7 @@ export default async function FieldBillsPage({
   const { field: key } = await params;
   const field = fieldByKey(key);
   if (!field) notFound();
+  const difficultyLevel = await getDifficultyLevel();
   const list = billsOfField(key);
   return (
     <Container className="pb-16 pt-28 md:pt-16">
@@ -40,7 +42,7 @@ export default async function FieldBillsPage({
             <p className="mb-1 text-sm font-bold">
               {sessionByKey(b.session)?.name}
             </p>
-            <BillCard bill={b} />
+            <BillCard bill={b} difficulty={difficultyLevel} />
           </div>
         ))}
       </div>

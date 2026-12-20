@@ -1,7 +1,9 @@
 /**
  * 県seedデータを広島市版の型（BillWithContent / CouncilSession）へ変換する層。
  * ページ・コンポーネントは広島市版のまま使い、差し替えはデータだけに閉じる。
- * やさしい版/詳しい版の区分は県データに無いため、同じ本文を返す（推測補完しない）。
+ * やさしい版/詳しい版の本文区分は県データに無いため、本文は同じ説明を使う。
+ * 「詳しく」ONでは冒頭要約を公式の正式件名・審議経過に切り替え、
+ * 末尾に詳しい記録を足す（推測補完しない）。
  */
 import type { BillWithContent, FactionStance } from "@/features/bills/shared/types";
 import type { CouncilSession } from "@/features/council-sessions/shared/types";
@@ -83,11 +85,58 @@ function hardRecordMarkdown(b: KenBill): string {
   return lines.join("\n");
 }
 
+/**
+ * 「詳しく」ON時の冒頭要約。広島市版では要約文そのものが詳しい版の文に
+ * 切り替わる。県データに本文区分は無いため、公式の正式件名と審議経過
+ * （seedの公式事実のみ）で要約を組み立て、冒頭で見て分かる変化にする。
+ * 推測補完はしない。
+ */
+export function hardSummary(b: KenBill): string {
+  const session = sessionNameByKey.get(b.session) ?? b.session;
+  const parts: string[] = [`${b.bill_number}「${b.name}」。`];
+  const submitted = b.submitted_date
+    ? `${formatDate(b.submitted_date)}に提出され`
+    : "提出日は未公表で";
+  const committee = b.committee_label
+    ? `${b.committee_label}に付託され`
+    : "付託委員会は未公表で";
+  if (b.is_continued) {
+    parts.push(
+      `${session}で${submitted}、${committee}、現在は継続審査中です。`
+    );
+  } else if (b.is_report) {
+    const decided = b.decision_date
+      ? `${formatDate(b.decision_date)}に${b.decision_result}`
+      : b.decision_result;
+    parts.push(`${session}で${submitted}、${committee}、${decided}となりました。`);
+  } else {
+    const decided = b.decision_date
+      ? `${formatDate(b.decision_date)}に${b.decision_result}`
+      : b.decision_result;
+    const vote =
+      b.vote_total != null
+        ? `（賛成${b.vote_for}・反対${b.vote_against}・投票総数${b.vote_total}、票数は公式資料からの算出値）`
+        : "";
+    parts.push(
+      `${session}で${submitted}、${committee}、${decided}${vote}となりました。`
+    );
+  }
+  return parts.join("");
+}
+
 function contentMarkdown(b: KenBill, difficulty: "normal" | "hard" = "normal"): string {
   const d = b.detail;
   const srcs = resolveSources(b.source_keys);
   const lines: string[] = [];
-  lines.push("## 概要", "", b.one_line_summary, "");
+  if (difficulty === "hard") {
+    lines.push("## 概要", "", hardSummary(b), "", b.one_line_summary, "");
+    lines.push(
+      "※県版では、詳しく表示で公式の正式件名と審議経過を前に出しています。本文の説明は通常表示と同じものを使っています。",
+      ""
+    );
+  } else {
+    lines.push("## 概要", "", b.one_line_summary, "");
+  }
   if (b.summary_source_category && billSummaryLabel[b.summary_source_category]) {
     lines.push(`※本文の出典区分：${billSummaryLabel[b.summary_source_category]}`, "");
   }
@@ -187,7 +236,7 @@ export function toBillWithContent(
       id: `${b.slug}-content`,
       bill_id: b.slug,
       title: b.plain_title,
-      summary: b.one_line_summary,
+      summary: difficulty === "hard" ? hardSummary(b) : b.one_line_summary,
       content: contentMarkdown(b, difficulty),
       difficulty_level: difficulty,
       created_at: "2026-12-21T00:00:00+09:00",
@@ -199,7 +248,11 @@ export function toBillWithContent(
   };
 }
 
-export const kenBillsWithContent: BillWithContent[] = bills.map((b) => toBillWithContent(b));
+export function kenBillsWithContent(
+  difficulty: "normal" | "hard" = "normal"
+): BillWithContent[] {
+  return bills.map((b) => toBillWithContent(b, difficulty));
+}
 
 /** 難易度に応じた議案詳細（詳しくONで公式記録の詳細セクションが増える） */
 export function kenBillWithContentById(

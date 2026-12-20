@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
 import { fieldsOfBill } from "@/lib/data/hiroshima-ken";
+import { hardSummary } from "@/lib/data/hiroshima-ken-adapter";
 import { routes } from "@/lib/routes";
 
 /** 試作表示（本公開まで維持） */
@@ -52,10 +53,12 @@ export function BillCard({
   bill,
   featured = false,
   variant = "top",
+  difficulty = "normal",
 }: {
   bill: Bill;
   featured?: boolean;
   variant?: "top" | "list";
+  difficulty?: "normal" | "hard";
 }) {
   const vote = voteText(bill);
   const submitted = bill.submitted_date
@@ -66,6 +69,7 @@ export function BillCard({
   return (
     <Link
       href={routes.billDetail(bill.slug)}
+      draggable={false}
       className="block rounded-2xl border border-primary-accent bg-white p-5 shadow-sm"
     >
       {featured ? (
@@ -91,7 +95,7 @@ export function BillCard({
       </p>
       {variant === "top" ? (
         <p className="mt-2 line-clamp-3 text-base leading-[1.7]">
-          {bill.one_line_summary}
+          {difficulty === "hard" ? hardSummary(bill) : bill.one_line_summary}
         </p>
       ) : null}
       <p className="mt-3 flex flex-wrap gap-2">
