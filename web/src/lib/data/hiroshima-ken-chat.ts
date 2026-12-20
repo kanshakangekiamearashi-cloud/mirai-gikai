@@ -74,7 +74,11 @@ function findMentionedQuestions(text: string) {
 }
 
 export function isNotFoundReply(reply: string): boolean {
-  return reply.includes("収録データにありません");
+  // モデルが言い換えた場合（「収録データには〜載っていません」等）も
+  // 収録外として扱い、出典付与・次質問・未回答記録の判定を一致させる
+  return /収録データに(は[^。]{0,40})?(ありません|載っていません|含まれていません|ない)/.test(
+    reply
+  );
 }
 
 /** 出典の優先順位（議決結果・だよりを先に、提出議案一覧は後ろに） */
@@ -218,7 +222,11 @@ export function buildSuggestions(args: {
       "この議案は私にどんな影響がありますか？",
       "この議案の公式資料はどれですか？",
     ];
-    return list.filter((s) => s !== question.trim()).slice(0, 3);
+    const filtered = list.filter((s) => s !== question.trim());
+    if (filtered.length < 3) {
+      filtered.push("令和8年9月定例会で賛否が分かれた議案は？");
+    }
+    return filtered.slice(0, 3);
   }
   if (isNotFoundReply(reply)) {
     return [

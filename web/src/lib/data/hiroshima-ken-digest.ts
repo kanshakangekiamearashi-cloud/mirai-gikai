@@ -55,7 +55,7 @@ b.summary_source_category === "inferred_outlook"
 ? "／概要は提案見込からの推定"
 : "";
 lines.push(
-`- [${b.slug}] ${b.bill_number}「${b.name}」${clip(b.plain_title, 80)}｜結果:${b.decision_result?? "未公表"}｜${vote}${b.opposing_factions? `｜${b.opposing_factions}`: ""}｜付託:${b.committee_label?? "不明"}${unpublished}${inferred}｜${clip(b.one_line_summary, 220)}｜詳しい版:${clip(b.detail_hard.summary, 200)}｜影響:${clip(b.detail_hard.impact, 120)}`
+`- [${b.slug}] ${b.bill_number}「${b.name}」${clip(b.plain_title, 80)}｜結果:${b.decision_result?? "未公表"}｜${vote}${b.opposing_factions? `｜${b.opposing_factions}`: ""}｜付託:${b.committee_label?? "不明"}${unpublished}${inferred}｜${clip(b.one_line_summary, 180)}｜詳しい版:${clip(b.detail_hard.summary, 160)}｜影響:${clip(b.detail_hard.impact, 90)}`
 );
 }
 lines.push("■代表・一般質問");
@@ -63,7 +63,7 @@ for (const q of questionItems.filter((x) => x.session === s.key)) {
 const label =
 questionSourceLabel[q.source_category]?? q.source_category;
 lines.push(
-`- [${q.slug}] ${q.questioner_name}（${q.questioner_faction?? ""}・${q.questioner_constituency?? ""}）「${q.official_item_name}」答弁者:${q.answerer?? "未公表"}｜出典区分:${label}｜問:${clip(q.question_summary, 200)}｜答:${clip(q.answer_summary, 420)}`
+`- [${q.slug}] ${q.questioner_name}（${q.questioner_faction?? ""}・${q.questioner_constituency?? ""}）「${q.official_item_name}」答弁者:${q.answerer?? "未公表"}｜出典区分:${label}｜問:${clip(q.question_summary, 200)}｜答:${clip(q.answer_summary, 320)}`
 );
 }
 }

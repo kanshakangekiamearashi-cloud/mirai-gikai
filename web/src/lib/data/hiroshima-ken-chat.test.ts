@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildBillFocus,
+  isNotFoundReply,
   buildSuggestions,
   classifyUnanswered,
   collectGroundingSources,
@@ -104,5 +105,15 @@ describe("classifyUnanswered", () => {
 describe("formatSourcesMarkdown", () => {
   it("出典が無ければ空文字", () => {
     expect(formatSourcesMarkdown([])).toBe("");
+  });
+});
+
+describe("isNotFoundReply", () => {
+  it("言い換えられた収録外回答も判定できる", () => {
+    expect(isNotFoundReply("収録データにありません。")).toBe(true);
+    expect(
+      isNotFoundReply("収録データには天気に関する情報は載っていません。")
+    ).toBe(true);
+    expect(isNotFoundReply("県第62号議案は可決されました。")).toBe(false);
   });
 });
