@@ -21,6 +21,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // 旧形式の議案URL（?difficulty=hard / normal）は版ごとのURLへ誘導する。
+  // やさしい版 /bills/[id]、詳しい版 /bills/[id]/detailed。
+  const redirectPath = difficultyRedirectPath(
+    request.nextUrl.pathname,
+    request.nextUrl.searchParams.get("difficulty")
+  );
+  if (redirectPath) {
+    const url = request.nextUrl.clone();
+    url.pathname = redirectPath;
+    url.searchParams.delete("difficulty");
+    const redirect = NextResponse.redirect(url, 308);
+    _applyDifficultyCookie(request, redirect);
+    return redirect;
+  }
+
   const response = NextResponse.next();
 
   // URLパラメータからdifficulty Cookieをセット（広島市版と同じ）
@@ -57,6 +72,24 @@ export function isValidDifficultyLevel(
 ): value is DifficultyLevelEnum {
   if (!value) return false;
   return VALID_DIFFICULTY_LEVELS.includes(value as DifficultyLevelEnum);
+}
+
+/**
+ * 旧形式 ?difficulty= 付き議案URLの誘導先。
+ * 誘導不要（版と一致している／議案詳細でない／値が不正）なら null。
+ */
+export function difficultyRedirectPath(
+  pathname: string,
+  difficulty: string | null
+): string | null {
+  if (!isValidDifficultyLevel(difficulty)) return null;
+  const match = pathname.match(/^\/bills\/([^/]+)(\/detailed)?$/);
+  if (!match) return null;
+  const [, billId, detailed] = match;
+  if (difficulty === "hard" && !detailed) return `/bills/${billId}/detailed`;
+  if (difficulty === "normal" && detailed) return `/bills/${billId}`;
+  // 版と一致していても、旧パラメータは外して正規のURLにそろえる
+  return pathname;
 }
 
 export function isHtmlAcceptHeader(accept: string): boolean {

@@ -14,6 +14,7 @@ export const routes = {
 
   // ── 議案 ──────────────────────────────────────────
   billDetail: (billId: string) => `/bills/${billId}` as const,
+  billDetailDetailed: (billId: string) => `/bills/${billId}/detailed` as const,
   billOpinions: (billId: string) => `/bills/${billId}/opinions` as const,
 
   // ── インタビュー ──────────────────────────────────

@@ -8,19 +8,19 @@ import { createBillShareUrl, createShareMessage } from "./share";
 const hashtag = `#${siteConfig.twitterHashtag}`;
 
 describe("createBillShareUrl", () => {
-  it("generates URL with origin, billId, and difficulty", () => {
+  it("generates the easy-version URL for normal difficulty", () => {
     const url = createBillShareUrl("https://example.com", "bill-123", "normal");
-    expect(url).toBe("https://example.com/bills/bill-123?difficulty=normal");
+    expect(url).toBe("https://example.com/bills/bill-123");
   });
 
-  it("generates URL with hard difficulty", () => {
+  it("generates the detailed-version URL for hard difficulty", () => {
     const url = createBillShareUrl("https://example.com", "bill-456", "hard");
-    expect(url).toBe("https://example.com/bills/bill-456?difficulty=hard");
+    expect(url).toBe("https://example.com/bills/bill-456/detailed");
   });
 
   it("handles origin without trailing slash", () => {
     const url = createBillShareUrl("http://localhost:3000", "abc", "normal");
-    expect(url).toBe("http://localhost:3000/bills/abc?difficulty=normal");
+    expect(url).toBe("http://localhost:3000/bills/abc");
   });
 });
 

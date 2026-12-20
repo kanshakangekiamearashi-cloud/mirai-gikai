@@ -30,8 +30,7 @@ export function findBillByContext(
   }
   if (typeof name === "string" && name) {
     return bills.find(
-      (b) =>
-        b.name === name || b.plain_title === name || b.bill_number === name
+      (b) => b.name === name || b.plain_title === name || b.bill_number === name
     );
   }
   return undefined;
@@ -44,26 +43,51 @@ export function findBillByContext(
  */
 export function findMentionedBills(text: string): Bill[] {
   if (!text) return [];
-  const found: Array<{ bill: Bill; index: number }> = [];
+  const found: Array<{ bill: Bill; index: number; byNumber: boolean }> = [];
   for (const bill of bills) {
     let index = -1;
+    let byNumber = false;
     const numberCore = bill.bill_number.replace(/議案$/, "");
-    for (const needle of [bill.bill_number, numberCore, bill.name]) {
+    for (const [needle, isNumber] of [
+      [bill.bill_number, true],
+      [numberCore, true],
+      [bill.name, false],
+    ] as const) {
       if (needle.length >= 4) {
         // 「県第6号」が「県第64号」に前方一致しないよう、直後に数字が続く場合は除く
         const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const m = new RegExp(`${escaped}(?!\\d)`).exec(text);
         const i = m ? m.index : -1;
-        if (i >= 0 && (index < 0 || i < index)) index = i;
+        if (i >= 0) {
+          if (isNumber) byNumber = true;
+          if (index < 0 || i < index) index = i;
+        }
       }
     }
     if (index < 0 && bill.plain_title && bill.plain_title.length >= 8) {
       const i = text.indexOf(bill.plain_title);
       if (i >= 0) index = i;
     }
-    if (index >= 0) found.push({ bill, index });
+    if (index >= 0) found.push({ bill, index, byNumber });
   }
-  return found.sort((a, b) => a.index - b.index).map((f) => f.bill);
+  // 同じ正式件名の議案が複数会期にある場合（例: 県第23号と県第64号）、
+  // 議案番号で特定できた議案と同名の別議案を件名一致だけで拾わない。
+  // 拾うと別会期の出典が混入するため。
+  const numberMatched = found.filter((f) => f.byNumber);
+  const filtered =
+    numberMatched.length === 0
+      ? found
+      : found.filter(
+          (f) =>
+            f.byNumber ||
+            !numberMatched.some(
+              (n) =>
+                n.bill.name === f.bill.name ||
+                (n.bill.plain_title &&
+                  n.bill.plain_title === f.bill.plain_title)
+            )
+        );
+  return filtered.sort((a, b) => a.index - b.index).map((f) => f.bill);
 }
 
 /** テキスト中で言及されている質問項目（公式項目名の部分一致） */
@@ -187,7 +211,9 @@ export function buildBillFocus(bill: Bill): string {
     lines.push("注意: この案件は本文未公表。未公表であることを明記すること。");
   }
   if (bill.summary_source_category === "inferred_outlook") {
-    lines.push("注意: 概要は提案見込からの推定。推定であることを明記すること。");
+    lines.push(
+      "注意: 概要は提案見込からの推定。推定であることを明記すること。"
+    );
   }
   lines.push(
     `詳しい版の要約: ${hard.summary}`,
@@ -269,28 +295,88 @@ const UNANSWERED_CATEGORIES: Array<{
   terms: string[];
 }> = [
   {
+    category: "天気・生活情報",
+    terms: [
+      "天気",
+      "気温",
+      "雨",
+      "雪",
+      "地震",
+      "台風",
+      "交通",
+      "電車",
+      "バス",
+      "病院の場所",
+    ],
+  },
+  {
     category: "未収録の会期・最新情報",
-    terms: ["12月定例会", "12月議会", "最新", "今日", "明日", "今週", "来月", "来年", "次回"],
+    terms: [
+      "12月定例会",
+      "12月議会",
+      "最新",
+      "今日",
+      "明日",
+      "今週",
+      "来月",
+      "来年",
+      "次回",
+    ],
   },
   {
     category: "他自治体・国政",
-    terms: ["広島市", "呉市", "福山市", "東広島市", "市議会", "町議会", "国会", "政府", "首相", "他県"],
-  },
-  {
-    category: "天気・生活情報",
-    terms: ["天気", "気温", "雨", "雪", "地震", "台風", "交通", "電車", "バス", "病院の場所"],
+    terms: [
+      "広島市",
+      "呉市",
+      "福山市",
+      "東広島市",
+      "市議会",
+      "町議会",
+      "国会",
+      "政府",
+      "首相",
+      "他県",
+    ],
   },
   {
     category: "選挙・議員個人",
-    terms: ["選挙", "当選", "落選", "候補", "支持率", "年収", "給料", "報酬", "資産"],
+    terms: [
+      "選挙",
+      "当選",
+      "落選",
+      "候補",
+      "支持率",
+      "年収",
+      "給料",
+      "報酬",
+      "資産",
+    ],
   },
   {
     category: "金額・予算の詳細",
-    terms: ["いくら", "金額", "予算", "税金", "補助金", "給付金", "申請", "手続き"],
+    terms: [
+      "いくら",
+      "金額",
+      "予算",
+      "税金",
+      "補助金",
+      "給付金",
+      "申請",
+      "手続き",
+    ],
   },
   {
     category: "議会の仕組み・日程",
-    terms: ["傍聴", "日程", "いつから", "いつまで", "定数", "任期", "議長", "委員会"],
+    terms: [
+      "傍聴",
+      "日程",
+      "いつから",
+      "いつまで",
+      "定数",
+      "任期",
+      "議長",
+      "委員会",
+    ],
   },
 ];
 

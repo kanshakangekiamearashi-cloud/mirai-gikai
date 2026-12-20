@@ -1,14 +1,15 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { setDifficultyLevel } from "../../server/actions/set-difficulty-level";
+import type { DifficultyLevelEnum } from "../../shared/types";
 import {
   saveScrollDistanceFromBottom,
   useRestoreScrollFromBottom,
 } from "../hooks/use-scroll-from-bottom";
-import type { DifficultyLevelEnum } from "../../shared/types";
 
 interface DifficultySelectorProps {
   currentLevel: DifficultyLevelEnum;
@@ -25,8 +26,22 @@ export function DifficultySelector({
   scrollToTop,
   maintainScrollFromBottom,
 }: DifficultySelectorProps) {
-  const [selectedLevel, setSelectedLevel] =
-    useState<DifficultyLevelEnum>(currentLevel);
+  const pathname = usePathname();
+  // 議案詳細は版ごとにURLが分かれている（やさしい /bills/[id]、
+  // 詳しい /bills/[id]/detailed）。そのページではURLが表示中の版を決めるため、
+  // トグルの状態もURLに合わせる（Cookieの値と食い違わせない）。
+  const billDetailMatch = pathname?.match(/^\/bills\/([^/]+)(\/detailed)?$/);
+  const urlLevel: DifficultyLevelEnum | null = billDetailMatch
+    ? billDetailMatch[2]
+      ? "hard"
+      : "normal"
+    : null;
+  const [selectedLevel, setSelectedLevel] = useState<DifficultyLevelEnum>(
+    urlLevel ?? currentLevel
+  );
+  useEffect(() => {
+    if (urlLevel) setSelectedLevel(urlLevel);
+  }, [urlLevel]);
   const uniqueId = useId();
   const [isChanging, setIsChanging] = useState(false);
 
@@ -47,6 +62,16 @@ export function DifficultySelector({
       } else if (maintainScrollFromBottom) {
         // 画面下端からの距離を保存
         saveScrollDistanceFromBottom();
+      }
+
+      // 議案詳細では版のURLへ遷移する（本文・URL・titleを一致させる）。
+      // Cookieは上で更新済みなので、トップ・一覧の表示にも効く。
+      if (billDetailMatch) {
+        const billId = billDetailMatch[1];
+        window.location.assign(
+          newLevel === "hard" ? `/bills/${billId}/detailed` : `/bills/${billId}`
+        );
+        return;
       }
 
       // URLから ?difficulty パラメータを削除

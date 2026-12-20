@@ -16,12 +16,14 @@ import { extractBillOverview } from "../../../shared/utils/bill-overview";
 
 interface BillDetailHeaderProps {
   bill: BillWithContent;
+  difficultyLevel?: "normal" | "hard";
   hasInterviewConfig?: boolean;
   opinionCount?: number;
 }
 
 export async function BillDetailHeader({
   bill,
+  difficultyLevel,
   hasInterviewConfig,
   opinionCount,
 }: BillDetailHeaderProps) {
@@ -31,7 +33,10 @@ export async function BillDetailHeader({
     extractBillOverview(bill.bill_content?.content) ??
     bill.bill_content?.summary;
 
-  const { shareUrl, shareMessage, thumbnailUrl } = await getBillShareData(bill);
+  const { shareUrl, shareMessage, thumbnailUrl } = await getBillShareData(
+    bill,
+    difficultyLevel
+  );
 
   return (
     <div className="mb-8 bg-white rounded-b-4xl">

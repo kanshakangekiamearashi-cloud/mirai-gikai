@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isHtmlAcceptHeader, isValidDifficultyLevel } from "./middleware";
+import {
+  difficultyRedirectPath,
+  isHtmlAcceptHeader,
+  isValidDifficultyLevel,
+} from "./middleware";
 
 describe("isValidDifficultyLevel", () => {
   it("should return true for 'normal'", () => {
@@ -46,5 +50,37 @@ describe("isHtmlAcceptHeader", () => {
 
   it("should return false for empty string", () => {
     expect(isHtmlAcceptHeader("")).toBe(false);
+  });
+});
+
+describe("difficultyRedirectPath", () => {
+  it("?difficulty=hard の旧URLは詳しい版へ誘導する", () => {
+    expect(difficultyRedirectPath("/bills/ken-62", "hard")).toBe(
+      "/bills/ken-62/detailed"
+    );
+  });
+
+  it("?difficulty=normal の詳しい版URLはやさしい版へ誘導する", () => {
+    expect(difficultyRedirectPath("/bills/ken-62/detailed", "normal")).toBe(
+      "/bills/ken-62"
+    );
+  });
+
+  it("版と一致する旧パラメータは外す（同じパスへ）", () => {
+    expect(difficultyRedirectPath("/bills/ken-62", "normal")).toBe(
+      "/bills/ken-62"
+    );
+    expect(difficultyRedirectPath("/bills/ken-62/detailed", "hard")).toBe(
+      "/bills/ken-62/detailed"
+    );
+  });
+
+  it("議案詳細以外・不正な値では誘導しない", () => {
+    expect(difficultyRedirectPath("/", "hard")).toBeNull();
+    expect(
+      difficultyRedirectPath("/bills/ken-62/interview", "hard")
+    ).toBeNull();
+    expect(difficultyRedirectPath("/bills/ken-62", "easy")).toBeNull();
+    expect(difficultyRedirectPath("/bills/ken-62", null)).toBeNull();
   });
 });

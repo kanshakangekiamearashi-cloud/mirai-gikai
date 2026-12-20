@@ -10,8 +10,9 @@
 export function isMainPage(pathname: string): boolean {
   // トップページ
   if (pathname === "/") return true;
-  // 議案詳細ページ（/bills/[id]、preview含む）- サブパスは除外
-  if (/\/bills\/[^/]+$/.test(pathname)) return true;
+  // 議案詳細ページ（/bills/[id] と詳しい版 /bills/[id]/detailed、preview含む）
+  // interview等のサブパスは除外
+  if (/\/bills\/[^/]+(\/detailed)?$/.test(pathname)) return true;
   // 会期の議案一覧（/sessions/[slug]/bills）。カード本文が「詳しく」で切り替わる
   if (/^\/sessions\/[^/]+\/bills$/.test(pathname)) return true;
   return false;

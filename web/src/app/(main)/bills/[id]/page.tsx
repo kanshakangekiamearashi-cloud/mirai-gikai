@@ -1,105 +1,25 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
-import { getBillById } from "@/features/bills/server/loaders/get-bill-by-id";
-import { BillDetailLayout } from "@/features/bills/server/components/bill-detail/bill-detail-layout";
+import {
+  BillDetailPageView,
+  billDetailMetadata,
+} from "@/features/bills/server/components/bill-detail/bill-detail-page";
 import { bills } from "@/lib/data/hiroshima-ken";
-import { env } from "@/lib/env";
-import { routes } from "@/lib/routes";
 
 interface BillDetailPageProps {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }
 
+/** やさしい版。詳しい版は /bills/[id]/detailed */
 export async function generateMetadata({
   params,
 }: BillDetailPageProps): Promise<Metadata> {
   const { id } = await params;
-  const bill = await getBillById(id);
-
-  if (!bill) {
-    return {
-      title: "議案が見つかりません",
-    };
-  }
-
-  // bill_contentのsummaryがあればそれを使用、なければデフォルト値を使用
-  const baseDescription = bill.bill_content?.summary || "議案の詳細情報";
-  // 共有時の視認性のため、審議結果があれば説明文に含める
-  const description = bill.status_note
-    ? `${baseDescription}（審議結果: ${bill.status_note}）`
-    : baseDescription;
-  const defaultOgpUrl = new URL("/ogp.jpg", env.webUrl).toString();
-
-  // シェア用OGP画像（share_thumbnail_url > thumbnail_url > デフォルト）
-  // ページ表示用のthumbnail_urlとは別に、SNSシェア用の画像を優先
-  const shareImageUrl =
-    bill.share_thumbnail_url || bill.thumbnail_url || defaultOgpUrl;
-
-  return {
-    title: bill.name,
-    description: description,
-    alternates: {
-      canonical: routes.billDetail(bill.id),
-    },
-    openGraph: {
-      title: bill.name,
-      description: description,
-      type: "article",
-      publishedTime: bill.published_at ?? undefined,
-      modifiedTime: bill.updated_at,
-      images: [
-        {
-          url: shareImageUrl,
-          alt: `${bill.name} のOGPイメージ`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: bill.name,
-      description: description,
-      images: [shareImageUrl],
-    },
-  };
+  return billDetailMetadata(id, "normal");
 }
 
 export default async function BillDetailPage({ params }: BillDetailPageProps) {
   const { id } = await params;
-  const [billWithContent, currentDifficulty] = await Promise.all([
-    getBillById(id),
-    getDifficultyLevel(),
-  ]);
-
-  if (!billWithContent) {
-    notFound();
-  }
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Legislation",
-    name: billWithContent.name,
-    description: billWithContent.bill_content?.summary ?? undefined,
-    inLanguage: "ja",
-    datePublished: billWithContent.published_at ?? undefined,
-    url: new URL(routes.billDetail(billWithContent.id), env.webUrl).toString(),
-  };
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LDの埋め込みに必要
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <BillDetailLayout
-        bill={billWithContent}
-        currentDifficulty={currentDifficulty}
-      />
-    </>
-  );
+  return <BillDetailPageView id={id} difficulty="normal" />;
 }
 
 export function generateStaticParams() {

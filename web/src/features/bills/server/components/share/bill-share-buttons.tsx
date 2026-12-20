@@ -5,13 +5,18 @@ import { BillShareButtonsClient } from "../../../client/components/share/bill-sh
 interface BillShareButtonsProps {
   bill: BillWithContent;
   className?: string;
+  difficultyLevel?: "normal" | "hard";
 }
 
 export async function BillShareButtons({
   bill,
   className,
+  difficultyLevel,
 }: BillShareButtonsProps) {
-  const { shareUrl, shareMessage, thumbnailUrl } = await getBillShareData(bill);
+  const { shareUrl, shareMessage, thumbnailUrl } = await getBillShareData(
+    bill,
+    difficultyLevel
+  );
 
   return (
     <div className={`flex flex-col gap-3 ${className || ""}`}>

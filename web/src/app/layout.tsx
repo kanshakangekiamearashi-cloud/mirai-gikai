@@ -13,9 +13,9 @@ import "@fontsource/lexend-giga/900.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import NextTopLoader from "nextjs-toploader";
+import type { ReactNode } from "react";
 import { brandColors } from "@/config/brand";
 import { siteConfig } from "@/config/site.config";
-import type { ReactNode } from "react";
 import { env } from "@/lib/env";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -39,6 +39,14 @@ export const metadata: Metadata = {
     apple: "/icons/pwa/icon_ios.png",
   },
   manifest: "/manifest.json",
+  // RSS の自動検出（<link rel="alternate" type="application/rss+xml">）
+  alternates: {
+    types: {
+      "application/rss+xml": [
+        { url: "/feed.xml", title: `${siteConfig.siteName} 議案の議決結果` },
+      ],
+    },
+  },
   openGraph: {
     title: siteConfig.siteName,
     description: siteConfig.siteDescription,

@@ -15,6 +15,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}${routes.billDetail(b.slug)}`,
       priority: 0.8,
     })),
+    // 詳しい版（専門用語を含む説明）も版ごとに載せる
+    ...bills.map((b) => ({
+      url: `${baseUrl}${routes.billDetailDetailed(b.slug)}`,
+      priority: 0.7,
+    })),
     { url: `${baseUrl}${routes.questions()}`, priority: 0.8 },
     { url: `${baseUrl}${routes.members()}`, priority: 0.7 },
     { url: `${baseUrl}${routes.committees()}`, priority: 0.7 },

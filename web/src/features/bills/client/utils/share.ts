@@ -5,14 +5,18 @@ import { getOrigin } from "@/lib/utils/url";
 import type { BillWithContent } from "../../shared/types";
 
 /**
- * シェアURLを生成
+ * シェアURLを生成。版ごとにURLが分かれているため、
+ * 詳しい版は /bills/[id]/detailed を共有する。
+ * 旧形式 ?difficulty=hard は middleware が詳しい版へ誘導する。
  */
 export function createBillShareUrl(
   origin: string,
   billId: string,
   difficulty: DifficultyLevelEnum
 ): string {
-  return `${origin}/bills/${billId}?difficulty=${difficulty}`;
+  return difficulty === "hard"
+    ? `${origin}/bills/${billId}/detailed`
+    : `${origin}/bills/${billId}`;
 }
 
 /**
@@ -41,8 +45,12 @@ export async function getShareContext(): Promise<{
 /**
  * 議案のシェアに必要なすべてのデータを取得
  */
-export async function getBillShareData(bill: BillWithContent) {
-  const { origin, difficulty } = await getShareContext();
+export async function getBillShareData(
+  bill: BillWithContent,
+  difficultyLevel?: DifficultyLevelEnum
+) {
+  const { origin, difficulty: cookieDifficulty } = await getShareContext();
+  const difficulty = difficultyLevel ?? cookieDifficulty;
 
   return {
     shareUrl: createBillShareUrl(origin, bill.id, difficulty),

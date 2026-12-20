@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   buildBillFocus,
-  isNotFoundReply,
   buildSuggestions,
   classifyUnanswered,
   collectGroundingSources,
   findBillByContext,
   findMentionedBills,
   formatSourcesMarkdown,
+  isNotFoundReply,
 } from "./hiroshima-ken-chat";
 
 describe("findBillByContext", () => {
@@ -33,6 +33,17 @@ describe("collectGroundingSources", () => {
     expect(sources[0].label).toContain("審議結果");
     for (const s of sources) {
       expect(s.url).toMatch(/^https:\/\//);
+    }
+  });
+  it("県第64号の出典に2月分が混入しない", () => {
+    const sources = collectGroundingSources({
+      reply:
+        "県第64号議案「広島県の事務を市町が処理する特例を定める条例の一部を改正する条例案」の付託委員会は総務・生活福祉保健・建設です。",
+      question: "県第64号議案の付託委員会はどこですか",
+    });
+    expect(sources.length).toBeGreaterThan(0);
+    for (const s of sources) {
+      expect(s.label).not.toContain("2月");
     }
   });
   it("収録外の回答には出典を付けない", () => {
@@ -61,6 +72,15 @@ describe("findMentionedBills", () => {
 
   it("議案番号の前方一致で別の議案を拾わない", () => {
     const bills = findMentionedBills("県第64号議案の付託委員会はどこですか");
+    expect(bills.map((b) => b.slug)).toEqual(["ken-64"]);
+  });
+
+  it("同名議案が別会期にあっても番号で特定した議案だけを拾う", () => {
+    // 県第23号（2月）と県第64号（9月）は正式件名が同一。
+    // 回答に正式件名が出ても、2月分の出典が混入してはいけない。
+    const bills = findMentionedBills(
+      "県第64号議案「広島県の事務を市町が処理する特例を定める条例の一部を改正する条例案」の付託委員会は総務・生活福祉保健・建設です。"
+    );
     expect(bills.map((b) => b.slug)).toEqual(["ken-64"]);
   });
 });
