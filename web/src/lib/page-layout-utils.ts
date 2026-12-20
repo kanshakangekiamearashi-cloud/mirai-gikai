@@ -24,7 +24,18 @@ export function isMainPage(pathname: string): boolean {
  */
 export function isDifficultyTogglePage(pathname: string): boolean {
   if (isMainPage(pathname)) return true;
-  // 分野別一覧はカード概要が切り替わる
+  // 県独自ページでも操作・状態確認ができるよう共通ヘッダーに出す
+  // （本文が切り替わらないページでも、次に議案ページへ移ったときの表示に効く）
+  if (
+    pathname === "/search" ||
+    pathname === "/questions" ||
+    pathname === "/members" ||
+    pathname === "/committees" ||
+    pathname === "/sources" ||
+    pathname === "/faq"
+  ) {
+    return true;
+  }
   if (/^\/fields\/[^/]+$/.test(pathname)) return true;
   return false;
 }
@@ -40,7 +51,10 @@ export function isKenChatPage(pathname: string): boolean {
     pathname === "/questions" ||
     pathname === "/members" ||
     pathname === "/committees" ||
-    pathname === "/sources"
+    pathname === "/sources" ||
+    pathname === "/faq" ||
+    pathname === "/terms" ||
+    pathname === "/privacy"
   ) {
     return true;
   }

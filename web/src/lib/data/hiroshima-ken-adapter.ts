@@ -10,6 +10,7 @@ import type { BillWithContent, FactionStance } from "@/features/bills/shared/typ
 import type { CouncilSession } from "@/features/council-sessions/shared/types";
 import {
   billSummaryLabel,
+  generatedAt,
   bills,
   fieldsOfBill,
   formatDate,
@@ -153,10 +154,8 @@ function contentMarkdown(
   if (b.vote_total != null) {
     lines.push(
       `- 賛否：賛成${b.vote_for}・反対${b.vote_against}・投票総数${b.vote_total}${b.opposing_factions ? `（${b.opposing_factions}）` : ""}`,
-      `- ※票数と投票総数は公式「議案等審議結果」PDFの会派別賛否記号と会派人数から算出した値で、公式に印字された票数ではありません。${b.vote_note ?? ""}`
+      `- ※票数と投票総数は公式「議案等審議結果」PDFの会派別賛否記号と会派人数から算出した値で、公式に印字された票数ではありません。${(b.vote_note ?? "").replace(/^公式「議案等審議結果」PDFの会派別賛否記号と会派人数から算出。/, "")}`
     );
-    if (b.vote_source_url)
-      lines.push(`- [公式の審議結果PDF](${b.vote_source_url})`);
   } else if (b.is_report) {
     lines.push("- 報告案件のため、表決の賛否は公表されていません。");
   } else if (b.is_continued) {
@@ -207,7 +206,7 @@ export function toBillWithContent(
     thumbnail_url: null,
     share_thumbnail_url: null,
     created_at: `${b.submitted_date ?? "2026-01-01"}T00:00:00+09:00`,
-    updated_at: "2026-12-21T00:00:00+09:00",
+    updated_at: `${generatedAt}T12:00:00+09:00`,
     bill_content: {
       id: `${b.slug}-content`,
       bill_id: b.slug,
@@ -215,8 +214,8 @@ export function toBillWithContent(
       summary: difficulty === "hard" ? hardSummary(b) : b.one_line_summary,
       content: contentMarkdown(b, difficulty),
       difficulty_level: difficulty,
-      created_at: "2026-12-21T00:00:00+09:00",
-      updated_at: "2026-12-21T00:00:00+09:00",
+      created_at: `${generatedAt}T12:00:00+09:00`,
+      updated_at: `${generatedAt}T12:00:00+09:00`,
     },
     faction_stances: stances,
     tags: fieldsOfBill(b).map((f) => ({ id: f.key, label: f.label })),

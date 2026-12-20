@@ -27,7 +27,11 @@ export type MemberCard = {
 };
 
 function normalize(s: string): string {
-  return s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  return s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/\s+/g, "");
 }
 
 const selectClass =
@@ -182,7 +186,12 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
                 ) : null}
               </p>
               <p className="mt-1 text-base leading-[1.7]">
-                {m.factionLabel}（{m.factionFull}）・{m.constituency}
+                {m.factionLabel}
+                {m.factionFull.replace(/[、。]/g, "") !==
+                m.factionLabel.replace(/[、。]/g, "")
+                  ? `（${m.factionFull}）`
+                  : ""}
+                ・{m.constituency}
                 {m.terms !== null ? `・${m.terms}期目` : ""}
               </p>
               <p className="mt-2 text-base leading-[1.7]">
@@ -202,7 +211,7 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
                     : "公式プロフィールに記載なし"}
               </p>
               <p className="mt-2 text-base leading-[1.7]">
-                質問実績（収録した令和8年2月・6月・9月定例会）：
+                質問：
                 {m.questions.total > 0 ? (
                   <>
                     {m.questions.total}項目
@@ -215,7 +224,7 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
                     ）
                   </>
                 ) : (
-                  "代表・一般質問はありません"
+                  "なし"
                 )}
               </p>
               <p className="mt-3 flex flex-wrap gap-2">

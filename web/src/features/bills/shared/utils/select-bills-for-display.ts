@@ -29,12 +29,14 @@ export function selectBillsForDisplay(
   featuredBillIds: Set<string>,
   randomFn: () => number = Math.random
 ): BillDisplayResult {
-  if (bills.length <= MAX_DISPLAY_COUNT) {
-    return { displayBills: bills, showMoreLink: false };
-  }
-
-  // 注目の議案で掲載済みのものを除外
+  // 注目の議案で掲載済みのものは、件数によらず除外する
   const candidates = bills.filter((bill) => !featuredBillIds.has(bill.id));
+  if (candidates.length <= MAX_DISPLAY_COUNT) {
+    return {
+      displayBills: candidates,
+      showMoreLink: bills.length > candidates.length,
+    };
+  }
 
   // 除外後に3件以下になった場合
   if (candidates.length <= MAX_DISPLAY_COUNT) {

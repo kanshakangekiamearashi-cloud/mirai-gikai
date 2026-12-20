@@ -1,4 +1,6 @@
-import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import type { Route } from "next";
+import Link from "next/link";
+import { KenNav, PrototypeBadge, kenMetadata } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import { committeeMembers, committees } from "@/lib/data/hiroshima-ken";
 
@@ -8,6 +10,12 @@ const roleLabel: Record<string, string> = {
   vice_chair: "副委員長",
   member: "委員",
 };
+
+export const metadata = kenMetadata(
+  "委員会",
+  "広島県議会の常任委員会6つと決算特別委員会の構成、令和8年9月定例会の審査概要です。",
+  "/committees",
+);
 
 export default function CommitteesPage() {
   const sorted = [...committees].sort((a, b) => a.sort_order - b.sort_order);
@@ -38,13 +46,23 @@ export default function CommitteesPage() {
               </h2>
               {c.review_note ? (
                 <p className="mt-3 text-base leading-[1.75]">
+                  <span className="font-bold">令和8年9月定例会の審査：</span>
                   {c.review_note}
+                </p>
+              ) : c.name === "決算特別委員会" ? (
+                <p className="mt-3 text-base leading-[1.75]">
+                  令和8年9月30日に設置され、令和7年度決算認定2件を審査しました。11月20日の総括審査で2件とも全会一致で「認定すべきもの」と決め、本会議での採決は12月定例会で行われる予定です。
                 </p>
               ) : null}
               <ul className="mt-4 grid gap-2 text-base leading-[1.7]">
                 {list.map((m) => (
                   <li key={`${c.name}-${m.member}`}>
-                    {m.member}
+                    <Link
+                      href={`/members#member-${m.member}` as Route}
+                      className="underline underline-offset-2"
+                    >
+                      {m.member}
+                    </Link>
                     {m.committee_role ? (
                       <span className="ml-2 text-sm font-bold text-primary-accent">
                         {roleLabel[m.committee_role] ?? m.committee_role}

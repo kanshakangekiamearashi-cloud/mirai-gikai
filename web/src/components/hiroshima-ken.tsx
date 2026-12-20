@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
@@ -11,6 +12,33 @@ import {
 } from "@/lib/data/hiroshima-ken";
 import { hardSummary } from "@/lib/data/hiroshima-ken-adapter";
 import { routes } from "@/lib/routes";
+
+/** 県独自ページの固有title/description/canonical/og:url */
+export function kenMetadata(
+  title: string,
+  description: string,
+  path: string,
+): Metadata {
+  const fullTitle = `${title} | みらい議会＠広島県`;
+  return {
+    title: fullTitle,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: fullTitle,
+      description,
+      url: path,
+      siteName: "みらい議会＠広島県",
+      images: [{ url: "/ogp.jpg", width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images: ["/ogp.jpg"],
+    },
+  };
+}
 
 /** 試作表示（本公開まで維持） */
 export function PrototypeBadge() {

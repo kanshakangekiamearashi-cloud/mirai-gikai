@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layouts/container";
+import { PrototypeBadge } from "@/components/hiroshima-ken";
 import { routes } from "@/lib/routes";
 import {
   LegalPageLayout,
@@ -20,6 +21,11 @@ type FaqItem = {
 };
 
 const faqs: FaqItem[] = [
+  {
+    question: "何が収録されていますか？試作版とはどういう意味ですか？",
+    answer:
+      "令和8年2月・6月・9月定例会の案件122件、代表質問・一般質問226項目（9月75項目は県議会だより第85号掲載項目数で、通告ベースでは100項目）、議員63人、委員会7つ、出典145件を収録しています。12月定例会はまだ収録しておらず、公式資料を確認したうえで追加する予定です。このサイトは検証中の試作版で、本公開前です。出典は広島県議会の公式一次資料のみで、公表されていないものは「未公表」と明記し、推測で埋めていません。票数は公式資料の会派別賛否記号と会派人数から算出した値です。",
+  },
   {
     question: `${siteConfig.siteName}とは何ですか？`,
     answer: (
@@ -139,6 +145,7 @@ export default function FaqPage() {
       className="pt-24 md:pt-12"
     >
       <Container className="space-y-10">
+        <PrototypeBadge />
         {faqs.map((faq) => (
           <section key={faq.question} className="space-y-3">
             <LegalSectionTitle>{faq.question}</LegalSectionTitle>

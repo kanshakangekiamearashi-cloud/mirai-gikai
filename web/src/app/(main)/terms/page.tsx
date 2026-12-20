@@ -7,6 +7,7 @@ import {
   LegalSubSectionTitle,
 } from "@/components/layouts/legal-page-layout";
 import { Container } from "@/components/layouts/container";
+import { PrototypeBadge } from "@/components/hiroshima-ken";
 import { siteConfig } from "@/config/site.config";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function TermsPage() {
       className="pt-24 md:pt-12"
     >
       <Container className="space-y-10">
+        <PrototypeBadge />
         <LegalParagraph className="text-right">
           最終更新日：2026年12月5日
         </LegalParagraph>

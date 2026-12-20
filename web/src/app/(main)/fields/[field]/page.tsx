@@ -1,5 +1,10 @@
 import { notFound } from "next/navigation";
-import { BillCard, KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import {
+  BillCard,
+  KenNav,
+  PrototypeBadge,
+  kenMetadata,
+} from "@/components/hiroshima-ken";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { Container } from "@/components/layouts/container";
 import {
@@ -14,6 +19,22 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ field: string }>;
+}) {
+  const { field: key } = await params;
+  const field = fieldByKey(key);
+  if (!field) return {};
+  const label = field.label.replace(/[^\p{L}\p{N}・]/gu, "");
+  return kenMetadata(
+    `${label}の議案`,
+    `${field.description}。令和8年2月・6月・9月定例会あわせて${billsOfField(key).length}件です。`,
+    `/fields/${key}`,
+  );
+}
 
 export default async function FieldBillsPage({
   params,

@@ -25,6 +25,10 @@ function buildEntries(): SearchEntry[] {
     text: [
       b.name,
       b.one_line_summary,
+      b.committee_label ?? "",
+      ...(b.detail_easy?.points ?? []),
+      b.detail_easy?.reason ?? "",
+      ...(b.detail_hard?.points ?? []),
       fieldsOfBill(b)
         .map((f) => f.label)
         .join(" "),

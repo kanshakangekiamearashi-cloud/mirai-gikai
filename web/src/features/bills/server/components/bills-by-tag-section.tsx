@@ -16,19 +16,23 @@ interface BillsByTagSectionProps {
 export function BillsByTagSection({
   billsByTag,
   featuredBillIds,
-  sessionSlug,
 }: BillsByTagSectionProps) {
   if (billsByTag.length === 0) {
     return null;
   }
 
+  // 同じ議案を複数の分野に重複掲載しない（先の分野を代表とする）
+  const seenBillIds = new Set<string>(featuredBillIds);
+  const sections = billsByTag.map(({ tag, bills }) => {
+    const fresh = bills.filter((b) => !seenBillIds.has(b.id));
+    const { displayBills } = selectBillsForDisplay(fresh, new Set());
+    for (const b of displayBills) seenBillIds.add(b.id);
+    return { tag, bills, displayBills };
+  });
+
   return (
     <div className="flex flex-col gap-12">
-      {billsByTag.map(({ tag, bills }) => {
-        const { displayBills, showMoreLink } = selectBillsForDisplay(
-          bills,
-          featuredBillIds
-        );
+      {sections.map(({ tag, displayBills }) => {
 
         if (displayBills.length === 0) {
           return null;
@@ -39,7 +43,9 @@ export function BillsByTagSection({
             {/* タグヘッダー */}
             <div className="flex flex-col gap-1.5">
               <h2 className="text-[22px] font-bold text-black leading-[1.48]">
-                {tag.label}
+                <Link href={routes.fieldBills(tag.id) as Route}>
+                  {tag.label}
+                </Link>
               </h2>
               {tag.description && (
                 <p className="text-xs text-mirai-text-secondary">
@@ -57,22 +63,18 @@ export function BillsByTagSection({
               ))}
             </div>
 
-            {/* もっと見るカード */}
-            {showMoreLink && sessionSlug && (
-              <Link
-                href={`/sessions/${sessionSlug}/bills?tag=${tag.id}` as Route}
-                className="block"
-              >
-                <Card className="border border-black hover:bg-gray-50 transition-colors cursor-pointer">
-                  <CardContent className="flex items-center justify-between py-4 px-5">
-                    <span className="font-bold text-base text-black">
-                      その他の{tag.label}議案はこちら
-                    </span>
-                    <ChevronRight className="h-5 w-5 text-gray-400 flex-shrink-0" />
-                  </CardContent>
-                </Card>
-              </Link>
-            )}
+            {/* 分野ページ（3定例会分）への導線は全分野に付ける */}
+            <Link href={routes.fieldBills(tag.id) as Route} className="block">
+              <Card className="border border-black hover:bg-gray-50 transition-colors cursor-pointer">
+                <CardContent className="flex items-center justify-between py-4 px-5">
+                  <span className="font-bold text-base text-black">
+                    {tag.label.replace(/[^\p{L}\p{N}・]/gu, "")}
+                    の議案を3定例会分すべて見る
+                  </span>
+                  <ChevronRight className="h-5 w-5 text-gray-400 flex-shrink-0" />
+                </CardContent>
+              </Card>
+            </Link>
           </section>
         );
       })}

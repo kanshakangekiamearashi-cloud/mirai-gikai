@@ -68,7 +68,7 @@ export async function BillDetailLayout({
               className="mt-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-base leading-relaxed"
             >
               <strong>詳しく表示中</strong>
-              ：公式の正式件名・金額の内訳・審議経過を含む詳しい版の本文を表示しています。票数は公式資料からの算出値です。
+              ：公式の正式件名・審議経過を含む詳しい版の本文を表示しています。票数は公式資料からの算出値です。
             </div>
           )}
           {/* 議案ステータス進捗 */}

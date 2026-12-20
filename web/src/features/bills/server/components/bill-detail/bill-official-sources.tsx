@@ -19,7 +19,7 @@ export function BillOfficialSources({ bill, session }: Props) {
       aria-label="公式資料と更新日"
       className="rounded-2xl border border-black/10 bg-mirai-surface-grouped px-5 py-4"
     >
-      <h2 className="text-sm font-bold text-black">公式資料（一次情報）</h2>
+      <h2 className="text-sm font-bold text-black">公式サイトへの案内</h2>
       <ul className="mt-2 flex flex-col gap-1.5 text-sm">
         {session?.council_url && (
           <li>
@@ -42,7 +42,7 @@ export function BillOfficialSources({ bill, session }: Props) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium underline underline-offset-2"
             >
-              この議案の公式資料（PDF）
+              議案等審議結果（会派別賛否・PDF）
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </li>

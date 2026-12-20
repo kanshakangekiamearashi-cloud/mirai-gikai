@@ -1,6 +1,11 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { KenNav, PrototypeBadge, SourceList } from "@/components/hiroshima-ken";
+import {
+  KenNav,
+  PrototypeBadge,
+  SourceList,
+  kenMetadata,
+} from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import {
   formatDate,
@@ -17,6 +22,12 @@ import { routes } from "@/lib/routes";
  * 会期ごとに分けて表示する（初期表示は直近の定例会）。
  * 検索結果からのリンクは ?session=<会期キー>#<項目slug> で該当会期を開く。
  */
+export const metadata = kenMetadata(
+  "代表質問・一般質問",
+  "令和8年2月・6月・9月定例会の代表質問・一般質問226項目と、県の答えの要旨（出典区分つき）です。",
+  "/questions",
+);
+
 export default async function QuestionsPage({
   searchParams,
 }: {
@@ -27,6 +38,8 @@ export default async function QuestionsPage({
   const current =
     ordered.find((s) => s.key === sessionKey) ?? ordered[0];
   const list = questionsOfSession(current.key);
+  const invalidSession =
+    sessionKey !== undefined && !ordered.some((s) => s.key === sessionKey);
 
   return (
     <Container className="pb-16 pt-28 md:pt-16">
@@ -38,6 +51,14 @@ export default async function QuestionsPage({
         令和8年2月・6月・9月の3定例会で、全{questionItems.length}
         項目を収録しています。答弁要旨には出典区分を付けています。「本会議録画の字幕由来」は正式会議録ではありません。正式会議録は3定例会とも公開されており、各項目の出典リンクから「議事録の閲覧と検索」で確認できます（要旨は出典区分のとおりの根拠のままです）。9月の75項目は県議会だより第85号掲載項目数です（通告ベースでは100項目）。
       </p>
+      <p className="mt-3 max-w-2xl text-base leading-[1.75]">
+        項目名は県議会だよりの掲載名で、並びはだよりの掲載順です（発言順ではありません）。答弁者が示されていない項目は、出典資料で確認できていないものです。
+      </p>
+      {invalidSession ? (
+        <p className="mt-3 max-w-2xl text-base font-bold leading-[1.75]" role="status">
+          指定された定例会は収録していないため、直近の定例会を表示しています。
+        </p>
+      ) : null}
       <KenNav current="questions" />
 
       {/* 会期の切り替え（1会期分だけ描画してページを軽くする） */}
@@ -69,9 +90,7 @@ export default async function QuestionsPage({
       </nav>
 
       <section className="mt-10">
-        <h2 className="text-2xl font-bold">
-          {current.name}（{list.length}項目）
-        </h2>
+        <h2 className="text-2xl font-bold">質問項目（{list.length}項目）</h2>
         <p className="mt-2 text-base leading-[1.75]">{current.basis}</p>
         <div className="mt-6 grid gap-4">
           {list.map((q) => (

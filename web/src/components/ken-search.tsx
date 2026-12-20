@@ -19,7 +19,12 @@ const kindLabel: Record<SearchEntry["kind"], string> = {
 };
 
 function normalize(s: string): string {
-  return s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  // カタカナ→ひらがなに寄せて「カキ」「かき」の表記ゆれを吸収する
+  return s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/\s+/g, "");
 }
 
 function snippet(text: string, terms: string[]): string {

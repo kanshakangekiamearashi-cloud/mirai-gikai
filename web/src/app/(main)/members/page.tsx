@@ -1,4 +1,4 @@
-import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import { KenNav, PrototypeBadge, kenMetadata } from "@/components/hiroshima-ken";
 import { KenMembers, type MemberCard } from "@/components/ken-members";
 import { Container } from "@/components/layouts/container";
 import {
@@ -21,6 +21,12 @@ const sessionLabel: Record<string, string> = {
   jun: "6月定例会",
   sep: "9月定例会",
 };
+
+export const metadata = kenMetadata(
+  "議員名簿",
+  "広島県議会議員63人の会派・選挙区・常任委員会・特別委員会・期数・質問実績と、公式プロフィールへのリンクです。",
+  "/members",
+);
 
 export default function MembersPage() {
   const sorted = [...members].sort((a, b) => a.sort_order - b.sort_order);
@@ -87,7 +93,7 @@ export default function MembersPage() {
       <h1 className="mt-6 text-3xl font-bold leading-snug">議員名簿</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
         広島県議会議員{members.length}
-        人（定数64・欠員1）です。名簿は2026年6月30日時点、会派代表者は2026年7月1日時点、常任委員会は2026年7月2日就任の公式名簿によります。ふりがな・期数・特別委員会・公式プロフィールは、公式資料で確認できた分だけを載せています（未取得の議員はその旨を表示しています）。顔写真は転載せず、公式プロフィールへのリンクで案内します。
+        人（定数64・欠員1）です。選挙区・会派は公式議員名簿（2026年11月4日掲載、2026年12月21日最終確認）、会派代表者は2026年7月1日時点、常任委員会は2026年7月2日就任の公式名簿によります。ふりがな・期数・特別委員会・公式プロフィールは、63人全員分を公式プロフィールで確認して載せています。質問実績は収録した令和8年2月・6月・9月定例会の分です。顔写真は転載せず、公式プロフィールへのリンクで案内します。
       </p>
       <KenNav current="members" />
 
@@ -117,7 +123,11 @@ export default function MembersPage() {
                 className="rounded-2xl border border-primary/15 bg-white px-4 py-3 shadow-[0_2px_10px_rgba(11,60,93,0.08)]"
               >
                 <span className="font-bold">{f.name}</span>
-                {full && full !== f.name ? `（${full}）` : ""}：{f.member_count}
+                {full &&
+                full.replace(/[、。]/g, "") !== f.name.replace(/[、。]/g, "")
+                  ? `（${full}）`
+                  : ""}
+                ：{f.member_count}
                 人
                 {representative?.role_title
                   ? `／${representative.role_title}：${representative.name}`

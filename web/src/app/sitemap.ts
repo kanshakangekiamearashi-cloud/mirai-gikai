@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { bills, sessions } from "@/lib/data/hiroshima-ken";
+import { billFields, bills, sessions } from "@/lib/data/hiroshima-ken";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 
@@ -19,6 +19,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}${routes.members()}`, priority: 0.7 },
     { url: `${baseUrl}${routes.committees()}`, priority: 0.7 },
     { url: `${baseUrl}${routes.sources()}`, priority: 0.6 },
+    { url: `${baseUrl}${routes.search()}`, priority: 0.6 },
+    ...billFields.map((f) => ({
+      url: `${baseUrl}${routes.fieldBills(f.key)}`,
+      priority: 0.6,
+    })),
     { url: `${baseUrl}/faq`, priority: 0.5 },
     { url: `${baseUrl}/terms`, priority: 0.5 },
     { url: `${baseUrl}/privacy`, priority: 0.5 },

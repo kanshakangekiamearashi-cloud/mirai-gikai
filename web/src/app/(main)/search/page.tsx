@@ -1,4 +1,4 @@
-import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import { KenNav, PrototypeBadge, kenMetadata } from "@/components/hiroshima-ken";
 import { KenSearch } from "@/components/ken-search";
 import { Container } from "@/components/layouts/container";
 
@@ -6,6 +6,12 @@ import { Container } from "@/components/layouts/container";
  * 統合検索。インデックスは /api/search-index の静的JSONを
  * 検索入力時に取得する（ページHTMLに全件を埋め込まない）。
  */
+export const metadata = kenMetadata(
+  "検索",
+  "令和8年2月・6月・9月定例会の議案122件、代表・一般質問226項目、議員63人から探せる検索です。",
+  "/search",
+);
+
 export default function SearchPage() {
   return (
     <Container className="pb-16 pt-28 md:pt-6">
