@@ -16,6 +16,7 @@ export function PrototypeBadge() {
 export function KenNav() {
   const links = [
     { href: routes.home(), label: "トップ" },
+    { href: routes.search(), label: "🔍 検索" },
     { href: routes.sessionBills("reiwa8-9"), label: "9月定例会の案件" },
     { href: routes.sessionBills("reiwa8-6"), label: "6月定例会の案件" },
     { href: routes.sessionBills("reiwa8-2"), label: "2月定例会の案件" },

@@ -63,6 +63,26 @@ export default function Home() {
         、ライセンス：CC BY-SA 3.0
       </p>
       <KenNav />
+      <form action={routes.search()} method="get" role="search" className="mt-6">
+        <label htmlFor="top-search-input" className="text-base font-bold">
+          案件・質問・議員を検索
+        </label>
+        <div className="mt-2 flex gap-2">
+          <input
+            id="top-search-input"
+            name="q"
+            type="search"
+            placeholder="例：予算、窪田、港湾"
+            className="min-h-12 w-full rounded-full border border-primary bg-white px-5 text-base leading-[1.7]"
+          />
+          <button
+            type="submit"
+            className="min-h-12 shrink-0 rounded-full bg-primary px-5 text-base font-bold text-primary-foreground"
+          >
+            探す
+          </button>
+        </div>
+      </form>
 
       <section className="mt-14">
         <h2 className="text-2xl font-bold">本日は</h2>
