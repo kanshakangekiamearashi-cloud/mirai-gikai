@@ -51,14 +51,14 @@ export const metadata: Metadata = {
     description: siteConfig.siteDescription,
     images: [ogImage.url],
   },
-  // 試作版のため検索エンジンに載せない。googleBot 側も明示的に
-  // index/follow を切る（true のままだと Google にだけ許可になる）。
+  // 試作表示は残すが、Claude等のクローラが読めるよう索引拒否の札だけ外す
+  // （ユーザー指示「札だけ外す」。本公開ではない）。
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
     googleBot: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
   },
 };
