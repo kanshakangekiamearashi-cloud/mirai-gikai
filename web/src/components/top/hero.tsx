@@ -29,7 +29,7 @@ export function Hero() {
         </Container>
       </div>
 
-      <p className="absolute bottom-2 right-3 text-[10px] text-black/70">
+      <p className="absolute bottom-1 right-2 text-[9px] text-black/50">
         写真: Wikimedia Commons「File:厳島神社その2満潮 - panoramio.jpg」CC
         BY-SA 3.0
       </p>

@@ -107,7 +107,7 @@ function FooterPolicies() {
  */
 function FooterDisclaimer() {
   return (
-    <div className="mt-1 mb-3 flex flex-col gap-1 text-center text-sm text-slate-500">
+    <div className="mt-1 mb-3 flex flex-col gap-1 text-center text-[11px] text-slate-500">
       <p>運営：まつき</p>
       <p>このサービスは政党チームみらいが運営しているものではありません</p>
       {siteConfig.operator.disclosure && (

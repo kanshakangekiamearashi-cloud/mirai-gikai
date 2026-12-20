@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { buildKenDigest } from "@/lib/data/hiroshima-ken-digest";
 
 /**
- * 「収録データから探す案内」API。
+ * AIチャットAPI（広島市版と同じチャットUIから呼ばれる）。
  *
  * - 文脈はseed JSONから作るダイジェストのみ（検索グラウンディングなし）。
  * - 鍵は環境変数 GOOGLE_GENERATIVE_AI_API_KEY（Cloudflare Workerシークレット）。
@@ -39,7 +39,7 @@ function rateLimited(ip: string): boolean {
   return false;
 }
 
-const SYSTEM_PROMPT = `あなたは「みらい議会＠広島県」の「収録データから探す案内」です。AIアシスタントとは名乗らないでください。
+const SYSTEM_PROMPT = `あなたは「みらい議会＠広島県」のAIチャットです。
 
 役割は、以下に渡す収録データ（令和8年2月・6月・9月定例会の案件122件、代表・一般質問226項目、議員63人、委員会）の中から、利用者の質問に関係する内容を探して、やさしい言葉で案内することだけです。
 
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "収録データから探す案内は準備中です" },
+      { error: "AIチャットは準備中です" },
       { status: 503 }
     );
   }
@@ -78,27 +78,58 @@ export async function POST(request: Request) {
 
   let message = "";
   let history: ChatTurn[] = [];
+  let uiFormat = false;
   try {
     const body = (await request.json()) as {
       message?: unknown;
       history?: unknown;
+      messages?: unknown;
     };
-    message = typeof body.message === "string" ? body.message.trim() : "";
-    if (Array.isArray(body.history)) {
-      history = body.history
-        .filter(
-          (t): t is ChatTurn =>
-            typeof t === "object" &&
-            t !== null &&
-            ((t as ChatTurn).role === "user" ||
-              (t as ChatTurn).role === "assistant") &&
-            typeof (t as ChatTurn).content === "string"
-        )
-        .slice(-MAX_HISTORY_TURNS)
-        .map((t) => ({
-          role: t.role,
-          content: t.content.slice(0, 1000),
-        }));
+    if (Array.isArray(body.messages)) {
+      // 広島市版チャットUI（useChat）の形式: messages[].parts[].text
+      uiFormat = true;
+      const turns: ChatTurn[] = [];
+      for (const m of body.messages as Array<Record<string, unknown>>) {
+        const role = m.role === "assistant" ? "assistant" : "user";
+        const parts = Array.isArray(m.parts) ? m.parts : [];
+        const text = parts
+          .map((pt) =>
+            typeof pt === "object" && pt !== null &&
+            (pt as Record<string, unknown>).type === "text"
+              ? String((pt as Record<string, unknown>).text ?? "")
+              : ""
+          )
+          .join("")
+          .trim();
+        if (text) turns.push({ role, content: text.slice(0, 1000) });
+        const meta = m.metadata as Record<string, unknown> | undefined;
+        const bill = meta?.billContext as Record<string, unknown> | undefined;
+        if (role === "user" && bill?.name && turns.length > 0) {
+          turns[turns.length - 1].content +=
+            `（対象の議案: ${String(bill.name)}）`;
+        }
+      }
+      const lastUser = [...turns].reverse().find((t) => t.role === "user");
+      message = lastUser?.content.trim() ?? "";
+      history = turns.slice(0, -1).slice(-MAX_HISTORY_TURNS);
+    } else {
+      message = typeof body.message === "string" ? body.message.trim() : "";
+      if (Array.isArray(body.history)) {
+        history = body.history
+          .filter(
+            (t): t is ChatTurn =>
+              typeof t === "object" &&
+              t !== null &&
+              ((t as ChatTurn).role === "user" ||
+                (t as ChatTurn).role === "assistant") &&
+              typeof (t as ChatTurn).content === "string"
+          )
+          .slice(-MAX_HISTORY_TURNS)
+          .map((t) => ({
+            role: t.role,
+            content: t.content.slice(0, 1000),
+          }));
+      }
     }
   } catch {
     return NextResponse.json({ error: "入力を読み取れませんでした" }, { status: 400 });
@@ -176,6 +207,25 @@ export async function POST(request: Request) {
       { error: "答えを作れませんでした。質問を変えてお試しください" },
       { status: 502 }
     );
+  }
+  if (uiFormat) {
+    const id = Math.random().toString(36).substring(2, 10);
+    const chunks = [
+      `data: {"type":"start","messageId":"${id}"}\n\n`,
+      `data: {"type":"text-start","id":"text-1"}\n\n`,
+      `data: ${JSON.stringify({ type: "text-delta", id: "text-1", delta: reply })}\n\n`,
+      `data: {"type":"text-end","id":"text-1"}\n\n`,
+      `data: {"type":"finish"}\n\n`,
+      `data: [DONE]\n\n`,
+    ].join("");
+    return new Response(chunks, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        "x-vercel-ai-ui-message-stream": "v1",
+      },
+    });
   }
   return NextResponse.json({ reply });
 }

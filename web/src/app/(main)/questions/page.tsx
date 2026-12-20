@@ -11,7 +11,7 @@ import {
 
 export default function QuestionsPage() {
   return (
-    <Container className="py-16">
+    <Container className="pb-16 pt-28 md:pt-16">
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">
         代表質問・一般質問

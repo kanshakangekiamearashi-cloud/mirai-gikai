@@ -62,7 +62,7 @@ function buildEntries(): SearchEntry[] {
 
 export default function SearchPage() {
   return (
-    <Container className="pb-16 pt-6">
+    <Container className="pb-16 pt-28 md:pt-6">
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">検索</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">

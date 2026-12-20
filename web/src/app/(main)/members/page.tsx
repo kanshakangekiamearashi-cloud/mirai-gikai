@@ -1,11 +1,12 @@
 import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import { factions, members } from "@/lib/data/hiroshima-ken";
+import { ManualRuby } from "@/lib/rubyful/manual-ruby";
 
 export default function MembersPage() {
   const sorted = [...members].sort((a, b) => a.sort_order - b.sort_order);
   return (
-    <Container className="py-16">
+    <Container className="pb-16 pt-28 md:pt-16">
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">議員名簿</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
@@ -37,12 +38,13 @@ export default function MembersPage() {
           {sorted.map((m) => (
             <li key={m.name} className="rounded-2xl border bg-white p-4">
               <p className="text-lg font-bold leading-[1.6]">
-                {m.name}
                 {m.name_kana ? (
-                  <span className="ml-2 text-sm font-normal">
-                    （{m.name_kana}）
-                  </span>
-                ) : null}
+                  <ManualRuby ruby={m.name_kana.replaceAll(" ", "")}>
+                    {m.name}
+                  </ManualRuby>
+                ) : (
+                  m.name
+                )}
                 {m.role_title ? (
                   <span className="ml-2 text-sm font-bold text-primary-accent">
                     {m.role_title}

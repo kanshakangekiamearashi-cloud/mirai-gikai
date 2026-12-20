@@ -24,7 +24,7 @@ export default async function FieldBillsPage({
   if (!field) notFound();
   const list = billsOfField(key);
   return (
-    <Container className="py-16">
+    <Container className="pb-16 pt-28 md:pt-16">
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">
         {field.label}の議案

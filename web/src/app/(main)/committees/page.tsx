@@ -5,7 +5,7 @@ import { committeeMembers, committees } from "@/lib/data/hiroshima-ken";
 export default function CommitteesPage() {
   const sorted = [...committees].sort((a, b) => a.sort_order - b.sort_order);
   return (
-    <Container className="py-16">
+    <Container className="pb-16 pt-28 md:pt-16">
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">委員会</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">

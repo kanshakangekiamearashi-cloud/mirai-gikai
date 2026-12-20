@@ -6,7 +6,7 @@ import { routes } from "@/lib/routes";
 /** 試作表示（本公開まで維持） */
 export function PrototypeBadge() {
   return (
-    <p className="inline-block rounded-full bg-primary px-4 py-1 text-sm font-bold text-primary-foreground">
+    <p className="text-xs text-slate-500">
       試作版（検証中・本公開前）
     </p>
   );
@@ -27,12 +27,12 @@ export function KenNav() {
   ];
   return (
     <nav aria-label="県版の主要ページ" className="mt-8">
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1">
         {links.map((l) => (
           <li key={l.href}>
             <Link
               href={l.href}
-              className="flex min-h-11 items-center rounded-full border border-primary px-4 text-base font-bold text-primary"
+              className="flex min-h-11 items-center px-2 text-sm text-slate-600 underline underline-offset-4"
             >
               {l.label}
             </Link>
