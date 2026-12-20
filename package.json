@@ -2,6 +2,7 @@
   "name": "@mirai-gikai/root",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "db:types:gen": "node scripts/gen-supabase-types.mjs",
     "db:migrate": "npx supabase migration up --include-all && pnpm run db:types:gen",
