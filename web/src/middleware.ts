@@ -1,17 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
-import {
-  DIFFICULTY_COOKIE_NAME,
-  DIFFICULTY_COOKIE_OPTIONS,
-  type DifficultyLevelEnum,
-  VALID_DIFFICULTY_LEVELS,
-} from "./features/bill-difficulty/shared/types";
+import type { DifficultyLevelEnum } from "./features/bill-difficulty/shared/types";
+import { VALID_DIFFICULTY_LEVELS } from "./features/bill-difficulty/shared/types";
 import {
   createUnauthorizedResponse,
   getBasicAuthConfig,
   isPageSpeedInsights,
   validateBasicAuth,
 } from "./lib/basic-auth";
-import { updateSupabaseSession } from "./lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
   // /dev routes: 本番では404、開発ではauthスキップ
@@ -22,11 +17,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Supabaseセッションをリフレッシュ（トークン期限切れ時に自動更新）
-  const response = await updateSupabaseSession(request);
-
-  // URLパラメータからdifficulty Cookieをセット
-  _applyDifficultyCookie(request, response);
+  const response = NextResponse.next();
 
   const authConfig = getBasicAuthConfig();
 
@@ -59,25 +50,6 @@ export function isValidDifficultyLevel(
 ): value is DifficultyLevelEnum {
   if (!value) return false;
   return VALID_DIFFICULTY_LEVELS.includes(value as DifficultyLevelEnum);
-}
-
-/**
- * URLパラメータからdifficultyを取得し、レスポンスのCookieにセット
- */
-function _applyDifficultyCookie(
-  request: NextRequest,
-  response: NextResponse
-): void {
-  const { searchParams } = new URL(request.url);
-  const difficulty = searchParams.get("difficulty");
-
-  if (isValidDifficultyLevel(difficulty)) {
-    response.cookies.set(
-      DIFFICULTY_COOKIE_NAME,
-      difficulty,
-      DIFFICULTY_COOKIE_OPTIONS
-    );
-  }
 }
 
 export function isHtmlAcceptHeader(accept: string): boolean {

@@ -31,9 +31,6 @@ export const metadata: Metadata = {
   title: siteConfig.siteName,
   description: siteConfig.siteDescription,
   keywords: [...siteConfig.keywords],
-  verification: {
-    google: "x85h4idtHSpPvhEWX1l0JKNhQGQ7pvfupDTBCukfdas",
-  },
   icons: {
     icon: isDev
       ? "/icons/pwa/icon_dev_192_v3.png"
@@ -54,8 +51,8 @@ export const metadata: Metadata = {
     images: [ogImage.url],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
     googleBot: {
       index: true,
       follow: true,
@@ -70,7 +67,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   /** globals.css の --primary と揃えること（FORK_GUIDELINES 4. カラーテーマの変更） */
-  themeColor: "#175c3a",
+  themeColor: "#0b3c5d",
 };
 
 export default function RootLayout({

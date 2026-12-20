@@ -16,11 +16,11 @@
  */
 export const brandColors = {
   /** globals.css の --primary と一致させる */
-  primary: "#175c3a",
+  primary: "#0b3c5d",
   /** globals.css の --primary-accent と一致させる */
-  primaryAccent: "#0d4028",
+  primaryAccent: "#b73318",
   /** globals.css の --color-mirai-gradient-start と一致させる */
-  gradientStart: "#d9a441",
+  gradientStart: "#c9a227",
   /** globals.css の --color-mirai-gradient-end と一致させる */
   gradientEnd: "#f6e3ae",
 } as const;

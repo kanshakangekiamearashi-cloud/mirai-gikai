@@ -1,107 +1,70 @@
+import Link from "next/link";
 import { Container } from "@/components/layouts/container";
-import { About } from "@/components/top/about";
+import {
+  prototypeBill,
+  prototypeQuestion,
+  prototypeSession,
+} from "@/lib/data/prototype-sample";
+import { routes } from "@/lib/routes";
 
-import { Hero } from "@/components/top/hero";
-import { TeamMirai } from "@/components/top/team-mirai";
-import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
-import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
-import { BillsByTagSection } from "@/features/bills/server/components/bills-by-tag-section";
-import { FeaturedBillSection } from "@/features/bills/server/components/featured-bill-section";
-import { PreviousSessionSection } from "@/features/bills/server/components/previous-session-section";
-import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
-import type { BillWithContent } from "@/features/bills/shared/types";
-import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
-import { siteConfig } from "@/config/site.config";
-import { PastSessionsSection } from "@/features/council-sessions/server/components/past-sessions-section";
-import { getCurrentCouncilSession } from "@/features/council-sessions/server/loaders/get-current-council-session";
-import { getSessionsWithBillCounts } from "@/features/council-sessions/server/loaders/get-sessions-with-bill-counts";
-import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
-import { getJapanTime } from "@/lib/utils/date";
-
-export default async function Home() {
-  const { billsByTag, featuredBills, previousSessionData, activeSessionSlug } =
-    await loadHomeData();
-  const sessionsWithCounts = await getSessionsWithBillCounts().catch(() => []);
-
-  // ゆくゆくタグ機能がマージされたらBFFに統合する
-  const [currentSession, currentDifficulty] = await Promise.all([
-    getCurrentCouncilSession(getJapanTime()),
-    getDifficultyLevel(),
-  ]);
-
-  const featuredBillIds = new Set(featuredBills.map((b) => b.id));
-
-  const toBillChatContext = (bill: BillWithContent) => {
-    return {
-      name: `${bill.bill_content?.title}（${bill.name}）`,
-      summary: bill.bill_content?.summary,
-      tags: bill.tags?.map((tag) => tag.label) || [],
-      isFeatured: featuredBills.some((b) => b.id === bill.id),
-    };
-  };
-
+export default function Home() {
   return (
-    <>
-      <Hero />
+    <Container className="py-24">
+      <p className="inline-block rounded-full bg-primary px-4 py-1 text-sm font-bold text-primary-foreground">
+        試作版（Cloudflare移行の検証中）
+      </p>
+      <h1 className="mt-6 text-3xl font-bold leading-snug md:text-4xl">
+        いま広島県議会で議論されていること
+        <br />
+        やさしい言葉で説明します
+      </h1>
+      <p className="mt-4 max-w-2xl text-base leading-relaxed">
+        これは土台の試作です。{prototypeSession.name}（
+        {prototypeSession.periodStart}〜{prototypeSession.periodEnd}
+        ）の見本として、議案1件と代表質問1件だけを収録しています。全データの移行は試作の判定後に行います。
+      </p>
 
-      {/* 本日の定例会セクション */}
-      <CurrentCouncilSession session={currentSession} />
+      <section className="mt-12">
+        <h2 className="text-2xl font-bold">議案の見本</h2>
+        <Link
+          href={routes.billDetail(prototypeBill.id)}
+          className="mt-4 block rounded-2xl border border-primary-accent bg-white p-6 shadow-sm"
+        >
+          <p className="text-sm font-bold text-primary-accent">
+            {prototypeBill.billNumber}・{prototypeBill.decisionResult}（賛成
+            {prototypeBill.vote.for}／反対{prototypeBill.vote.against}／投票総数
+            {prototypeBill.vote.totalVoting}）
+          </p>
+          <p className="mt-2 text-xl font-bold">{prototypeBill.plainTitle}</p>
+          <p className="mt-2 line-clamp-3 leading-relaxed">
+            {prototypeBill.summary}
+          </p>
+        </Link>
+      </section>
 
-      {/* 議案一覧セクション */}
-      <Container className="">
-        <div className="py-10">
-          <main className="flex flex-col gap-16">
-            {/* 注目の議案セクション */}
-            <FeaturedBillSection bills={featuredBills} />
+      <section className="mt-12">
+        <h2 className="text-2xl font-bold">代表質問・一般質問の見本</h2>
+        <Link
+          href={routes.questions()}
+          className="mt-4 block rounded-2xl border border-primary-accent bg-white p-6 shadow-sm"
+        >
+          <p className="text-sm font-bold text-primary-accent">
+            {prototypeQuestion.category}・{prototypeQuestion.questioner}議員（
+            {prototypeQuestion.faction}）
+          </p>
+          <p className="mt-2 text-xl font-bold">
+            {prototypeQuestion.officialItemName}
+          </p>
+          <p className="mt-2 line-clamp-3 leading-relaxed">
+            {prototypeQuestion.questionSummary}
+          </p>
+        </Link>
+      </section>
 
-            {/* タグ別議案一覧セクション */}
-            <BillsByTagSection
-              billsByTag={billsByTag}
-              featuredBillIds={featuredBillIds}
-              sessionSlug={activeSessionSlug}
-            />
-          </main>
-        </div>
-      </Container>
-      {/* 前回の定例会セクション（Archive） */}
-      {previousSessionData && (
-        <div className="bg-mirai-surface-muted py-10">
-          <Container>
-            <PreviousSessionSection
-              session={previousSessionData.session}
-              bills={previousSessionData.bills}
-              totalBillCount={previousSessionData.totalBillCount}
-            />
-          </Container>
-        </div>
-      )}
-
-      {/* 過去の会期一覧 */}
-      <Container className="py-10">
-        <PastSessionsSection sessions={sessionsWithCounts} />
-      </Container>
-
-      <Container>
-        {/* このサービスについて セクション */}
-        <About />
-
-        {/* チームみらいについて セクション */}
-        <TeamMirai />
-
-        {/* 免責事項 */}
-        <BillDisclaimer />
-      </Container>
-
-      {/* チャット機能 */}
-      {siteConfig.features.aiChat && (
-        <HomeChatClient
-          currentDifficulty={currentDifficulty}
-          bills={billsByTag
-            .flatMap((x) => x.bills)
-            .concat(featuredBills)
-            .map(toBillChatContext)}
-        />
-      )}
-    </>
+      <p className="mt-12 text-sm leading-relaxed">
+        AIチャットは準備中です。出典は広島県公式サイトのみで、確認日は
+        {prototypeSession.checkedAt}です。運営：まつき
+      </p>
+    </Container>
   );
 }

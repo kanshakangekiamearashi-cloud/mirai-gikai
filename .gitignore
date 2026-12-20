@@ -16,3 +16,5 @@ tmp_*
 
 # local claude permissions
 .claude/settings.local.json
+.open-next
+.wrangler

@@ -1,52 +1,38 @@
-import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
-import { siteConfig } from "@/config/site.config";
-import { getBillsByCouncilSession } from "@/features/bills/server/loaders/get-bills-by-council-session";
-import { getComingSoonBillsBySession } from "@/features/bills/server/loaders/get-coming-soon-bills-by-session";
-import { CouncilSessionBillList } from "@/features/council-sessions/client/components/council-session-bill-list";
-import { getCouncilSessionBySlug } from "@/features/council-sessions/server/loaders/get-council-session-by-slug";
+import { prototypeBill, prototypeSession } from "@/lib/data/prototype-sample";
+import { routes } from "@/lib/routes";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
-  const session = await getCouncilSessionBySlug(slug);
-
-  if (!session) {
-    return { title: "定例会が見つかりません" };
-  }
-
-  return {
-    title: `${session.name}の議案一覧 | ${siteConfig.siteName}`,
-    description: `${session.name}（${session.start_date}〜${session.end_date}）に上程された議案の一覧です。`,
-  };
+export function generateStaticParams() {
+  return [{ slug: prototypeSession.slug }];
 }
 
-export default async function SessionBillsPage({ params }: Props) {
+export const dynamicParams = false;
+
+export default async function SessionBillsPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
-  const session = await getCouncilSessionBySlug(slug);
-
-  if (!session) {
-    notFound();
-  }
-
-  const [bills, comingSoonBills] = await Promise.all([
-    getBillsByCouncilSession(session.id),
-    getComingSoonBillsBySession(session.id),
-  ]);
-
+  if (slug !== prototypeSession.slug) notFound();
   return (
-    <Container className="py-8">
-      <Suspense>
-        <CouncilSessionBillList
-          session={session}
-          bills={bills}
-          comingSoonBills={comingSoonBills}
-        />
-      </Suspense>
+    <Container className="py-24">
+      <p className="text-sm font-bold text-primary-accent">試作版</p>
+      <h1 className="mt-3 text-3xl font-bold">{prototypeSession.name}の議案一覧</h1>
+      <p className="mt-3 leading-relaxed">
+        試作のため議案1件だけを収録しています。
+      </p>
+      <Link
+        href={routes.billDetail(prototypeBill.id)}
+        className="mt-6 block rounded-2xl border bg-white p-6 shadow-sm"
+      >
+        <p className="text-sm font-bold text-primary-accent">
+          {prototypeBill.billNumber}・{prototypeBill.decisionResult}
+        </p>
+        <p className="mt-2 text-xl font-bold">{prototypeBill.plainTitle}</p>
+      </Link>
     </Container>
   );
 }

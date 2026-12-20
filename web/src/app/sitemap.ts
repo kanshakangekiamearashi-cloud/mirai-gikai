@@ -1,50 +1,17 @@
 import type { MetadataRoute } from "next";
-import { getBills } from "@/features/bills/server/loaders/get-bills";
-import { findAllCouncilSessions } from "@/features/council-sessions/server/repositories/council-session-repository";
+import { prototypeBill, prototypeSession } from "@/lib/data/prototype-sample";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // 公開ドメイン（NEXT_PUBLIC_WEB_URL）を正とする。
-  // VERCEL_URL はデプロイ固有のホスト名になるため使わない。
+export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = env.webUrl.replace(/\/$/, "");
-
-  const [bills, sessions] = await Promise.all([
-    getBills(),
-    findAllCouncilSessions().catch(() => []),
-  ]);
-
-  const billUrls = bills.map((bill) => ({
-    url: `${baseUrl}${routes.billDetail(bill.id)}`,
-    lastModified: new Date(bill.updated_at),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
-
-  const sessionUrls = sessions
-    .filter((session) => session.slug != null)
-    .map((session) => ({
-      url: `${baseUrl}${routes.sessionBills(session.slug as string)}`,
-      ...(session.end_date ? { lastModified: new Date(session.end_date) } : {}),
-      changeFrequency: "weekly" as const,
-      priority: 0.9,
-    }));
-
-  const staticUrls = ["/faq", "/terms", "/privacy"].map((path) => ({
-    url: `${baseUrl}${path}`,
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
-
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 1,
-    },
-    ...sessionUrls,
-    ...billUrls,
-    ...staticUrls,
+    { url: baseUrl, priority: 1 },
+    { url: `${baseUrl}${routes.sessionBills(prototypeSession.slug)}`, priority: 0.9 },
+    { url: `${baseUrl}${routes.billDetail(prototypeBill.id)}`, priority: 0.8 },
+    { url: `${baseUrl}${routes.questions()}`, priority: 0.8 },
+    { url: `${baseUrl}/faq`, priority: 0.5 },
+    { url: `${baseUrl}/terms`, priority: 0.5 },
+    { url: `${baseUrl}/privacy`, priority: 0.5 },
   ];
 }

@@ -1,22 +1,21 @@
-import { unstable_cache } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
+import { prototypeSession } from "@/lib/data/prototype-sample";
 import type { CouncilSession } from "../../shared/types";
-import { findAllCouncilSessions } from "../repositories/council-session-repository";
 
 /**
- * 全定例会を開始日の降順で取得
+ * 県版試作では見本定例会だけを返す（DBを読まず静的生成するため）。
  */
 export async function getAllCouncilSessions(): Promise<CouncilSession[]> {
-  return _getCachedAllCouncilSessions();
+  return [
+    {
+      id: prototypeSession.slug,
+      name: prototypeSession.name,
+      slug: prototypeSession.slug,
+      council_url: "https://www.pref.hiroshima.lg.jp/site/gikai/",
+      start_date: prototypeSession.periodStart,
+      end_date: prototypeSession.periodEnd,
+      is_active: false,
+      created_at: prototypeSession.checkedAt,
+      updated_at: prototypeSession.checkedAt,
+    },
+  ];
 }
-
-const _getCachedAllCouncilSessions = unstable_cache(
-  async (): Promise<CouncilSession[]> => {
-    return findAllCouncilSessions();
-  },
-  ["all-council-sessions"],
-  {
-    revalidate: 3600, // 1 hour
-    tags: [CACHE_TAGS.COUNCIL_SESSIONS],
-  }
-);
