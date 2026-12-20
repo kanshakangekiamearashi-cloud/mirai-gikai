@@ -1,5 +1,15 @@
 import { NextResponse } from "next/server";
+import {
+  buildBillFocus,
+  buildSuggestions,
+  classifyUnanswered,
+  collectGroundingSources,
+  findBillByContext,
+  formatSourcesMarkdown,
+  isNotFoundReply,
+} from "@/lib/data/hiroshima-ken-chat";
 import { buildKenDigest } from "@/lib/data/hiroshima-ken-digest";
+import type { Bill } from "@/lib/data/hiroshima-ken";
 
 /**
  * AIチャットAPI（広島市版と同じチャットUIから呼ばれる）。
@@ -8,6 +18,16 @@ import { buildKenDigest } from "@/lib/data/hiroshima-ken-digest";
  * - 鍵は環境変数 GOOGLE_GENERATIVE_AI_API_KEY（Cloudflare Workerシークレット）。
  *   鍵が無い間は503「準備中」を返し、サイト表示は壊れない。
  * - 個人データは保存しない。利用制限はIP単位＋全体のレート制限。
+ * - 公式資料リンクはモデルに生成させず、サーバー側で根拠案件・質問に
+ *   対応する出典（seedのsources）を特定して回答末尾に付ける。
+ * - 議案詳細から開いた場合は metadata.billContext.id（seedのslug）で
+ *   対象議案を特定し、詳しい版（detail_hard）全文・賛否・出典を
+ *   優先材料として渡す。
+ * - 答えられなかった質問は、質問文・IP等の個人を特定できる情報を
+ *   残さず、分類と事前定義キーワードの件数だけを記録する
+ *   （構造化ログ＋Cache APIの日次集計、最大90日で自動削除）。
+ *   Cache APIはデータセンター内・結果整合で集計用途には不向きなため
+ *   件数は目安。厳密な集計にはD1/KV等のバインディング追加が必要。
  *   isolate内メモリだけだとCloudflareのisolate分散で実効性が無い
  *   （7回連続でも429にならなかった）ため、同一データセンター内の
  *   isolate間で共有される Cache API（caches.default）にも記録する。
@@ -155,17 +175,82 @@ const SYSTEM_PROMPT = `あなたは「みらい議会＠広島県」のAIチャ�
 - 公式の件名・結果表記は言い換えず、そのまま使う。
 - 答えは簡潔に。関係する案件は公式の議案番号（例：県第12号議案）と件名、質問は質問者名・会期を添える。
 - 収録データ中の [ken-62] のような英数字コードは内部の識別子であり、回答には絶対に出さない。「案件番号：ken-62」のような書き方もしない。
+- URLやリンクは書かない。公式資料へのリンクはサーバーが回答の末尾に付ける。
 - 政治的な評価や賛否の推奨はしない。事実の案内に徹する。`;
 
-/** モデルが内部スラッグを出してしまった場合の後処理（プロンプト指示の保険） */
+/**
+ * モデルが内部スラッグやURLを出してしまった場合の後処理（保険）。
+ * 公式資料リンクはサーバー側で根拠を特定して付けるため、
+ * モデル生成のURLは残さない（捏造リンク防止）。
+ */
 function stripInternalSlugs(text: string): string {
   return text
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, "")
     .replace(/案件番号\s*[:：]\s*ken-\d+/g, "")
     .replace(/[（(\[]\s*ken-\d+\s*[）)\]]/g, "")
     .replace(/\bken-\d+\b/g, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+/**
+ * 答えられなかった質問の記録。質問文・IP・セッションID等、
+ * 個人を特定できる情報は一切残さない。残すのは日付（JST）・分類・
+ * 事前定義キーワードと件数だけ。
+ * - 構造化ログ: Cloudflare Workers Logs（observability有効）で確認できる。
+ * - Cache API日次集計: 最大90日保持で自動削除。ただしデータセンター内・
+ *   結果整合・競合で件数は目安であり、外部から読み出す口は無い
+ *   （将来の集計基盤移行時の下地。本公開時にD1等を検討）。
+ */
+async function recordUnanswered(
+  origin: string,
+  question: string
+): Promise<void> {
+  const { category, keywords } = classifyUnanswered(question);
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tokyo",
+  }).format(new Date());
+  console.log(
+    JSON.stringify({ event: "chat-unanswered", date, category, keywords })
+  );
+  const cache = getSharedCache();
+  if (!cache) return;
+  try {
+    const key = new Request(
+      `${origin}/__chat-unanswered/${date}/${encodeURIComponent(category)}`
+    );
+    let count = 0;
+    const keywordCounts: Record<string, number> = {};
+    const cached = await cache.match(key);
+    if (cached) {
+      const data = (await cached.json()) as {
+        count?: unknown;
+        keywords?: Record<string, unknown>;
+      };
+      if (typeof data.count === "number") count = data.count;
+      for (const [k, v] of Object.entries(data.keywords ?? {})) {
+        if (typeof v === "number") keywordCounts[k] = v;
+      }
+    }
+    for (const k of keywords) keywordCounts[k] = (keywordCounts[k] ?? 0) + 1;
+    await cache.put(
+      key,
+      new Response(
+        JSON.stringify({ date, category, count: count + 1, keywords: keywordCounts }),
+        {
+          headers: {
+            "Content-Type": "application/json",
+            // 最大90日で自動削除（保持期間の上限）
+            "Cache-Control": "public, max-age=7776000",
+          },
+        }
+      )
+    );
+  } catch {
+    // 記録できなくても回答は返す
+  }
 }
 
 function clipInput(text: string): string {
@@ -209,6 +294,8 @@ export async function POST(request: Request) {
   let message = "";
   let history: ChatTurn[] = [];
   let uiFormat = false;
+  // 議案詳細から開いた場合の対象議案（seedで特定できたものだけ使う）
+  let billContext: Bill | undefined;
   try {
     const rawBody = await request.text();
     if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
@@ -221,12 +308,15 @@ export async function POST(request: Request) {
       message?: unknown;
       history?: unknown;
       messages?: unknown;
+      billId?: unknown;
+      billContext?: unknown;
     };
     if (Array.isArray(body.messages)) {
       // 広島市版チャットUI（useChat）の形式: messages[].parts[].text
       uiFormat = true;
       const turns: ChatTurn[] = [];
       let lastBillName = "";
+      let lastBillId: unknown;
       // 履歴件数上限: 古い方から捨てて直近だけ処理する
       const recentMessages = (
         body.messages as Array<Record<string, unknown>>
@@ -247,9 +337,12 @@ export async function POST(request: Request) {
         if (text) {
           turns.push({ role, content: text.slice(0, MAX_TURN_CHARS) });
         }
-        // metadataは議案名だけ受け付け、長さも制限する（他は無視）
+        // metadataは議案IDと議案名だけ受け付け、長さも制限する（他は無視）
         const meta = m.metadata as Record<string, unknown> | undefined;
         const bill = meta?.billContext as Record<string, unknown> | undefined;
+        if (role === "user" && typeof bill?.id === "string") {
+          lastBillId = bill.id.slice(0, 64);
+        }
         if (role === "user" && typeof bill?.name === "string") {
           lastBillName = bill.name
             // biome-ignore lint/suspicious/noControlCharactersInRegex: metadataの制御文字除去が目的
@@ -258,9 +351,14 @@ export async function POST(request: Request) {
             .trim();
         }
       }
+      billContext = findBillByContext(lastBillId, lastBillName);
       const lastUserIndex = turns.map((t) => t.role).lastIndexOf("user");
-      if (lastUserIndex >= 0 && lastBillName) {
-        turns[lastUserIndex].content += `（対象の議案: ${lastBillName}）`;
+      if (lastUserIndex >= 0 && (billContext || lastBillName)) {
+        // 対象議案名はseed側の正式表記を優先（クライアント入力を信用しない）
+        const label = billContext
+          ? `${billContext.bill_number}「${billContext.name}」`
+          : lastBillName;
+        turns[lastUserIndex].content += `（対象の議案: ${label}）`;
       }
       message = lastUserIndex >= 0 ? turns[lastUserIndex].content : "";
       history = turns
@@ -268,6 +366,16 @@ export async function POST(request: Request) {
         .slice(-MAX_HISTORY_TURNS);
     } else {
       message = typeof body.message === "string" ? body.message : "";
+      const simpleBill = body.billContext as
+        | Record<string, unknown>
+        | undefined;
+      billContext = findBillByContext(
+        typeof body.billId === "string" ? body.billId.slice(0, 64) : simpleBill?.id,
+        simpleBill?.name
+      );
+      if (billContext && message) {
+        message += `（対象の議案: ${billContext.bill_number}「${billContext.name}」）`;
+      }
       if (Array.isArray(body.history)) {
         history = body.history
           .slice(-MAX_MESSAGES)
@@ -326,7 +434,11 @@ export async function POST(request: Request) {
           systemInstruction: {
             parts: [
               {
-                text: `${SYSTEM_PROMPT}\n\n--- 収録データ ---\n${buildKenDigest()}`,
+                text: `${SYSTEM_PROMPT}${
+                  billContext
+                    ? `\n\n--- 対象の議案（優先材料） ---\n${buildBillFocus(billContext)}`
+                    : ""
+                }\n\n--- 収録データ ---\n${buildKenDigest()}`,
               },
             ],
           },
@@ -388,13 +500,37 @@ export async function POST(request: Request) {
       { status: 502 }
     );
   }
+
+  // 根拠になった公式資料をサーバー側で特定して回答末尾に付ける
+  // （モデルにURLを生成させない）。次に聞けることも文脈から生成する。
+  const sources = collectGroundingSources({
+    reply,
+    question: message,
+    billContext,
+  });
+  const suggestions = buildSuggestions({ question: message, reply, billContext });
+  const replyWithSources = reply + formatSourcesMarkdown(sources);
+
+  if (isNotFoundReply(reply)) {
+    // 分類は利用者の質問文だけで行う（対象議案の付記で分類が偏らないように）
+    await recordUnanswered(
+      origin,
+      message.replace(/（対象の議案:.*）$/, "")
+    );
+  }
+
   if (uiFormat) {
     const id = Math.random().toString(36).substring(2, 10);
     const chunks = [
       `data: {"type":"start","messageId":"${id}"}\n\n`,
       `data: {"type":"text-start","id":"text-1"}\n\n`,
-      `data: ${JSON.stringify({ type: "text-delta", id: "text-1", delta: reply })}\n\n`,
+      `data: ${JSON.stringify({ type: "text-delta", id: "text-1", delta: replyWithSources })}\n\n`,
       `data: {"type":"text-end","id":"text-1"}\n\n`,
+      // 次質問ボタンと出典の表示材料（クライアントがdata partとして読む）
+      `data: ${JSON.stringify({
+        type: "data-ken-chat",
+        data: { suggestions, sources },
+      })}\n\n`,
       `data: {"type":"finish"}\n\n`,
       `data: [DONE]\n\n`,
     ].join("");
@@ -407,5 +543,5 @@ export async function POST(request: Request) {
       },
     });
   }
-  return NextResponse.json({ reply });
+  return NextResponse.json({ reply: replyWithSources, sources, suggestions });
 }

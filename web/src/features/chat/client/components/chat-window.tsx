@@ -90,6 +90,9 @@ function ChatMessages({
               本文中のテキストを選択すると簡単にAIに質問できます
             </p>
           )}
+          <p className="text-xs leading-[1.8] text-mirai-text-muted">
+            収録データ（令和8年2月・6月・9月定例会）から答え、根拠の公式資料へのリンクを付けます。会話は保存しません。答えられなかった質問は、内容を残さず分類だけを記録します。
+          </p>
         </div>
 
         {/* サンプル質問チップ */}
@@ -146,6 +149,55 @@ function ChatMessages({
       {status === "submitted" && (
         <span className="text-sm text-gray-500">考え中...</span>
       )}
+      {/* 次に聞けること（サーバーが文脈に応じて生成。タップで送信） */}
+      {!isResponding &&
+        (() => {
+          const lastAssistant = [...messages]
+            .reverse()
+            .find((m) => m.role === "assistant");
+          const dataPart = lastAssistant?.parts.find(
+            (part) => part.type === "data-ken-chat"
+          ) as
+            | { type: string; data?: { suggestions?: unknown } }
+            | undefined;
+          const rawSuggestions = dataPart?.data?.suggestions;
+          const suggestions = Array.isArray(rawSuggestions)
+            ? rawSuggestions.filter(
+                (s): s is string => typeof s === "string"
+              )
+            : [];
+          if (suggestions.length === 0) return null;
+          return (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs font-bold text-mirai-text">
+                次に聞けること
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {suggestions.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    className="px-3 py-1 text-xs leading-[2] text-primary-accent border border-primary rounded-2xl hover:bg-gray-50"
+                    onClick={() => {
+                      sendMessage({
+                        text: question,
+                        metadata: {
+                          billContext: billContext
+                            ? { id: billContext.id, name: billContext.name }
+                            : undefined,
+                          difficultyLevel,
+                          sessionId,
+                        },
+                      });
+                    }}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
     </>
   );
 }

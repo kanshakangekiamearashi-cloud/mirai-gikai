@@ -35,6 +35,11 @@ export default function PrivacyPage() {
           ※
           AIインタビュー機能は現在提供していないため、同機能に関する条項は適用されません。
         </p>
+        <p className="text-sm text-mirai-text-muted">
+          ※
+          AIチャットは対話内容（質問や回答の文章）を保存しません。収録データで答えられなかった質問については、質問文や個人を特定できる情報を含めず、分類と件数だけを最大90日記録し、収録範囲の改善に使います。利用回数の制限のため、接続元の情報を短時間だけ保持します。質問文は回答生成のため
+          Google の Gemini へ送信されます。
+        </p>
 
         <section className="space-y-4">
           <LegalSectionTitle>1. 個人情報の定義</LegalSectionTitle>
