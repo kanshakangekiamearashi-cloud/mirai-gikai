@@ -3,6 +3,7 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
 import {
+  bills,
   committees,
   fieldsOfBill,
   members,
@@ -50,7 +51,13 @@ export function PrototypeBadge() {
  * タップ領域48px以上を確保する。検索だけ朱色で目立たせる。
  */
 export type KenNavCurrent =
-  "home" | "search" | "questions" | "members" | "committees" | "sources";
+  | "home"
+  | "search"
+  | "bills"
+  | "questions"
+  | "members"
+  | "committees"
+  | "sources";
 
 /**
  * 主要ページへの案内（県独自要素）。
@@ -75,6 +82,13 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
     description: string;
     key: KenNavCurrent;
   }[] = [
+    {
+      href: routes.billsList(),
+      label: "議案一覧",
+      count: `${bills.length}件`,
+      description: "会期・分野・結果・賛否で絞り込める",
+      key: "bills",
+    },
     {
       href: routes.questions(),
       label: "代表・一般質問",

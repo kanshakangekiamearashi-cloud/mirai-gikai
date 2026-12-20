@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}${routes.billDetailDetailed(b.slug)}`,
       priority: 0.7,
     })),
+    { url: `${baseUrl}${routes.billsList()}`, priority: 0.8 },
     { url: `${baseUrl}${routes.questions()}`, priority: 0.8 },
     { url: `${baseUrl}${routes.members()}`, priority: 0.7 },
     { url: `${baseUrl}${routes.committees()}`, priority: 0.7 },

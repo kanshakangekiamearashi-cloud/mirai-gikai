@@ -45,6 +45,45 @@ export default async function Home() {
     <>
       <Hero />
 
+      {/* 大きな検索欄（既存の /search へ。スマホで押しやすい高さにする） */}
+      <Container className="pt-8">
+        <form
+          action="/search"
+          method="get"
+          role="search"
+          className="rounded-3xl border border-primary/15 bg-white p-5 shadow-[0_2px_10px_rgba(11,60,93,0.08)]"
+        >
+          <label
+            htmlFor="ken-top-search"
+            className="text-lg font-bold leading-[1.6] text-primary"
+          >
+            議案・質問・議員を探す
+          </label>
+          <div className="mt-3 flex gap-2">
+            <input
+              id="ken-top-search"
+              name="q"
+              type="search"
+              placeholder="例：予算、カキ、窪田、港湾"
+              className="min-h-14 w-full rounded-full border-2 border-primary bg-white px-5 text-base leading-[1.7]"
+            />
+            <button
+              type="submit"
+              className="min-h-14 shrink-0 rounded-full bg-primary-accent px-6 text-base font-bold text-white shadow-[0_2px_10px_rgba(183,51,24,0.2)] transition active:scale-[0.98]"
+            >
+              検索
+            </button>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-slate-700">
+            案件122件、代表・一般質問251項目、議員63人から探せます。条件で絞りたいときは
+            <a href="/bills" className="font-bold text-primary underline underline-offset-2">
+              議案一覧の絞り込み
+            </a>
+            へ。
+          </p>
+        </form>
+      </Container>
+
       {/* 本日の定例会セクション */}
       <CurrentCouncilSession session={currentSession} />
 
