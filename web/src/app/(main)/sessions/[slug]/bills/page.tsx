@@ -1,13 +1,14 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { PrototypeBadge } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import { siteConfig } from "@/config/site.config";
+import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { getBillsByCouncilSession } from "@/features/bills/server/loaders/get-bills-by-council-session";
 import { getComingSoonBillsBySession } from "@/features/bills/server/loaders/get-coming-soon-bills-by-session";
 import { CouncilSessionBillList } from "@/features/council-sessions/client/components/council-session-bill-list";
-import { sessions } from "@/lib/data/hiroshima-ken";
 import { getCouncilSessionBySlug } from "@/features/council-sessions/server/loaders/get-council-session-by-slug";
+import { sessions } from "@/lib/data/hiroshima-ken";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -35,9 +36,10 @@ export default async function SessionBillsPage({ params }: Props) {
     notFound();
   }
 
-  const [bills, comingSoonBills] = await Promise.all([
+  const [bills, comingSoonBills, difficulty] = await Promise.all([
     getBillsByCouncilSession(session.id),
     getComingSoonBillsBySession(session.id),
+    getDifficultyLevel(),
   ]);
 
   return (
@@ -47,6 +49,7 @@ export default async function SessionBillsPage({ params }: Props) {
       </div>
       <Suspense>
         <CouncilSessionBillList
+          difficulty={difficulty}
           session={session}
           bills={bills}
           comingSoonBills={comingSoonBills}

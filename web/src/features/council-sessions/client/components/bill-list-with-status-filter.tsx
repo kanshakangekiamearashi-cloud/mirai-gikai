@@ -1,23 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { filterBillsByKeyword } from "@/features/bills/shared/utils/keyword-search";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { CompactBillCard } from "@/features/bills/client/components/bill-list/compact-bill-card";
 import type {
   BillTag,
   BillWithContent,
   ComingSoonBill,
 } from "@/features/bills/shared/types";
-import { CompactBillCard } from "@/features/bills/client/components/bill-list/compact-bill-card";
+import { filterBillsByKeyword } from "@/features/bills/shared/utils/keyword-search";
+import { routes } from "@/lib/routes";
 
 type StatusFilterType = "all" | "approved" | "rejected" | "other";
 
 type Props = {
+  difficulty?: "normal" | "hard";
   bills: BillWithContent[];
   comingSoonBills?: ComingSoonBill[];
 };
@@ -89,6 +91,7 @@ function getUniqueTags(
 }
 
 export function BillListWithStatusFilter({
+  difficulty = "normal",
   bills,
   comingSoonBills = [],
 }: Props) {
@@ -207,7 +210,10 @@ export function BillListWithStatusFilter({
           {filteredBills.length > 0 && (
             <div className="flex flex-col gap-3">
               {filteredBills.map((bill) => (
-                <Link key={bill.id} href={`/bills/${bill.id}`}>
+                <Link
+                  key={bill.id}
+                  href={routes.billDetailForDifficulty(bill.id, difficulty)}
+                >
                   <CompactBillCard bill={bill} />
                 </Link>
               ))}

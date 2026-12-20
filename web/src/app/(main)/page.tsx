@@ -4,6 +4,7 @@ import { About } from "@/components/top/about";
 
 import { Hero } from "@/components/top/hero";
 import { TeamMirai } from "@/components/top/team-mirai";
+import { siteConfig } from "@/config/site.config";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillsByTagSection } from "@/features/bills/server/components/bills-by-tag-section";
@@ -12,11 +13,10 @@ import { PreviousSessionSection } from "@/features/bills/server/components/previ
 import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
 import type { BillWithContent } from "@/features/bills/shared/types";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
-import { siteConfig } from "@/config/site.config";
+import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
 import { PastSessionsSection } from "@/features/council-sessions/server/components/past-sessions-section";
 import { getCurrentCouncilSession } from "@/features/council-sessions/server/loaders/get-current-council-session";
 import { getSessionsWithBillCounts } from "@/features/council-sessions/server/loaders/get-sessions-with-bill-counts";
-import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
 import { getJapanTime } from "@/lib/utils/date";
 
 export default async function Home() {
@@ -54,10 +54,14 @@ export default async function Home() {
           <PrototypeBadge />
           <main className="flex flex-col gap-16">
             {/* 注目の議案セクション */}
-            <FeaturedBillSection bills={featuredBills} />
+            <FeaturedBillSection
+              bills={featuredBills}
+              difficulty={currentDifficulty}
+            />
 
             {/* タグ別議案一覧セクション */}
             <BillsByTagSection
+              difficulty={currentDifficulty}
               billsByTag={billsByTag}
               featuredBillIds={featuredBillIds}
               sessionSlug={activeSessionSlug}
@@ -70,6 +74,7 @@ export default async function Home() {
         <div className="bg-mirai-surface-muted py-10">
           <Container>
             <PreviousSessionSection
+              difficulty={currentDifficulty}
               session={previousSessionData.session}
               bills={previousSessionData.bills}
               totalBillCount={previousSessionData.totalBillCount}

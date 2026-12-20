@@ -80,14 +80,18 @@ export async function BillDetailLayout({
           <p className="mt-6">
             {currentDifficulty === "hard" ? (
               <Link
-                href={routes.billDetail(bill.id) as Route}
+                href={
+                  `${routes.billDetail(bill.id)}?difficulty=normal` as Route
+                }
                 className="inline-flex min-h-11 items-center rounded-full border border-primary bg-white px-5 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:bg-primary/5"
               >
                 やさしい説明に戻る
               </Link>
             ) : (
               <Link
-                href={routes.billDetailDetailed(bill.id) as Route}
+                href={
+                  `${routes.billDetailDetailed(bill.id)}?difficulty=hard` as Route
+                }
                 className="inline-flex min-h-11 items-center rounded-full border border-primary bg-white px-5 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:bg-primary/5"
               >
                 専門用語を含む詳しい説明を読む

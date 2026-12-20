@@ -3,17 +3,19 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { routes } from "@/lib/routes";
+import { BillCard } from "../../client/components/bill-list/bill-card";
 import type { BillsByTag } from "../../shared/types";
 import { selectBillsForDisplay } from "../../shared/utils/select-bills-for-display";
-import { BillCard } from "../../client/components/bill-list/bill-card";
 
 interface BillsByTagSectionProps {
+  difficulty?: "normal" | "hard";
   billsByTag: BillsByTag[];
   featuredBillIds: Set<string>;
   sessionSlug?: string | null;
 }
 
 export function BillsByTagSection({
+  difficulty = "normal",
   billsByTag,
   featuredBillIds,
 }: BillsByTagSectionProps) {
@@ -33,7 +35,6 @@ export function BillsByTagSection({
   return (
     <div className="flex flex-col gap-12">
       {sections.map(({ tag, displayBills }) => {
-
         if (displayBills.length === 0) {
           return null;
         }
@@ -57,7 +58,12 @@ export function BillsByTagSection({
             {/* 議案カード一覧 */}
             <div className="flex flex-col gap-4">
               {displayBills.map((bill) => (
-                <Link key={bill.id} href={routes.billDetail(bill.id) as Route}>
+                <Link
+                  key={bill.id}
+                  href={
+                    routes.billDetailForDifficulty(bill.id, difficulty) as Route
+                  }
+                >
                   <BillCard bill={bill} />
                 </Link>
               ))}

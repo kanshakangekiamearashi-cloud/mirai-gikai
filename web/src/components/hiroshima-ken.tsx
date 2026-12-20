@@ -1,6 +1,5 @@
 import { Search } from "lucide-react";
-import type { Metadata } from "next";
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
 import {
@@ -17,7 +16,7 @@ import { routes } from "@/lib/routes";
 export function kenMetadata(
   title: string,
   description: string,
-  path: string,
+  path: string
 ): Metadata {
   const fullTitle = `${title} | みらい議会＠広島県`;
   return {
@@ -42,11 +41,7 @@ export function kenMetadata(
 
 /** 試作表示（本公開まで維持） */
 export function PrototypeBadge() {
-  return (
-    <p className="text-xs text-slate-500">
-      試作版（検証中・本公開前）
-    </p>
-  );
+  return <p className="text-xs text-slate-500">試作版（検証中・本公開前）</p>;
 }
 
 /**
@@ -55,12 +50,7 @@ export function PrototypeBadge() {
  * タップ領域48px以上を確保する。検索だけ朱色で目立たせる。
  */
 export type KenNavCurrent =
-  | "home"
-  | "search"
-  | "questions"
-  | "members"
-  | "committees"
-  | "sources";
+  "home" | "search" | "questions" | "members" | "committees" | "sources";
 
 /**
  * 主要ページへの案内（県独自要素）。
@@ -211,7 +201,7 @@ export function BillCard({
   // 一覧（会期・Archive）では広島市版と同じく正式件名も見出しの下に出す。
   return (
     <Link
-      href={routes.billDetail(bill.slug)}
+      href={routes.billDetailForDifficulty(bill.slug, difficulty)}
       draggable={false}
       className="block rounded-2xl border border-primary-accent bg-white p-5 shadow-sm"
     >
@@ -230,9 +220,7 @@ export function BillCard({
         <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">
           {bill.decision_result}
         </span>
-        <span>
-          {submitted} 提出
-        </span>
+        <span>{submitted} 提出</span>
         {bill.is_split_vote && vote ? <span>（{vote}）</span> : null}
         {bill.is_unpublished ? <span>本文未公表</span> : null}
       </p>

@@ -1,21 +1,23 @@
 import { ExternalLink } from "lucide-react";
 import Image from "next/image";
+import { siteConfig } from "@/config/site.config";
 import type {
   BillWithContent,
   ComingSoonBill,
 } from "@/features/bills/shared/types";
-import { siteConfig } from "@/config/site.config";
 import { formatSessionPeriod } from "@/lib/utils/date";
 import type { CouncilSession } from "../../shared/types";
 import { BillListWithStatusFilter } from "./bill-list-with-status-filter";
 
 type Props = {
+  difficulty?: "normal" | "hard";
   session: CouncilSession;
   bills: BillWithContent[];
   comingSoonBills?: ComingSoonBill[];
 };
 
 export function CouncilSessionBillList({
+  difficulty = "normal",
   session,
   bills,
   comingSoonBills = [],
@@ -62,6 +64,7 @@ export function CouncilSessionBillList({
         </p>
       ) : (
         <BillListWithStatusFilter
+          difficulty={difficulty}
           bills={bills}
           comingSoonBills={comingSoonBills}
         />

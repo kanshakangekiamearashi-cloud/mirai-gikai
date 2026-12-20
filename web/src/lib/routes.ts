@@ -15,6 +15,12 @@ export const routes = {
   // ── 議案 ──────────────────────────────────────────
   billDetail: (billId: string) => `/bills/${billId}` as const,
   billDetailDetailed: (billId: string) => `/bills/${billId}/detailed` as const,
+  // 「詳しく」トグルの状態に合わせた議案詳細URL。ONのままカードを
+  // タップしてやさしい版に落ち、トグルがOFF表示になるのを防ぐ。
+  billDetailForDifficulty: (billId: string, difficulty: "normal" | "hard") =>
+    difficulty === "hard"
+      ? (`/bills/${billId}/detailed` as const)
+      : (`/bills/${billId}` as const),
   billOpinions: (billId: string) => `/bills/${billId}/opinions` as const,
 
   // ── インタビュー ──────────────────────────────────

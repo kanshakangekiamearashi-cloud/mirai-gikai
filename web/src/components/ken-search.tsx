@@ -40,7 +40,11 @@ function snippet(text: string, terms: string[]): string {
   return `${start > 0 ? "…" : ""}${flat.slice(start, pos + 70)}…`;
 }
 
-export function KenSearch() {
+export function KenSearch({
+  difficulty = "normal",
+}: {
+  difficulty?: "normal" | "hard";
+}) {
   const [query, setQuery] = useState("");
   const [entries, setEntries] = useState<SearchEntry[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -72,8 +76,12 @@ export function KenSearch() {
   }, [query, entries]);
 
   const terms = useMemo(
-    () => query.split(/[\s　]+/).map((t) => t.trim()).filter(Boolean),
-    [query],
+    () =>
+      query
+        .split(/[\s　]+/)
+        .map((t) => t.trim())
+        .filter(Boolean),
+    [query]
   );
 
   const results = useMemo(() => {
@@ -93,11 +101,7 @@ export function KenSearch() {
 
   return (
     <div>
-      <form
-        role="search"
-        onSubmit={(e) => e.preventDefault()}
-        className="mt-6"
-      >
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-6">
         <label htmlFor="ken-search-input" className="text-base font-bold">
           キーワード
         </label>
@@ -139,7 +143,8 @@ export function KenSearch() {
         </p>
       ) : results.total === 0 ? (
         <p className="mt-8 text-base leading-[1.75]" role="status">
-          「{query}」に合うものは、収録データの中にありませんでした。言葉を短くするか、別の言い方で試してみてください。
+          「{query}
+          」に合うものは、収録データの中にありませんでした。言葉を短くするか、別の言い方で試してみてください。
         </p>
       ) : (
         <div className="mt-8">
@@ -158,7 +163,11 @@ export function KenSearch() {
                   {results[kind].map((e) => (
                     <li key={`${e.kind}-${e.href}-${e.title}`}>
                       <Link
-                        href={e.href as Route}
+                        href={
+                          (e.kind === "bill" && difficulty === "hard"
+                            ? `${e.href}/detailed`
+                            : e.href) as Route
+                        }
                         className="block rounded-2xl border border-primary-accent bg-white p-5 shadow-sm"
                       >
                         <p className="text-sm font-bold leading-relaxed text-primary-accent">
@@ -175,7 +184,7 @@ export function KenSearch() {
                   ))}
                 </ul>
               </section>
-            ),
+            )
           )}
         </div>
       )}

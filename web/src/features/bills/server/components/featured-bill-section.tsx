@@ -1,14 +1,18 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
-import type { BillWithContent } from "../../shared/types";
 import { BillCard } from "../../client/components/bill-list/bill-card";
+import type { BillWithContent } from "../../shared/types";
 
 interface FeaturedBillSectionProps {
   bills: BillWithContent[];
+  difficulty?: "normal" | "hard";
 }
 
-export function FeaturedBillSection({ bills }: FeaturedBillSectionProps) {
+export function FeaturedBillSection({
+  bills,
+  difficulty = "normal",
+}: FeaturedBillSectionProps) {
   if (bills.length === 0) {
     return null;
   }
@@ -28,7 +32,10 @@ export function FeaturedBillSection({ bills }: FeaturedBillSectionProps) {
       {/* 注目の議案カード */}
       <div className="flex flex-col gap-4">
         {bills.map((bill) => (
-          <Link key={bill.id} href={routes.billDetail(bill.id) as Route}>
+          <Link
+            key={bill.id}
+            href={routes.billDetailForDifficulty(bill.id, difficulty) as Route}
+          >
             <BillCard bill={bill} />
           </Link>
         ))}

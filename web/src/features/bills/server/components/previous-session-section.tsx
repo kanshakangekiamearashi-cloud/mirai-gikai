@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
-import Image from "next/image";
 import type { Route } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { CouncilSession } from "@/features/council-sessions/shared/types";
@@ -10,6 +10,7 @@ import { CompactBillCard } from "../../client/components/bill-list/compact-bill-
 import type { BillWithContent } from "../../shared/types";
 
 interface PreviousSessionSectionProps {
+  difficulty?: "normal" | "hard";
   session: CouncilSession;
   bills: BillWithContent[];
   totalBillCount: number;
@@ -18,6 +19,7 @@ interface PreviousSessionSectionProps {
 const VISIBLE_BILLS = 5;
 
 export function PreviousSessionSection({
+  difficulty = "normal",
   session,
   bills,
   totalBillCount,
@@ -72,7 +74,11 @@ export function PreviousSessionSection({
       {/* 議案カードリスト */}
       <div className="relative flex flex-col gap-3">
         {visibleBills.map((bill) => (
-          <Link key={bill.id} href={routes.billDetail(bill.id) as Route} draggable={false}>
+          <Link
+            key={bill.id}
+            href={routes.billDetailForDifficulty(bill.id, difficulty) as Route}
+            draggable={false}
+          >
             <CompactBillCard bill={bill} />
           </Link>
         ))}
