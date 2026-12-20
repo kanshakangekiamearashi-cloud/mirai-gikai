@@ -6,8 +6,8 @@ export function Hero() {
   return (
     <div className="relative w-full h-[80vh] min-h-[400px] md:h-[70vh]">
       <Image
-        src="/img/hero_background.png"
-        alt={siteConfig.councilName}
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/%E5%8E%B3%E5%B3%B6%E7%A5%9E%E7%A4%BE%E3%81%9D%E3%81%AE2%E6%BA%80%E6%BD%AE_-_panoramio.jpg?width=1600"
+        alt="厳島神社の大鳥居と瀬戸内海"
         fill
         priority
         className="object-cover"
@@ -29,6 +29,10 @@ export function Hero() {
         </Container>
       </div>
 
+      <p className="absolute bottom-2 right-3 text-[10px] text-black/70">
+        写真: Wikimedia Commons「File:厳島神社その2満潮 - panoramio.jpg」CC
+        BY-SA 3.0
+      </p>
       {/* スクロールインジケーター */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce-gentle">
         <div className="w-[1px] h-[34px] bg-black"></div>

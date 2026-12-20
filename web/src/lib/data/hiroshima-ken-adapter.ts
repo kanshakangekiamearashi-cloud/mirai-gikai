@@ -1,0 +1,160 @@
+/**
+ * 県seedデータを広島市版の型（BillWithContent / CouncilSession）へ変換する層。
+ * ページ・コンポーネントは広島市版のまま使い、差し替えはデータだけに閉じる。
+ * やさしい版/詳しい版の区分は県データに無いため、同じ本文を返す（推測補完しない）。
+ */
+import type { BillWithContent, FactionStance } from "@/features/bills/shared/types";
+import type { CouncilSession } from "@/features/council-sessions/shared/types";
+import {
+  billSummaryLabel,
+  bills,
+  fieldsOfBill,
+  formatDate,
+  resolveSources,
+  sessions,
+  type Bill as KenBill,
+} from "./hiroshima-ken";
+
+export const kenCouncilSessions: CouncilSession[] = sessions.map((s) => ({
+  id: s.slug,
+  name: s.name,
+  slug: s.slug,
+  start_date: s.start,
+  end_date: s.end,
+  council_url: "https://www.pref.hiroshima.lg.jp/site/gikai/shingikekka.html",
+  is_active: s.key === "sep",
+  created_at: `${s.start}T00:00:00+09:00`,
+  updated_at: `${s.checked}T00:00:00+09:00`,
+}));
+
+const sessionSlugByKey = new Map(sessions.map((s) => [s.key, s.slug]));
+const sessionNameByKey = new Map(sessions.map((s) => [s.key, s.name]));
+
+/** 注目の議案 = 直近（9月）定例会で賛否が分かれた全件 */
+export function isFeaturedKenBill(b: KenBill): boolean {
+  return b.session === "sep" && b.is_split_vote;
+}
+
+function statusOf(b: KenBill): BillWithContent["status"] {
+  if (b.is_continued) return "in_committee";
+  if (b.is_report) return "reported";
+  if (b.decision_result === "否決") return "rejected";
+  return "approved";
+}
+
+function statusNoteOf(b: KenBill): string {
+  const vote =
+    b.vote_total != null
+      ? `（賛成${b.vote_for}・反対${b.vote_against}・投票総数${b.vote_total}）`
+      : "";
+  return `${b.decision_result}${vote}`;
+}
+
+function contentMarkdown(b: KenBill): string {
+  const d = b.detail;
+  const srcs = resolveSources(b.source_keys);
+  const lines: string[] = [];
+  lines.push("## 概要", "", b.one_line_summary, "");
+  if (b.summary_source_category && billSummaryLabel[b.summary_source_category]) {
+    lines.push(`※本文の出典区分：${billSummaryLabel[b.summary_source_category]}`, "");
+  }
+  if (d.pts?.length) {
+    lines.push("## この議案のポイント", "");
+    for (const p of d.pts) lines.push(`- ${p}`);
+    lines.push("");
+  }
+  if (b.detail_text) lines.push(b.detail_text, "");
+  if (d.reason) lines.push("## この議案が必要とされる理由", "", d.reason, "");
+  if (d.issues) lines.push("## 主な論点", "", d.issues, "");
+  if (d.faq?.length) {
+    lines.push("## よくある質問", "");
+    for (const [q, a] of d.faq) lines.push(`### ${q}`, "", a, "");
+  }
+  if (d.impact)
+    lines.push("## 影響を受ける可能性がある人・団体", "", d.impact, "");
+  lines.push(
+    "## 委員会での質疑",
+    "",
+    `付託委員会：${b.committee_label ?? "未公表"}。委員会での質疑の要旨は、収録データの範囲では上の「主な論点」に含まれるもの以外は未公表・未収録です。`,
+    ""
+  );
+  lines.push("## 審議結果", "");
+  lines.push(
+    `- 会期：${sessionNameByKey.get(b.session) ?? b.session}`,
+    `- 案件番号：${b.bill_number}`,
+    `- 提出日：${b.submitted_date ? formatDate(b.submitted_date) : "未公表"}`,
+    `- 議決日：${b.decision_date ? formatDate(b.decision_date) : "未公表"}`,
+    `- 結果：${b.decision_result}`
+  );
+  if (b.vote_total != null) {
+    lines.push(
+      `- 賛否：賛成${b.vote_for}・反対${b.vote_against}・投票総数${b.vote_total}${b.opposing_factions ? `（${b.opposing_factions}）` : ""}`,
+      `- ※票数と投票総数は公式「議案等審議結果」PDFの会派別賛否記号と会派人数から算出した値で、公式に印字された票数ではありません。${b.vote_note ?? ""}`
+    );
+    if (b.vote_source_url)
+      lines.push(`- [公式の審議結果PDF](${b.vote_source_url})`);
+  } else if (b.is_report) {
+    lines.push("- 報告案件のため、表決の賛否は公表されていません。");
+  } else if (b.is_continued) {
+    lines.push("- 継続審査中のため、表決はまだ行われていません。");
+  }
+  lines.push("");
+  if (srcs.length) {
+    lines.push("## 出典・関連リンク", "");
+    for (const s of srcs) lines.push(`- [${s.label}](${s.url})`);
+    lines.push(
+      "",
+      "出典は広島県議会の公式資料のみです。未公表のものは「未公表」と明記し、推測で埋めていません。",
+      ""
+    );
+  }
+  return lines.join("\n");
+}
+
+export function toBillWithContent(b: KenBill): BillWithContent {
+  const stances: FactionStance[] = (b.stances ?? []).map((s, i) => ({
+    id: `${b.slug}-stance-${i}`,
+    stance: s.type === "for" ? "for" : s.type === "against" ? "against" : "neutral",
+    comment: null,
+    faction: {
+      id: s.faction_label,
+      name: s.faction_label,
+      display_name: s.faction_label,
+      sort_order: i,
+    },
+  }));
+  return {
+    id: b.slug,
+    bill_number: b.bill_number,
+    name: `${b.bill_number}「${b.name}」`,
+    status: statusOf(b),
+    status_note: statusNoteOf(b),
+    status_order: b.sort_order,
+    council_session_id: sessionSlugByKey.get(b.session) ?? null,
+    committee_id: b.committee ?? null,
+    is_featured: isFeaturedKenBill(b),
+    publish_status: "published",
+    publish_status_order: b.sort_order,
+    published_at: b.submitted_date,
+    pdf_url: b.vote_source_url ?? null,
+    thumbnail_url: null,
+    share_thumbnail_url: null,
+    created_at: `${b.submitted_date ?? "2026-01-01"}T00:00:00+09:00`,
+    updated_at: "2026-12-21T00:00:00+09:00",
+    bill_content: {
+      id: `${b.slug}-content`,
+      bill_id: b.slug,
+      title: b.plain_title,
+      summary: b.one_line_summary,
+      content: contentMarkdown(b),
+      difficulty_level: "normal",
+      created_at: "2026-12-21T00:00:00+09:00",
+      updated_at: "2026-12-21T00:00:00+09:00",
+    },
+    faction_stances: stances,
+    tags: fieldsOfBill(b).map((f) => ({ id: f.key, label: f.label })),
+    hasPublicInterview: false,
+  };
+}
+
+export const kenBillsWithContent: BillWithContent[] = bills.map(toBillWithContent);
