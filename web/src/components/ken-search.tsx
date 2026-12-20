@@ -35,13 +35,36 @@ function snippet(text: string, terms: string[]): string {
   return `${start > 0 ? "…" : ""}${flat.slice(start, pos + 70)}…`;
 }
 
-export function KenSearch({ entries }: { entries: SearchEntry[] }) {
+export function KenSearch() {
   const [query, setQuery] = useState("");
+  const [entries, setEntries] = useState<SearchEntry[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
     if (q) setQuery(q);
   }, []);
+
+  // インデックスは入力が始まってから取得する（初期HTMLを軽くするため）
+  useEffect(() => {
+    if (!query.trim() || entries !== null) return;
+    let cancelled = false;
+    setLoadError(false);
+    fetch("/api/search-index")
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json() as Promise<SearchEntry[]>;
+      })
+      .then((data) => {
+        if (!cancelled) setEntries(data);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [query, entries]);
 
   const terms = useMemo(
     () => query.split(/[\s　]+/).map((t) => t.trim()).filter(Boolean),
@@ -49,7 +72,7 @@ export function KenSearch({ entries }: { entries: SearchEntry[] }) {
   );
 
   const results = useMemo(() => {
-    if (terms.length === 0) return null;
+    if (terms.length === 0 || entries === null) return null;
     const needles = terms.map(normalize);
     const matched = entries.filter((e) => {
       const hay = normalize(`${e.title} ${e.sub} ${e.text}`);
@@ -97,7 +120,15 @@ export function KenSearch({ entries }: { entries: SearchEntry[] }) {
         </p>
       </form>
 
-      {results === null ? (
+      {loadError && query.trim() ? (
+        <p className="mt-8 text-base leading-[1.75]" role="alert">
+          検索データの取得に失敗しました。少し待って、もう一度お試しください。
+        </p>
+      ) : query.trim() && entries === null ? (
+        <p className="mt-8 text-base leading-[1.75]" role="status">
+          検索データを読み込んでいます…
+        </p>
+      ) : results === null ? (
         <p className="mt-8 text-base leading-[1.75]">
           探したい言葉を入れてください。案件の見出し・正式な件名・概要・分野・結果、質問の項目名・質問者・答弁要旨、議員の氏名・会派から探します。
         </p>

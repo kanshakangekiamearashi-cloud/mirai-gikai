@@ -2,6 +2,7 @@ import { MessageSquare } from "lucide-react";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { PrototypeBadge } from "@/components/hiroshima-ken";
 import { Button } from "@/components/ui/button";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { routes } from "@/lib/routes";
@@ -50,6 +51,9 @@ export async function BillDetailHeader({
       )}
 
       <div className="px-4 pt-8 mb-3">
+        <div className="mb-2">
+          <PrototypeBadge />
+        </div>
         {displayTitle && (
           <h1 className="text-2xl font-bold mb-3">{displayTitle}</h1>
         )}

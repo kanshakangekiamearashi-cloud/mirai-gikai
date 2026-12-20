@@ -114,6 +114,18 @@ export function BillCard({
 
 export function SourceList({ sources }: { sources: Source[] }) {
   if (sources.length === 0) return <p className="leading-[1.7]">未公表</p>;
+  // 同じ一覧に同名ラベルが複数ある場合（例：政務活動費の公式ページとPDF）は
+  // 表示側で区別できるよう接尾辞を付ける（seedデータ自体は変えない）。
+  const labelCounts = new Map<string, number>();
+  for (const s of sources) {
+    labelCounts.set(s.label, (labelCounts.get(s.label) ?? 0) + 1);
+  }
+  const displayLabel = (s: Source): string => {
+    if ((labelCounts.get(s.label) ?? 0) < 2) return s.label;
+    return s.url.toLowerCase().endsWith(".pdf")
+      ? `${s.label}（PDF）`
+      : `${s.label}（公式ページ）`;
+  };
   return (
     <ul className="list-disc space-y-2 pl-6 text-base leading-[1.7]">
       {sources.map((s) => (
@@ -124,7 +136,7 @@ export function SourceList({ sources }: { sources: Source[] }) {
             target="_blank"
             rel="noreferrer"
           >
-            {s.label}
+            {displayLabel(s)}
           </a>
         </li>
       ))}

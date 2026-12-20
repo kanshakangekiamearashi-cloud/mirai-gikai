@@ -1,14 +1,11 @@
 import type { MetadataRoute } from "next";
-import { env } from "@/lib/env";
 
+// 試作版のため全クローラを拒否する。公開時に allow と sitemap を戻すこと。
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = env.webUrl.replace(/\/$/, "");
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      disallow: "/",
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
   };
 }

@@ -5,7 +5,41 @@ initOpenNextCloudflareForDev();
 
 const isDev = process.env.NODE_ENV === "development";
 
+// セキュリティヘッダ。public/_headers は静的アセット配信にしか付かないため、
+// Worker が返す HTML 等にはこちら（Next の headers）で付ける。
+// 両方の内容は揃えること。CSP はチャット・ふりがな等を壊さないよう
+// frame-ancestors のみに留める（script-src 等は入れない）。
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  {
+    key: "Permissions-Policy",
+    value:
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+  },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+];
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: "/favicon.ico",
+        destination: "/icons/pwa/icon_android_192.png",
+        permanent: false,
+      },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+    ];
+  },
   experimental: {
     serverSourceMaps: true,
   },

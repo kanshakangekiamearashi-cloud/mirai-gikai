@@ -29,9 +29,17 @@ export function Hero() {
         </Container>
       </div>
 
-      <p className="absolute bottom-1 right-2 text-[9px] text-black/50">
-        写真: Wikimedia Commons「File:厳島神社その2満潮 - panoramio.jpg」CC
-        BY-SA 3.0
+      <p className="absolute bottom-2 right-2 rounded bg-white/70 px-1.5 py-0.5 text-[11px] leading-snug text-black/70">
+        写真:{" "}
+        <a
+          href="https://commons.wikimedia.org/wiki/File:%E5%8E%B3%E5%B3%B6%E7%A5%9E%E7%A4%BE%E3%81%9D%E3%81%AE2%E6%BA%80%E6%BD%AE_-_panoramio.jpg"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
+          Wikimedia Commons「File:厳島神社その2満潮 - panoramio.jpg」
+        </a>{" "}
+        CC BY-SA 3.0
       </p>
       {/* スクロールインジケーター */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce-gentle">

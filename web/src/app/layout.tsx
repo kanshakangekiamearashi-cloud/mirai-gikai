@@ -35,6 +35,7 @@ export const metadata: Metadata = {
     icon: isDev
       ? "/icons/pwa/icon_dev_192_v3.png"
       : "/icons/pwa/icon_android_192.png",
+    shortcut: "/icons/pwa/icon_android_192.png",
     apple: "/icons/pwa/icon_ios.png",
   },
   manifest: "/manifest.json",
@@ -50,15 +51,14 @@ export const metadata: Metadata = {
     description: siteConfig.siteDescription,
     images: [ogImage.url],
   },
+  // 試作版のため検索エンジンに載せない。googleBot 側も明示的に
+  // index/follow を切る（true のままだと Google にだけ許可になる）。
   robots: {
     index: false,
     follow: false,
     googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      index: false,
+      follow: false,
     },
   },
 };

@@ -1,48 +1,16 @@
-import { revalidateTag } from "next/cache";
-import { type NextRequest, NextResponse } from "next/server";
-import { ALL_CACHE_TAGS, type CacheTag } from "@/lib/cache-tags";
-import { env } from "@/lib/env";
+import { NextResponse } from "next/server";
 
-export async function POST(request: NextRequest) {
-  try {
-    // Authorization header check
-    const authHeader = request.headers.get("authorization");
-
-    if (!env.revalidateSecret) {
-      return NextResponse.json(
-        { error: "Revalidation secret not configured" },
-        { status: 500 }
-      );
-    }
-
-    if (authHeader !== `Bearer ${env.revalidateSecret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // tagsが指定されていれば対象のみ、なければ全タグを無効化
-    const body = await request.json().catch(() => null);
-    const requestedTags: CacheTag[] =
-      body?.tags && Array.isArray(body.tags) ? body.tags : ALL_CACHE_TAGS;
-
-    const revalidatedTags: string[] = [];
-    for (const tag of requestedTags) {
-      if ((ALL_CACHE_TAGS as readonly string[]).includes(tag)) {
-        revalidateTag(tag);
-        revalidatedTags.push(tag);
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      revalidated: true,
-      tags: revalidatedTags,
-      timestamp: Date.now(),
-    });
-  } catch (error) {
-    console.error("Revalidation error:", error);
-    return NextResponse.json(
-      { error: "Failed to revalidate" },
-      { status: 500 }
-    );
-  }
+/**
+ * 県版では使っていないAPI（AIインタビュー／再検証／レポートOGP系）。
+ * Supabase等の重い依存を読み込んで500にならないよう、即404を返す。
+ * 機能を有効化する場合は git 履歴から元の実装を戻すこと。
+ */
+function notFoundResponse() {
+  return NextResponse.json({ error: "Not found" }, { status: 404 });
 }
+
+export const GET = notFoundResponse;
+export const POST = notFoundResponse;
+export const PUT = notFoundResponse;
+export const PATCH = notFoundResponse;
+export const DELETE = notFoundResponse;

@@ -1,31 +1,10 @@
-import type { Metadata } from "next";
-import { ReportChatLogPage } from "@/features/interview-report/server/components/report-chat-log-page";
+import { notFound } from "next/navigation";
 
-interface ChatLogPageProps {
-  params: Promise<{
-    reportId: string;
-  }>;
-  searchParams: Promise<{
-    from?: string;
-  }>;
-}
-
-export const metadata: Metadata = {
-  title: "会話ログ - インタビューレポート",
-  description: "AIインタビューの会話ログ",
-};
-
-export default async function ChatLogPage({
-  params,
-  searchParams,
-}: ChatLogPageProps) {
-  const { reportId } = await params;
-  const { from } = await searchParams;
-
-  return (
-    <ReportChatLogPage
-      reportId={reportId}
-      from={from === "complete" ? "complete" : undefined}
-    />
-  );
+/**
+ * 県版では使っていないルート（AIインタビュー／レポート／プレビュー系）。
+ * Supabase等の重い依存を読み込んで500にならないよう、即404にする。
+ * 機能を有効化する場合は git 履歴から元の実装を戻すこと。
+ */
+export default function DisabledRoutePage() {
+  notFound();
 }

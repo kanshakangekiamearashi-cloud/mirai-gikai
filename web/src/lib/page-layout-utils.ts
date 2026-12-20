@@ -6,12 +6,46 @@
  * - チャットサイドバー用のオフセットレイアウトを使用
  */
 
-/** メインページ（TOP、議案詳細）かどうかを判定 */
+/** メインページ（TOP、議案詳細、会期の議案一覧）かどうかを判定 */
 export function isMainPage(pathname: string): boolean {
   // トップページ
   if (pathname === "/") return true;
-  // 議案詳細ページ（/bills/[id]）- サブパスは除外
+  // 議案詳細ページ（/bills/[id]、preview含む）- サブパスは除外
   if (/\/bills\/[^/]+$/.test(pathname)) return true;
+  // 会期の議案一覧（/sessions/[slug]/bills）。カード本文が「詳しく」で切り替わる
+  if (/^\/sessions\/[^/]+\/bills$/.test(pathname)) return true;
+  return false;
+}
+
+/**
+ * 「詳しく」トグルを表示するページかどうか。
+ * 本文が実際に切り替わるページだけに出す（切り替わらないページに出すと
+ * 「効いていない」ように見えるため）。
+ */
+export function isDifficultyTogglePage(pathname: string): boolean {
+  if (isMainPage(pathname)) return true;
+  // 分野別一覧はカード概要が切り替わる
+  if (/^\/fields\/[^/]+$/.test(pathname)) return true;
+  return false;
+}
+
+/**
+ * 県独自ページ（検索・質問・名簿・委員会・出典・分野・会期一覧）。
+ * トップ/議案詳細と同じチャットバーを共通レイアウトで出す対象。
+ * トップと議案詳細は文脈付きの自前チャットを持つためここには含めない。
+ */
+export function isKenChatPage(pathname: string): boolean {
+  if (
+    pathname === "/search" ||
+    pathname === "/questions" ||
+    pathname === "/members" ||
+    pathname === "/committees" ||
+    pathname === "/sources"
+  ) {
+    return true;
+  }
+  if (/^\/fields\/[^/]+$/.test(pathname)) return true;
+  if (/^\/sessions\/[^/]+\/bills$/.test(pathname)) return true;
   return false;
 }
 

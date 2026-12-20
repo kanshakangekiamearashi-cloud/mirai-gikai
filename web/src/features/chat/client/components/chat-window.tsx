@@ -51,12 +51,10 @@ interface ChatWindowProps {
  */
 function ChatMessages({
   billContext,
-  hasInterviewConfig,
   difficultyLevel,
   messages,
   sendMessage,
   status,
-  pageContext,
   sessionId,
 }: {
   billContext?: BillWithContent;
@@ -114,10 +112,10 @@ function ChatMessages({
                   sendMessage({
                     text: question,
                     metadata: {
-                      billContext,
-                      hasInterviewConfig,
+                      billContext: billContext
+                        ? { id: billContext.id, name: billContext.name }
+                        : undefined,
                       difficultyLevel,
-                      pageContext,
                       sessionId,
                     },
                   });
@@ -205,10 +203,10 @@ export function ChatWindow({
     sendMessage({
       text: message.text ?? "",
       metadata: {
-        billContext,
-        hasInterviewConfig,
+        billContext: billContext
+          ? { id: billContext.id, name: billContext.name }
+          : undefined,
         difficultyLevel,
-        pageContext,
         sessionId,
       },
     });

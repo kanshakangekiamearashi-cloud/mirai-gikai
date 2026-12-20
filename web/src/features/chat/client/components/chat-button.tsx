@@ -65,16 +65,21 @@ export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
           return;
         }
 
-        const questionText = `「${selectedText}」について教えてください。`;
+        const clipped =
+          selectedText.length > 1800
+            ? `${selectedText.slice(0, 1800)}…`
+            : selectedText;
+        const questionText = `「${clipped}」について教えてください。`;
         setOpenedWithText(true);
         setIsOpen(true);
         chatState.sendMessage({
           text: questionText,
           metadata: {
-            billContext,
-            hasInterviewConfig,
+            // サーバーが使うのは議案名だけ。全体を送ると本文が肥大化する
+            billContext: billContext
+              ? { id: billContext.id, name: billContext.name }
+              : undefined,
             difficultyLevel,
-            pageContext,
             sessionId,
           },
         });

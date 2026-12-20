@@ -1,0 +1,150 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container } from "@/components/layouts/container";
+import { routes } from "@/lib/routes";
+import {
+  LegalPageLayout,
+  LegalParagraph,
+  LegalSectionTitle,
+} from "@/components/layouts/legal-page-layout";
+import { siteConfig } from "@/config/site.config";
+
+export const metadata: Metadata = {
+  title: `よくあるご質問 | ${siteConfig.siteName}`,
+  description: `${siteConfig.siteName}に関するよくあるご質問`,
+};
+
+type FaqItem = {
+  question: string;
+  answer: React.ReactNode;
+};
+
+const faqs: FaqItem[] = [
+  {
+    question: `${siteConfig.siteName}とは何ですか？`,
+    answer: (
+      <>
+        {siteConfig.siteDescription}
+        。議案の情報収集や解説にAIを活用し、{siteConfig.residentTerm}
+        の皆さまが議会の動向を把握しやすくすることを目的としています。
+      </>
+    ),
+  },
+  {
+    question: "チームみらいの公式サービスですか？",
+    answer: (
+      <>
+        いいえ、{siteConfig.siteName}
+        はチームみらいの公式サービスではありません。「チームみらい」が開発・公開した「みらい議会」をベースに、有志が独自に運営している非公式サービスです。
+        <br />
+        ご意見・不具合等は、チームみらい公式ではなく、開発者（
+        <a
+          href={siteConfig.operator.contactUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
+        >
+          {siteConfig.operator.name}
+        </a>
+        ）にご連絡ください。
+      </>
+    ),
+  },
+  {
+    question: "議案の情報はどこから取得していますか？",
+    answer: (
+      <>
+        <a
+          href={siteConfig.councilBillsDetailUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
+        >
+          {siteConfig.councilName}公式サイト
+        </a>
+        に公開されている情報をもとに掲載しています。最新情報や正確な内容については公式サイトをご確認ください。
+      </>
+    ),
+  },
+  {
+    question: "AIによる解説・回答は正確ですか？",
+    answer:
+      "AIが生成する解説・回答は参考情報であり、正確性・完全性・最新性を保証するものではありません。重要な判断の際は必ず公式情報をご確認ください。",
+  },
+  {
+    question: "個人情報はどのように扱われますか？",
+    answer: (
+      <>
+        詳細は
+        <Link href={routes.privacy()} className="underline underline-offset-2">
+          プライバシーポリシー
+        </Link>
+        をご確認ください。AIチャットへの入力内容には個人情報を含めないようお願いします。
+      </>
+    ),
+  },
+  {
+    question: "不具合や意見はどこに連絡すればいいですか？",
+    answer: (
+      <>
+        開発者（
+        <a
+          href={siteConfig.operator.contactUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
+        >
+          {siteConfig.operator.name}
+        </a>
+        ）までご連絡ください。なお、チームみらいの公式窓口への連絡はご遠慮ください。
+      </>
+    ),
+  },
+  {
+    question: "AIアシスタントとの対話履歴はサーバー上に残りますか？",
+    answer: (
+      <>
+        AIアシスタントとの対話内容（質問や回答の文章）は、サーバー上に保存していません。ページを離れると会話は消え、再訪時に復元されることもありません。
+        保存しているのは、利用状況の記録（日時、匿名のID、消費したトークン数と費用、どの議案のページから質問されたか）だけです。これは、AI利用にかかる費用の管理や、システム障害への対応のために使います。
+        なお、質問文は回答を生成するために Google の Gemini
+        へ送信されます。Google 側での取り扱いは Google の規約に従います。
+      </>
+    ),
+  },
+  {
+    question: "「注目の議案」はどのような基準で選ばれているのでしょうか？",
+    answer: (
+      <>
+        直近の定例会（令和8年9月定例会）で賛否が分かれた議案を全件掲載しています。現在は県第62号・県第63号・県第75号議案の3件です。
+      </>
+    ),
+  },
+  {
+    question: "ふりがな（ルビ）はどのようにふっているのですか？",
+    answer: (
+      <>
+        ふりがな（ルビ）は、一般財団法人ルビ財団の「ルビフルボタン」というサービスを使用して、自動で表示しています。
+        固有名詞などふりがなが不正確な箇所については、今後手動で正しいふりがなに変更していく予定です。
+      </>
+    ),
+  },
+];
+
+export default function FaqPage() {
+  return (
+    <LegalPageLayout
+      title="よくあるご質問"
+      description={`${siteConfig.siteName}に関するよくあるご質問をまとめています。`}
+      className="pt-24 md:pt-12"
+    >
+      <Container className="space-y-10">
+        {faqs.map((faq) => (
+          <section key={faq.question} className="space-y-3">
+            <LegalSectionTitle>{faq.question}</LegalSectionTitle>
+            <LegalParagraph>{faq.answer}</LegalParagraph>
+          </section>
+        ))}
+      </Container>
+    </LegalPageLayout>
+  );
+}

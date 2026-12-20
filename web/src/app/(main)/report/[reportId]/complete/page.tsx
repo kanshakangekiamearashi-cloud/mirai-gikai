@@ -1,15 +1,10 @@
-import { ReportCompletePage } from "@/features/interview-report/server/components/report-complete-page";
+import { notFound } from "next/navigation";
 
-interface InterviewReportPageProps {
-  params: Promise<{
-    reportId: string;
-  }>;
-}
-
-export default async function InterviewReportPage({
-  params,
-}: InterviewReportPageProps) {
-  const { reportId } = await params;
-
-  return <ReportCompletePage reportId={reportId} />;
+/**
+ * 県版では使っていないルート（AIインタビュー／レポート／プレビュー系）。
+ * Supabase等の重い依存を読み込んで500にならないよう、即404にする。
+ * 機能を有効化する場合は git 履歴から元の実装を戻すこと。
+ */
+export default function DisabledRoutePage() {
+  notFound();
 }

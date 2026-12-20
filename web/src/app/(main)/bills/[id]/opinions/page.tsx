@@ -1,33 +1,10 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { siteConfig } from "@/config/site.config";
-import { getBillById } from "@/features/bills/server/loaders/get-bill-by-id";
-import { PublicOpinionsPage } from "@/features/interview-report/server/components/public-opinions-page";
 
-interface OpinionsPageProps {
-  params: Promise<{
-    id: string;
-  }>;
-}
-
-export async function generateMetadata({
-  params,
-}: OpinionsPageProps): Promise<Metadata> {
-  const { id } = await params;
-  const bill = await getBillById(id);
-  const title = bill?.bill_content?.title || bill?.name || "議案";
-
-  return {
-    title: `当事者の意見 - ${title}`,
-    description: `${title}に対する当事者の意見一覧`,
-  };
-}
-
-export default async function OpinionsPage({ params }: OpinionsPageProps) {
-  // AIインタビュー機能が無効な edition では意見ページ自体を公開しない
-  if (!siteConfig.features.aiInterview) {
-    notFound();
-  }
-  const { id } = await params;
-  return <PublicOpinionsPage billId={id} />;
+/**
+ * 県版では使っていないルート（AIインタビュー／レポート／プレビュー系）。
+ * Supabase等の重い依存を読み込んで500にならないよう、即404にする。
+ * 機能を有効化する場合は git 履歴から元の実装を戻すこと。
+ */
+export default function DisabledRoutePage() {
+  notFound();
 }

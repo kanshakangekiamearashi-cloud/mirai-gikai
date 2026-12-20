@@ -21,7 +21,7 @@ export function FeaturedBillSection({ bills }: FeaturedBillSectionProps) {
           注目の議案🔥
         </h2>
         <p className="text-xs font-medium text-mirai-text-secondary leading-[1.67]">
-          市民の暮らしへの影響が大きいものを中心に、運営者が選んだ議案です
+          直近の定例会（令和8年9月定例会）で賛否が分かれた議案を全件掲載しています
         </p>
       </div>
 

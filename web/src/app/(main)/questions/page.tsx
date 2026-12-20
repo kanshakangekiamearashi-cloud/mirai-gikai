@@ -1,3 +1,5 @@
+import type { Route } from "next";
+import Link from "next/link";
 import { KenNav, PrototypeBadge, SourceList } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import {
@@ -8,8 +10,24 @@ import {
   resolveSources,
   sessions,
 } from "@/lib/data/hiroshima-ken";
+import { routes } from "@/lib/routes";
 
-export default function QuestionsPage() {
+/**
+ * 代表質問・一般質問。全226項目を1ページに出すとHTMLが約1.7MBになるため、
+ * 会期ごとに分けて表示する（初期表示は直近の定例会）。
+ * 検索結果からのリンクは ?session=<会期キー>#<項目slug> で該当会期を開く。
+ */
+export default async function QuestionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session?: string }>;
+}) {
+  const { session: sessionKey } = await searchParams;
+  const ordered = [...sessions].reverse();
+  const current =
+    ordered.find((s) => s.key === sessionKey) ?? ordered[0];
+  const list = questionsOfSession(current.key);
+
   return (
     <Container className="pb-16 pt-28 md:pt-16">
       <PrototypeBadge />
@@ -22,65 +40,87 @@ export default function QuestionsPage() {
       </p>
       <KenNav />
 
-      {[...sessions].reverse().map((s) => {
-        const list = questionsOfSession(s.key);
-        return (
-          <section key={s.slug} className="mt-14">
-            <h2 className="text-2xl font-bold">
-              {s.name}（{list.length}項目）
-            </h2>
-            <p className="mt-2 text-base leading-[1.75]">{s.basis}</p>
-            <div className="mt-6 grid gap-4">
-              {list.map((q) => (
-                <article
-                  key={q.slug}
-                  id={q.slug}
-                  className="rounded-2xl border bg-white p-5"
+      {/* 会期の切り替え（1会期分だけ描画してページを軽くする） */}
+      <nav aria-label="定例会の切り替え" className="mt-10">
+        <ul className="flex flex-wrap gap-2">
+          {ordered.map((s) => {
+            const count = questionsOfSession(s.key).length;
+            const active = s.key === current.key;
+            return (
+              <li key={s.slug}>
+                <Link
+                  href={
+                    `${routes.questions()}?session=${s.key}` as Route
+                  }
+                  prefetch={false}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-11 items-center rounded-full border px-4 text-base font-bold ${
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-primary bg-white text-primary"
+                  }`}
                 >
-                  <p className="text-sm font-bold leading-relaxed text-primary-accent">
-                    {q.question_type === "representative"
-                      ? "代表質問"
-                      : "一般質問"}
-                    ・{formatDate(q.question_date)}・{q.questioner_name}議員（
-                    {q.questioner_faction}・{q.questioner_constituency}）
-                  </p>
-                  <h3 className="mt-2 text-xl font-bold leading-[1.6]">
-                    {q.official_item_name}
-                  </h3>
-                  <p className="mt-3 text-base leading-[1.75]">
-                    <span className="font-bold">質問：</span>
-                    {q.question_summary}
-                  </p>
-                  <p className="mt-3 text-base leading-[1.75]">
-                    <span className="font-bold">
-                      県の答え{q.answerer ? `（${q.answerer}）` : ""}：
-                    </span>
-                    {q.answer_summary}
-                  </p>
-                  {q.issue_point ? (
-                    <p className="mt-3 text-base leading-[1.75]">
-                      <span className="font-bold">論点：</span>
-                      {q.issue_point}
-                    </p>
-                  ) : null}
-                  <p className="mt-4 text-sm leading-relaxed">
-                    出典区分：
-                    {questionSourceLabel[q.source_category] ??
-                      q.source_category}
-                    {q.source_note ? `／${q.source_note}` : ""}
-                  </p>
-                  <details className="mt-2">
-                    <summary className="flex min-h-11 cursor-pointer items-center font-bold text-primary">
-                      出典リンク
-                    </summary>
-                    <SourceList sources={resolveSources(q.source_keys)} />
-                  </details>
-                </article>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+                  {s.name}（{count}項目）
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <section className="mt-10">
+        <h2 className="text-2xl font-bold">
+          {current.name}（{list.length}項目）
+        </h2>
+        <p className="mt-2 text-base leading-[1.75]">{current.basis}</p>
+        <div className="mt-6 grid gap-4">
+          {list.map((q) => (
+            <article
+              key={q.slug}
+              id={q.slug}
+              className="scroll-mt-32 rounded-2xl border bg-white p-5"
+            >
+              <p className="text-sm font-bold leading-relaxed text-primary-accent">
+                {q.question_type === "representative"
+                  ? "代表質問"
+                  : "一般質問"}
+                ・{formatDate(q.question_date)}・{q.questioner_name}議員（
+                {q.questioner_faction}・{q.questioner_constituency}）
+              </p>
+              <h3 className="mt-2 text-xl font-bold leading-[1.6]">
+                {q.official_item_name}
+              </h3>
+              <p className="mt-3 text-base leading-[1.75]">
+                <span className="font-bold">質問：</span>
+                {q.question_summary}
+              </p>
+              <p className="mt-3 text-base leading-[1.75]">
+                <span className="font-bold">
+                  県の答え{q.answerer ? `（${q.answerer}）` : ""}：
+                </span>
+                {q.answer_summary}
+              </p>
+              {q.issue_point ? (
+                <p className="mt-3 text-base leading-[1.75]">
+                  <span className="font-bold">論点：</span>
+                  {q.issue_point}
+                </p>
+              ) : null}
+              <p className="mt-4 text-sm leading-relaxed">
+                出典区分：
+                {questionSourceLabel[q.source_category] ?? q.source_category}
+                {q.source_note ? `／${q.source_note}` : ""}
+              </p>
+              <details className="mt-2">
+                <summary className="flex min-h-11 cursor-pointer items-center font-bold text-primary">
+                  出典リンク
+                </summary>
+                <SourceList sources={resolveSources(q.source_keys)} />
+              </details>
+            </article>
+          ))}
+        </div>
+      </section>
     </Container>
   );
 }

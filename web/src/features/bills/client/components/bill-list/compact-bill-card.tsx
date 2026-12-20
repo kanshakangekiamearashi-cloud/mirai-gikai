@@ -32,6 +32,12 @@ export function CompactBillCard({ bill, className }: CompactBillCardProps) {
               {bill.name}
             </p>
           )}
+          {/* 概要は「詳しく」トグルで公式記録ベースの文に切り替わる */}
+          {bill.bill_content?.summary && (
+            <p className="text-sm leading-[1.7] line-clamp-3">
+              {bill.bill_content.summary}
+            </p>
+          )}
           <div className="flex items-center gap-3">
             <BillStatusBadge status={bill.status} className="w-fit" />
             {bill.published_at && (

@@ -2,6 +2,13 @@ import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import { committeeMembers, committees } from "@/lib/data/hiroshima-ken";
 
+/** seedの役職コードを表示用に日本語化する（データ自体は変えない） */
+const roleLabel: Record<string, string> = {
+  chair: "委員長",
+  vice_chair: "副委員長",
+  member: "委員",
+};
+
 export default function CommitteesPage() {
   const sorted = [...committees].sort((a, b) => a.sort_order - b.sort_order);
   return (
@@ -40,7 +47,7 @@ export default function CommitteesPage() {
                     {m.member}
                     {m.committee_role ? (
                       <span className="ml-2 text-sm font-bold text-primary-accent">
-                        {m.committee_role}
+                        {roleLabel[m.committee_role] ?? m.committee_role}
                       </span>
                     ) : null}
                   </li>

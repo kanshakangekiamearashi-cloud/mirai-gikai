@@ -1,50 +1,14 @@
 "use client";
 
-import { createBrowserClient } from "@mirai-gikai/supabase";
-import { useEffect, useState } from "react";
-
-// Create a singleton Supabase client with persistent session
-const supabase = createBrowserClient();
-
 /**
- * Hook to ensure an anonymous Supabase user exists and return the user ID
- * This will automatically create an anonymous user if none exists
+ * 県版では匿名認証（Supabase）を使わない。
+ *
+ * 以前はモジュール読み込み時に createBrowserClient() を実行していたため、
+ * env未設定の県版では例外の経路になり、議案詳細などに
+ * Supabaseクライアント一式（約242KBの死にJS）が読み込まれていた。
+ * 呼び出し側の互換のためフック自体は残し、常に undefined を返す。
+ * AIチャット（/api/chat）は匿名認証なしで動作する。
  */
-export function useAnonymousSupabaseUser() {
-  const [userId, setUserId] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    const ensureAnonUser = async () => {
-      try {
-        // Check if user already exists
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        if (user) {
-          setUserId(user.id);
-          return;
-        }
-
-        // No valid session -> sign in anonymously
-        const { data, error: signInError } =
-          await supabase.auth.signInAnonymously();
-
-        if (signInError) {
-          console.error("Error creating anonymous user:", signInError);
-          return;
-        }
-
-        if (data.user) {
-          setUserId(data.user.id);
-        }
-      } catch (err) {
-        console.error("Error ensuring anonymous user:", err);
-      }
-    };
-
-    ensureAnonUser();
-  }, []);
-
-  return userId;
+export function useAnonymousSupabaseUser(): string | undefined {
+  return undefined;
 }

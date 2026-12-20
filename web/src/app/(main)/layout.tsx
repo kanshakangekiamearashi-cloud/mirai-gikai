@@ -2,13 +2,17 @@ import type { ReactNode } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/layouts/footer/footer";
 import { MainLayout } from "@/components/layouts/main-layout";
+import { siteConfig } from "@/config/site.config";
+import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
+import { KenChatBar } from "@/features/chat/client/components/ken-chat-bar";
 import { RubyfulInitializer } from "@/lib/rubyful";
 
-export default function MainGroupLayout({
+export default async function MainGroupLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const currentDifficulty = await getDifficultyLevel();
   return (
     <>
       <RubyfulInitializer />
@@ -19,6 +23,10 @@ export default function MainGroupLayout({
         </main>
         <Footer />
       </MainLayout>
+      {/* 県独自ページのチャットバー（トップ/議案詳細は自前チャットのため対象外） */}
+      {siteConfig.features.aiChat && (
+        <KenChatBar currentDifficulty={currentDifficulty} />
+      )}
     </>
   );
 }
