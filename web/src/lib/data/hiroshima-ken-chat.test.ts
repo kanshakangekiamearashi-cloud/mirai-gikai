@@ -58,6 +58,11 @@ describe("findMentionedBills", () => {
     const bills = findMentionedBills("県第62号の賛否と報第16号について");
     expect(bills.map((b) => b.slug)).toContain("ken-62");
   });
+
+  it("議案番号の前方一致で別の議案を拾わない", () => {
+    const bills = findMentionedBills("県第64号議案の付託委員会はどこですか");
+    expect(bills.map((b) => b.slug)).toEqual(["ken-64"]);
+  });
 });
 
 describe("buildBillFocus", () => {

@@ -3,7 +3,7 @@
  *
  * 公式資料リンクはモデルにURLを生成させず、サーバー側で
  * 「回答・質問で言及された案件／質問項目」と「議案詳細から開いた場合の
- * 対象議案」に対応する出典（seedのsource_keys → sources 147件）を
+ * 対象議案」に対応する出典（seedのsource_keys → sources 145件）を
  * 特定して付ける。URL捏造を防ぐため、ここで解決できたものだけを出す。
  */
 import {
@@ -50,7 +50,10 @@ export function findMentionedBills(text: string): Bill[] {
     const numberCore = bill.bill_number.replace(/議案$/, "");
     for (const needle of [bill.bill_number, numberCore, bill.name]) {
       if (needle.length >= 4) {
-        const i = text.indexOf(needle);
+        // 「県第6号」が「県第64号」に前方一致しないよう、直後に数字が続く場合は除く
+        const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const m = new RegExp(`${escaped}(?!\\d)`).exec(text);
+        const i = m ? m.index : -1;
         if (i >= 0 && (index < 0 || i < index)) index = i;
       }
     }
