@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
 import { fieldsOfBill } from "@/lib/data/hiroshima-ken";
@@ -36,7 +37,7 @@ export type KenNavCurrent =
  */
 export function KenNav({ current }: { current?: KenNavCurrent }) {
   const links: {
-    href: string;
+    href: Route;
     label: string;
     accent: boolean;
     key: KenNavCurrent;
