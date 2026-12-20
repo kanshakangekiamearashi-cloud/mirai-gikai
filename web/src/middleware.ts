@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
-import type { DifficultyLevelEnum } from "./features/bill-difficulty/shared/types";
-import { VALID_DIFFICULTY_LEVELS } from "./features/bill-difficulty/shared/types";
+import {
+  DIFFICULTY_COOKIE_NAME,
+  DIFFICULTY_COOKIE_OPTIONS,
+  type DifficultyLevelEnum,
+  VALID_DIFFICULTY_LEVELS,
+} from "./features/bill-difficulty/shared/types";
 import {
   createUnauthorizedResponse,
   getBasicAuthConfig,
@@ -18,6 +22,9 @@ export async function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next();
+
+  // URLパラメータからdifficulty Cookieをセット（広島市版と同じ）
+  _applyDifficultyCookie(request, response);
 
   const authConfig = getBasicAuthConfig();
 
@@ -70,3 +77,22 @@ export const config = {
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
+
+/**
+ * URLパラメータからdifficultyを取得し、レスポンスのCookieにセット
+ */
+function _applyDifficultyCookie(
+  request: NextRequest,
+  response: NextResponse
+): void {
+  const { searchParams } = new URL(request.url);
+  const difficulty = searchParams.get("difficulty");
+
+  if (isValidDifficultyLevel(difficulty)) {
+    response.cookies.set(
+      DIFFICULTY_COOKIE_NAME,
+      difficulty,
+      DIFFICULTY_COOKIE_OPTIONS
+    );
+  }
+}
