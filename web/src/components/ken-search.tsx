@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -121,7 +122,7 @@ export function KenSearch({ entries }: { entries: SearchEntry[] }) {
                   {results[kind].map((e) => (
                     <li key={`${e.kind}-${e.href}-${e.title}`}>
                       <Link
-                        href={e.href}
+                        href={e.href as Route}
                         className="block rounded-2xl border border-primary-accent bg-white p-5 shadow-sm"
                       >
                         <p className="text-sm font-bold leading-relaxed text-primary-accent">
