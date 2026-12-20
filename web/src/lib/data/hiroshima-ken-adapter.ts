@@ -1,11 +1,10 @@
 /**
  * 県seedデータを広島市版の型（BillWithContent / CouncilSession）へ変換する層。
  * ページ・コンポーネントは広島市版のまま使い、差し替えはデータだけに閉じる。
- * やさしい版/詳しい版の本文区分は県データに無いため、本文は同じ説明を使う。
- * 「詳しく」ONでは冒頭要約を公式の正式件名・審議経過に切り替え、
- * 議案詳細の全セクション冒頭に、そのセクションに関係する公式記録を
- * 1行だけ出す（正式件名の繰り返しはしない。推測補完せず、無い情報は
- * 「未公表」と明記）。
+ * やさしい版(detail_easy)/詳しい版(detail_hard)は122件全件を書き分け済み
+ * （2026-12-21、金額・対象・時期は県公式一次資料で裏取り）。
+ * 「詳しく」トグルで要約・本文そのものが切り替わる。推測補完せず、
+ * 未公表・推定・賛否の算出注記は両版に明記する。
  */
 import type { BillWithContent, FactionStance } from "@/features/bills/shared/types";
 import type { CouncilSession } from "@/features/council-sessions/shared/types";
@@ -61,6 +60,7 @@ function statusNoteOf(b: KenBill): string {
  * 推測補完はしない。
  */
 export function hardSummary(b: KenBill): string {
+  if (b.detail_hard?.summary) return b.detail_hard.summary;
   const session = sessionNameByKey.get(b.session) ?? b.session;
   const parts: string[] = [`${b.bill_number}「${b.name}」。`];
   const submitted = b.submitted_date
@@ -94,124 +94,55 @@ export function hardSummary(b: KenBill): string {
 }
 
 
-/** 「詳しく」ON時に各セクション冒頭へ出す公式記録の1行（引用形式） */
-function hardNote(text: string): string[] {
-  return [`> **詳しく**：${text}`, ""];
-}
-
-function voteText(b: KenBill): string {
-  if (b.vote_total != null) {
-    return `賛成${b.vote_for}・反対${b.vote_against}（投票総数${b.vote_total}、票数は公式資料からの算出値）`;
-  }
-  if (b.is_report) return "報告案件のため賛否は未公表";
-  if (b.is_continued) return "継続審査中のため表決は未実施";
-  return "賛否は未公表";
-}
-
-function sourceCategoryText(b: KenBill): string {
-  return b.summary_source_category && billSummaryLabel[b.summary_source_category]
-    ? billSummaryLabel[b.summary_source_category]
-    : "未公表";
-}
-
 function contentMarkdown(
   b: KenBill,
   difficulty: "normal" | "hard" = "normal"
 ): string {
-  const d = b.detail;
-  const srcs = resolveSources(b.source_keys);
   const hard = difficulty === "hard";
+  const d = hard ? b.detail_hard : b.detail_easy;
+  const srcs = resolveSources(b.source_keys);
   const session = sessionNameByKey.get(b.session) ?? b.session;
   const submitted = b.submitted_date ? formatDate(b.submitted_date) : "未公表";
   const decided = b.decision_date ? formatDate(b.decision_date) : "未公表";
-  const committee = b.committee_label ?? "未公表";
-  const srcCountText = srcs.length
-    ? `公式資料${srcs.length}件`
-    : "公式資料は未公表";
   const lines: string[] = [];
-  if (hard) {
-    lines.push("## 概要", "", hardSummary(b), "", b.one_line_summary, "");
-  } else {
-    lines.push("## 概要", "", b.one_line_summary, "");
-  }
+  lines.push("## 概要", "", d?.summary ?? b.one_line_summary, "");
   if (b.summary_source_category && billSummaryLabel[b.summary_source_category]) {
     lines.push(`※本文の出典区分：${billSummaryLabel[b.summary_source_category]}`, "");
   }
-  if (d.pts?.length) {
+  if (d?.points?.length) {
     lines.push("## この議案のポイント", "");
-    if (hard)
-      lines.push(
-        ...hardNote(
-          `${session}／提出${submitted}・議決${decided}・${b.decision_result}`
-        )
-      );
-    for (const p of d.pts) lines.push(`- ${p}`);
+    for (const p of d.points) lines.push(`- ${p}`);
     lines.push("");
   }
-  if (b.detail_text) {
-    if (hard)
-      lines.push(
-        ...hardNote(`出典区分：${sourceCategoryText(b)}／${srcCountText}`)
-      );
-    lines.push(b.detail_text, "");
+  if (d?.reason) {
+    lines.push("## この議案が必要とされる理由", "", d.reason, "");
   }
-  if (d.reason) {
-    lines.push("## この議案が必要とされる理由", "");
-    if (hard)
-      lines.push(
-        ...hardNote(`根拠は${srcCountText}（末尾の「出典・関連リンク」参照）`)
-      );
-    lines.push(d.reason, "");
+  if (d?.issues) {
+    lines.push("## 主な論点", "", d.issues, "");
   }
-  if (d.issues) {
-    lines.push("## 主な論点", "");
-    if (hard)
-      lines.push(...hardNote(`付託：${committee}／${voteText(b)}`));
-    lines.push(d.issues, "");
-  }
-  if (d.faq?.length) {
+  if (d?.faq?.length) {
     lines.push("## よくある質問", "");
-    if (hard)
-      lines.push(...hardNote(`回答の出典区分：${sourceCategoryText(b)}`));
     for (const [q, a] of d.faq) lines.push(`### ${q}`, "", a, "");
   }
-  if (d.impact) {
-    lines.push("## 影響を受ける可能性がある人・団体", "");
-    if (hard)
-      lines.push(
-        ...hardNote(
-          `議決${decided}・${b.decision_result}。公式資料に無い影響範囲は未公表`
-        )
-      );
-    lines.push(d.impact, "");
+  if (d?.impact) {
+    lines.push("## 影響を受ける可能性がある人・団体", "", d.impact, "");
   }
-  const committeeSrcs = srcs.filter((s) => s.label.includes("委員会概要"));
   lines.push("## 委員会での質疑", "");
-  if (hard)
-    lines.push(
-      ...hardNote(
-        `付託：${committee}（提出${submitted}〜議決${decided}）${
-          committeeSrcs.length
-            ? `／${committeeSrcs
-                .map((src) => `[${src.label}](${src.url})`)
-                .join("、")}`
-            : "／委員会概要の個別リンクは未公表"
-        }`
-      )
-    );
   lines.push(
-    `付託委員会：${committee}。委員会での質疑の要旨は、収録データの範囲では上の「主な論点」に含まれるもの以外は未収録です。${
-      committeeSrcs.length
-        ? "委員会の審議概要・委員会資料・主要な質疑事項は、下の「出典・関連リンク」の委員会概要で確認できます。"
-        : "常任委員会概要（審議概要・委員会資料・主要な質疑事項）は出典ページの「共通の出典」に掲載しています。"
-    }`,
+    d?.committee ??
+      `付託委員会：${b.committee_label ?? "未公表"}。委員会での質疑の要旨は未収録です。`,
     ""
   );
-  lines.push("## 審議結果", "");
-  if (hard)
+  const committeeSrcs = srcs.filter((src) => src.label.includes("委員会概要"));
+  if (committeeSrcs.length) {
     lines.push(
-      ...hardNote(`${decided}に${b.decision_result}／${voteText(b)}`)
+      `委員会の審議概要・委員会資料・主要な質疑事項は、${committeeSrcs
+        .map((src) => `[${src.label}](${src.url})`)
+        .join("、")}で確認できます。`,
+      ""
     );
+  }
+  lines.push("## 審議結果", "");
   lines.push(
     `- 会期：${session}`,
     `- 案件番号：${b.bill_number}`,
@@ -234,21 +165,12 @@ function contentMarkdown(
   lines.push("");
   if (srcs.length) {
     lines.push("## 出典・関連リンク", "");
-    if (hard)
-      lines.push(
-        ...hardNote(
-          `公式一次資料${srcs.length}件／出典区分：${sourceCategoryText(b)}`
-        )
-      );
-    for (const s of srcs) lines.push(`- [${s.label}](${s.url})`);
+    for (const src of srcs) lines.push(`- [${src.label}](${src.url})`);
     lines.push(
       "",
       "出典は広島県議会の公式資料のみです。未公表のものは「未公表」と明記し、推測で埋めていません。",
       ""
     );
-  } else if (hard) {
-    lines.push("## 出典・関連リンク", "");
-    lines.push(...hardNote("公式資料リンクは未公表です。"));
   }
   return lines.join("\n");
 }
@@ -308,7 +230,7 @@ export function kenBillsWithContent(
   return bills.map((b) => toBillWithContent(b, difficulty));
 }
 
-/** 難易度に応じた議案詳細（詳しくONで各セクション冒頭に公式記録の1行が増える） */
+/** 難易度に応じた議案詳細（詳しくONで要約・本文そのものが詳しい版に切り替わる） */
 export function kenBillWithContentById(
   id: string,
   difficulty: "normal" | "hard"
