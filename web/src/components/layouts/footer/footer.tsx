@@ -96,6 +96,15 @@ function FooterPolicies() {
         ))}
         <li className="flex items-center gap-2">
           <span>｜</span>
+          <Link
+            href={routes.corrections() as Route}
+            className="transition-colors hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            修正履歴
+          </Link>
+        </li>
+        <li className="flex items-center gap-2">
+          <span>｜</span>
           {/* RSS はページ遷移ではないため通常の a タグで出す */}
           <a
             href="/feed.xml"

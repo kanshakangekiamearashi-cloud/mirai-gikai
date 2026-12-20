@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}${routes.fieldBills(f.key)}`,
       priority: 0.6,
     })),
+    { url: `${baseUrl}${routes.corrections()}`, priority: 0.5 },
     { url: `${baseUrl}/faq`, priority: 0.5 },
     { url: `${baseUrl}/terms`, priority: 0.5 },
     { url: `${baseUrl}/privacy`, priority: 0.5 },
