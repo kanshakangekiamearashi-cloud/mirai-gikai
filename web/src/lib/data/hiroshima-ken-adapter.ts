@@ -50,7 +50,40 @@ function statusNoteOf(b: KenBill): string {
   return `${b.decision_result}${vote}`;
 }
 
-function contentMarkdown(b: KenBill): string {
+function hardRecordMarkdown(b: KenBill): string {
+  // 「詳しく」ON時のみ追加する公式記録の詳細。seedの公式事実だけを使い、推測補完しない。
+  const srcs = resolveSources(b.source_keys);
+  const lines: string[] = ["## 詳しい記録（公式資料）", ""];
+  lines.push(
+    `- 正式件名：${b.bill_number}「${b.name}」`,
+    `- 会期：${sessionNameByKey.get(b.session) ?? b.session}`,
+    `- 提出日：${b.submitted_date ? formatDate(b.submitted_date) : "未公表"}`,
+    `- 議決日：${b.decision_date ? formatDate(b.decision_date) : "未公表"}`,
+    `- 付託委員会：${b.committee_label ?? "未公表"}`,
+    `- 結果：${b.decision_result}`
+  );
+  if (b.vote_total != null) {
+    lines.push(
+      `- 賛否：賛成${b.vote_for}・反対${b.vote_against}・投票総数${b.vote_total}${b.opposing_factions ? `（${b.opposing_factions}）` : ""}`,
+      `- ※票数と投票総数は公式「議案等審議結果」PDFの会派別賛否記号と会派人数から算出した値で、公式に印字された票数ではありません。${b.vote_note ?? ""}`
+    );
+  } else if (b.is_report) {
+    lines.push("- 報告案件のため、表決の賛否は公表されていません。");
+  } else if (b.is_continued) {
+    lines.push("- 継続審査中のため、表決はまだ行われていません。");
+  }
+  if (b.summary_source_category && billSummaryLabel[b.summary_source_category]) {
+    lines.push(`- 本文の出典区分：${billSummaryLabel[b.summary_source_category]}`);
+  }
+  if (srcs.length) {
+    lines.push("", "公式資料：", "");
+    for (const src of srcs) lines.push(`- [${src.label}](${src.url})`);
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+
+function contentMarkdown(b: KenBill, difficulty: "normal" | "hard" = "normal"): string {
   const d = b.detail;
   const srcs = resolveSources(b.source_keys);
   const lines: string[] = [];
@@ -108,10 +141,14 @@ function contentMarkdown(b: KenBill): string {
       ""
     );
   }
+  if (difficulty === "hard") lines.push(hardRecordMarkdown(b));
   return lines.join("\n");
 }
 
-export function toBillWithContent(b: KenBill): BillWithContent {
+export function toBillWithContent(
+  b: KenBill,
+  difficulty: "normal" | "hard" = "normal"
+): BillWithContent {
   const stances: FactionStance[] = (b.stances ?? []).map((s, i) => ({
     id: `${b.slug}-stance-${i}`,
     stance: s.type === "for" ? "for" : s.type === "against" ? "against" : "neutral",
@@ -146,8 +183,8 @@ export function toBillWithContent(b: KenBill): BillWithContent {
       bill_id: b.slug,
       title: b.plain_title,
       summary: b.one_line_summary,
-      content: contentMarkdown(b),
-      difficulty_level: "normal",
+      content: contentMarkdown(b, difficulty),
+      difficulty_level: difficulty,
       created_at: "2026-12-21T00:00:00+09:00",
       updated_at: "2026-12-21T00:00:00+09:00",
     },
@@ -158,3 +195,12 @@ export function toBillWithContent(b: KenBill): BillWithContent {
 }
 
 export const kenBillsWithContent: BillWithContent[] = bills.map(toBillWithContent);
+
+/** 難易度に応じた議案詳細（詳しくONで公式記録の詳細セクションが増える） */
+export function kenBillWithContentById(
+  id: string,
+  difficulty: "normal" | "hard"
+): BillWithContent | null {
+  const b = bills.find((x) => x.slug === id);
+  return b ? toBillWithContent(b, difficulty) : null;
+}
