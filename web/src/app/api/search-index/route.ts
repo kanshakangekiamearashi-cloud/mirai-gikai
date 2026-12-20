@@ -48,8 +48,8 @@ function buildEntries(): SearchEntry[] {
     kind: "member",
     title: m.name,
     sub: `${m.faction_label}・${m.constituency}${m.role_title ? `・${m.role_title}` : ""}`,
-    href: routes.members(),
-    text: [m.name_kana ?? ""].join(" "),
+    href: `${routes.members()}#member-${m.name}`,
+    text: [m.name_kana ?? "", m.faction_full, ...(m.special_committees ?? [])].join(" "),
   }));
   return [...billEntries, ...questionEntries, ...memberEntries];
 }
