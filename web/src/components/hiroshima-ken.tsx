@@ -48,6 +48,8 @@ export function voteText(bill: Bill): string | null {
 
 export function BillCard({ bill }: { bill: Bill }) {
   const vote = voteText(bill);
+  // カードは「やさしい見出し＋概要1文」に整理する。
+  // 正式件名（bill.name）は案件詳細ページに置く（三重表示を避ける、情報は落とさない）。
   return (
     <Link
       href={routes.billDetail(bill.slug)}
@@ -61,7 +63,6 @@ export function BillCard({ bill }: { bill: Bill }) {
       <p className="mt-2 text-lg font-bold leading-relaxed">
         {bill.plain_title}
       </p>
-      <p className="mt-1 text-sm leading-relaxed">{bill.name}</p>
       <p className="mt-2 line-clamp-3 text-base leading-[1.7]">
         {bill.one_line_summary}
       </p>
