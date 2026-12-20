@@ -1,69 +1,69 @@
 import Link from "next/link";
+import { BillCard, KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import {
-  prototypeBill,
-  prototypeQuestion,
-  prototypeSession,
-} from "@/lib/data/prototype-sample";
+  bills,
+  billsOfSession,
+  formatDate,
+  members,
+  questionItems,
+  questionsOfSession,
+  sessions,
+} from "@/lib/data/hiroshima-ken";
 import { routes } from "@/lib/routes";
 
 export default function Home() {
+  const split = bills.filter((b) => b.is_split_vote);
   return (
-    <Container className="py-24">
-      <p className="inline-block rounded-full bg-primary px-4 py-1 text-sm font-bold text-primary-foreground">
-        試作版（Cloudflare移行の検証中）
-      </p>
+    <Container className="py-16">
+      <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug md:text-4xl">
         いま広島県議会で議論されていること
         <br />
         やさしい言葉で説明します
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed">
-        これは土台の試作です。{prototypeSession.name}（
-        {prototypeSession.periodStart}〜{prototypeSession.periodEnd}
-        ）の見本として、議案1件と代表質問1件だけを収録しています。全データの移行は試作の判定後に行います。
+      <p className="mt-4 max-w-2xl text-base leading-[1.75]">
+        令和8年2月・6月・9月の3定例会について、案件{bills.length}件、代表・一般質問
+        {questionItems.length}項目、議員{members.length}
+        人を収録しています。出典は広島県議会の公式資料のみで、公表されていないものは「未公表」と明記し、推測で埋めていません。
       </p>
+      <KenNav />
 
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold">議案の見本</h2>
-        <Link
-          href={routes.billDetail(prototypeBill.id)}
-          className="mt-4 block rounded-2xl border border-primary-accent bg-white p-6 shadow-sm"
-        >
-          <p className="text-sm font-bold text-primary-accent">
-            {prototypeBill.billNumber}・{prototypeBill.decisionResult}（賛成
-            {prototypeBill.vote.for}／反対{prototypeBill.vote.against}／投票総数
-            {prototypeBill.vote.totalVoting}）
-          </p>
-          <p className="mt-2 text-xl font-bold">{prototypeBill.plainTitle}</p>
-          <p className="mt-2 line-clamp-3 leading-relaxed">
-            {prototypeBill.summary}
-          </p>
-        </Link>
-      </section>
+      {[...sessions].reverse().map((s) => {
+        const sb = billsOfSession(s.key);
+        const sq = questionsOfSession(s.key);
+        const sSplit = sb.filter((b) => b.is_split_vote).length;
+        return (
+          <section key={s.slug} className="mt-14">
+            <h2 className="text-2xl font-bold">{s.name}</h2>
+            <p className="mt-2 text-base leading-[1.75]">
+              会期 {formatDate(s.start)}〜{formatDate(s.end)}／案件{sb.length}
+              件（賛否が分かれた{sSplit}件）／質問{sq.length}項目（
+              {s.basis}）
+            </p>
+            <p className="mt-3">
+              <Link
+                className="inline-flex min-h-11 items-center font-bold text-primary underline"
+                href={routes.sessionBills(s.slug)}
+              >
+                {s.name}の案件一覧を見る
+              </Link>
+            </p>
+            <div className="mt-4 grid gap-4">
+              {sb
+                .filter((b) => b.is_split_vote)
+                .slice(0, 3)
+                .map((b) => (
+                  <BillCard key={b.slug} bill={b} />
+                ))}
+            </div>
+          </section>
+        );
+      })}
 
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold">代表質問・一般質問の見本</h2>
-        <Link
-          href={routes.questions()}
-          className="mt-4 block rounded-2xl border border-primary-accent bg-white p-6 shadow-sm"
-        >
-          <p className="text-sm font-bold text-primary-accent">
-            {prototypeQuestion.category}・{prototypeQuestion.questioner}議員（
-            {prototypeQuestion.faction}）
-          </p>
-          <p className="mt-2 text-xl font-bold">
-            {prototypeQuestion.officialItemName}
-          </p>
-          <p className="mt-2 line-clamp-3 leading-relaxed">
-            {prototypeQuestion.questionSummary}
-          </p>
-        </Link>
-      </section>
-
-      <p className="mt-12 text-sm leading-relaxed">
-        AIチャットは準備中です。出典は広島県公式サイトのみで、確認日は
-        {prototypeSession.checkedAt}です。運営：まつき
+      <p className="mt-14 text-base leading-[1.75]">
+        賛否が分かれた案件は全{split.length}
+        件です。票数は公式「議案等審議結果」の会派別賛否記号と会派人数からの算出値で、案件ページにその旨を併記しています。AIチャットは準備中です。運営：まつき
       </p>
     </Container>
   );

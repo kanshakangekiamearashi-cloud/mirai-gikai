@@ -1,42 +1,86 @@
-import Link from "next/link";
+import { KenNav, PrototypeBadge, SourceList } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
-import { prototypeQuestion, prototypeSession } from "@/lib/data/prototype-sample";
-import { routes } from "@/lib/routes";
+import {
+  formatDate,
+  questionItems,
+  questionSourceLabel,
+  questionsOfSession,
+  resolveSources,
+  sessions,
+} from "@/lib/data/hiroshima-ken";
 
 export default function QuestionsPage() {
-  const q = prototypeQuestion;
   return (
-    <Container className="py-24">
-      <p className="text-sm font-bold text-primary-accent">
-        試作版・{prototypeSession.name}
+    <Container className="py-16">
+      <PrototypeBadge />
+      <h1 className="mt-6 text-3xl font-bold leading-snug">
+        代表質問・一般質問
+      </h1>
+      <p className="mt-3 max-w-2xl text-base leading-[1.75]">
+        令和8年2月・6月・9月の3定例会で、全{questionItems.length}
+        項目を収録しています。答弁要旨には出典区分を付けています。「本会議録画の字幕由来」は正式会議録ではありません。9月の75項目は県議会だより第85号掲載項目数です（通告ベースでは100項目）。
       </p>
-      <h1 className="mt-3 text-3xl font-bold">代表質問・一般質問</h1>
-      <article className="mt-8 rounded-2xl border bg-white p-6">
-        <p className="text-sm font-bold text-primary-accent">
-          {q.category}・{q.questionDate}・{q.questioner}議員（{q.faction}・
-          {q.constituency}）
-        </p>
-        <h2 className="mt-2 text-2xl font-bold">{q.officialItemName}</h2>
-        <h3 className="mt-6 font-bold">質問</h3>
-        <p className="mt-2 leading-relaxed">{q.questionSummary}</p>
-        <h3 className="mt-6 font-bold">県の答え（{q.answerer}）</h3>
-        <p className="mt-2 leading-relaxed">{q.answerSummary}</p>
-        <p className="mt-6 text-sm">出典区分：{q.sourceCategory}</p>
-        <ul className="mt-2 list-disc space-y-2 pl-6">
-          {q.sources.map((s) => (
-            <li key={s.url}>
-              <a className="underline" href={s.url} target="_blank" rel="noreferrer">
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </article>
-      <p className="mt-10">
-        <Link className="underline" href={routes.home()}>
-          トップへ戻る
-        </Link>
-      </p>
+      <KenNav />
+
+      {[...sessions].reverse().map((s) => {
+        const list = questionsOfSession(s.key);
+        return (
+          <section key={s.slug} className="mt-14">
+            <h2 className="text-2xl font-bold">
+              {s.name}（{list.length}項目）
+            </h2>
+            <p className="mt-2 text-base leading-[1.75]">{s.basis}</p>
+            <div className="mt-6 grid gap-4">
+              {list.map((q) => (
+                <article
+                  key={q.slug}
+                  id={q.slug}
+                  className="rounded-2xl border bg-white p-5"
+                >
+                  <p className="text-sm font-bold leading-relaxed text-primary-accent">
+                    {q.question_type === "representative"
+                      ? "代表質問"
+                      : "一般質問"}
+                    ・{formatDate(q.question_date)}・{q.questioner_name}議員（
+                    {q.questioner_faction}・{q.questioner_constituency}）
+                  </p>
+                  <h3 className="mt-2 text-xl font-bold leading-[1.6]">
+                    {q.official_item_name}
+                  </h3>
+                  <p className="mt-3 text-base leading-[1.75]">
+                    <span className="font-bold">質問：</span>
+                    {q.question_summary}
+                  </p>
+                  <p className="mt-3 text-base leading-[1.75]">
+                    <span className="font-bold">
+                      県の答え{q.answerer ? `（${q.answerer}）` : ""}：
+                    </span>
+                    {q.answer_summary}
+                  </p>
+                  {q.issue_point ? (
+                    <p className="mt-3 text-base leading-[1.75]">
+                      <span className="font-bold">論点：</span>
+                      {q.issue_point}
+                    </p>
+                  ) : null}
+                  <p className="mt-4 text-sm leading-relaxed">
+                    出典区分：
+                    {questionSourceLabel[q.source_category] ??
+                      q.source_category}
+                    {q.source_note ? `／${q.source_note}` : ""}
+                  </p>
+                  <details className="mt-2">
+                    <summary className="flex min-h-11 cursor-pointer items-center font-bold text-primary">
+                      出典リンク
+                    </summary>
+                    <SourceList sources={resolveSources(q.source_keys)} />
+                  </details>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </Container>
   );
 }
