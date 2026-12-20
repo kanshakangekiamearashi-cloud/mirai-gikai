@@ -71,7 +71,7 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
           aria-hidden="true"
           className="h-5 w-1.5 rounded-full bg-primary-accent"
         />
-        広島県議会のページ
+        県議会の記録を探す
       </p>
       <ul className="mt-4 flex flex-wrap gap-2.5">
         {links.map((l) => {
