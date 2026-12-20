@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
 import { fieldsOfBill } from "@/lib/data/hiroshima-ken";
@@ -13,28 +14,58 @@ export function PrototypeBadge() {
   );
 }
 
-/** 主要ページへの案内。タップ領域44px以上を確保する。 */
+/**
+ * 主要ページへの案内（県独自要素）。
+ * 柔らかい印象のピル型ボタン（白地・淡い枠線・ふんわり影）で、
+ * タップ領域48px以上を確保する。検索だけ朱色で目立たせる。
+ */
 export function KenNav() {
   const links = [
-    { href: routes.home(), label: "トップ" },
-    { href: routes.search(), label: "🔍 検索" },
-    { href: routes.sessionBills("reiwa8-9"), label: "9月定例会の案件" },
-    { href: routes.sessionBills("reiwa8-6"), label: "6月定例会の案件" },
-    { href: routes.sessionBills("reiwa8-2"), label: "2月定例会の案件" },
-    { href: routes.questions(), label: "代表・一般質問" },
-    { href: routes.members(), label: "議員名簿" },
-    { href: routes.committees(), label: "委員会" },
-    { href: routes.sources(), label: "出典" },
+    { href: routes.home(), label: "トップ", accent: false },
+    { href: routes.search(), label: "検索", accent: true },
+    {
+      href: routes.sessionBills("reiwa8-9"),
+      label: "9月定例会の案件",
+      accent: false,
+    },
+    {
+      href: routes.sessionBills("reiwa8-6"),
+      label: "6月定例会の案件",
+      accent: false,
+    },
+    {
+      href: routes.sessionBills("reiwa8-2"),
+      label: "2月定例会の案件",
+      accent: false,
+    },
+    { href: routes.questions(), label: "代表・一般質問", accent: false },
+    { href: routes.members(), label: "議員名簿", accent: false },
+    { href: routes.committees(), label: "委員会", accent: false },
+    { href: routes.sources(), label: "出典", accent: false },
   ];
   return (
-    <nav aria-label="県版の主要ページ" className="mt-8">
-      <ul className="flex flex-wrap gap-x-3 gap-y-1">
+    <nav aria-label="県版の主要ページ" className="mt-10">
+      <p className="flex items-center gap-2 text-base font-bold text-primary">
+        <span
+          aria-hidden="true"
+          className="h-5 w-1.5 rounded-full bg-primary-accent"
+        />
+        広島県議会のページ
+      </p>
+      <ul className="mt-4 flex flex-wrap gap-2.5">
         {links.map((l) => (
           <li key={l.href}>
             <Link
               href={l.href}
-              className="flex min-h-11 items-center px-2 text-sm text-slate-600 underline underline-offset-4"
+              className={
+                l.accent
+                  ? "flex min-h-12 items-center gap-1.5 rounded-full border border-primary-accent/40 bg-primary-accent/10 px-5 text-base font-bold text-primary-accent shadow-[0_2px_10px_rgba(183,51,24,0.12)] transition hover:bg-primary-accent/15 active:scale-[0.98]"
+                  : "flex min-h-12 items-center rounded-full border border-primary/15 bg-white px-5 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:border-primary/40 active:scale-[0.98]"
+              }
             >
+              {l.accent ? (
+                <Search aria-hidden="true" className="h-5 w-5" />
+              ) : null}
               {l.label}
             </Link>
           </li>
