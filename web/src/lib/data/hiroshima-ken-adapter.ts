@@ -105,10 +105,15 @@ function contentMarkdown(b: KenBill, difficulty: "normal" | "hard" = "normal"): 
   }
   if (d.impact)
     lines.push("## 影響を受ける可能性がある人・団体", "", d.impact, "");
+  const committeeSrcs = srcs.filter((s) => s.label.includes("委員会概要"));
   lines.push(
     "## 委員会での質疑",
     "",
-    `付託委員会：${b.committee_label ?? "未公表"}。委員会での質疑の要旨は、収録データの範囲では上の「主な論点」に含まれるもの以外は未公表・未収録です。`,
+    `付託委員会：${b.committee_label ?? "未公表"}。委員会での質疑の要旨は、収録データの範囲では上の「主な論点」に含まれるもの以外は未収録です。${
+      committeeSrcs.length
+        ? "委員会の審議概要・委員会資料・主要な質疑事項は、下の「出典・関連リンク」の委員会概要で確認できます。"
+        : "常任委員会概要（審議概要・委員会資料・主要な質疑事項）は出典ページの「共通の出典」に掲載しています。"
+    }`,
     ""
   );
   lines.push("## 審議結果", "");
