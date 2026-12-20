@@ -148,7 +148,7 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
           );
         })}
       </ul>
-      <ul className="mt-4 grid grid-cols-2 gap-3">
+      <ul className="mt-4 grid grid-cols-1 gap-3">
         {cards.map((c) => {
           const active = current === c.key;
           return (
@@ -158,26 +158,26 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "block min-h-28 rounded-3xl border-2 border-primary bg-primary/5 p-4 shadow-[0_2px_10px_rgba(11,60,93,0.12)]"
-                    : "block min-h-28 rounded-3xl border border-primary/15 bg-white p-4 shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:border-primary/40 active:scale-[0.99]"
+                    ? "flex min-h-20 items-center justify-between gap-4 rounded-3xl border-2 border-primary bg-primary/5 px-5 py-4 shadow-[0_2px_10px_rgba(11,60,93,0.12)]"
+                    : "flex min-h-20 items-center justify-between gap-4 rounded-3xl border border-primary/15 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:border-primary/40 active:scale-[0.99]"
                 }
               >
-                <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-lg font-bold leading-[1.5] text-primary">
+                <span>
+                  <span className="block text-lg font-bold leading-[1.5] text-primary">
                     {c.label}
                   </span>
-                  <span className="text-base font-bold text-primary-accent">
-                    {c.count}
+                  <span className="mt-0.5 block text-sm leading-[1.7] text-slate-700">
+                    {c.description}
                   </span>
+                  {active ? (
+                    <span className="mt-0.5 block text-sm font-bold text-primary">
+                      いま見ているページ
+                    </span>
+                  ) : null}
                 </span>
-                <span className="mt-1 block text-sm leading-[1.7] text-slate-700">
-                  {c.description}
+                <span className="shrink-0 text-xl font-bold text-primary-accent">
+                  {c.count}
                 </span>
-                {active ? (
-                  <span className="mt-1 block text-sm font-bold text-primary">
-                    いま見ているページ
-                  </span>
-                ) : null}
               </Link>
             </li>
           );
