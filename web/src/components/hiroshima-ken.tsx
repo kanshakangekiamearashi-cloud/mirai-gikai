@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
+import { fieldsOfBill } from "@/lib/data/hiroshima-ken";
 import { routes } from "@/lib/routes";
 
 /** 試作表示（本公開まで維持） */
@@ -46,7 +47,13 @@ export function voteText(bill: Bill): string | null {
   return `賛成${bill.vote_for}／反対${bill.vote_against}／投票総数${bill.vote_total}`;
 }
 
-export function BillCard({ bill }: { bill: Bill }) {
+export function BillCard({
+  bill,
+  featured = false,
+}: {
+  bill: Bill;
+  featured?: boolean;
+}) {
   const vote = voteText(bill);
   // カードは「やさしい見出し＋概要1文」に整理する。
   // 正式件名（bill.name）は案件詳細ページに置く（三重表示を避ける、情報は落とさない）。
@@ -65,6 +72,21 @@ export function BillCard({ bill }: { bill: Bill }) {
       </p>
       <p className="mt-2 line-clamp-3 text-base leading-[1.7]">
         {bill.one_line_summary}
+      </p>
+      <p className="mt-3 flex flex-wrap gap-2">
+        {featured ? (
+          <span className="rounded-full bg-primary-accent px-3 py-1 text-sm font-bold text-white">
+            注目🔥
+          </span>
+        ) : null}
+        {fieldsOfBill(bill).map((f) => (
+          <span
+            key={f.key}
+            className="rounded-full border border-primary px-3 py-1 text-sm font-bold text-primary"
+          >
+            {f.label}
+          </span>
+        ))}
       </p>
     </Link>
   );

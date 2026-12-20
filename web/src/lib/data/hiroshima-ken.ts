@@ -70,3 +70,49 @@ export function formatDate(iso: string | null): string {
   const [y, m, d] = iso.split("-");
   return `${y}年${Number(m)}月${Number(d)}日`;
 }
+
+/**
+ * 分野タグ（広島市版の13分野を県向けに調整）。
+ * 付け方は案件の正式件名とやさしい見出しの語に基づく機械的な規則で、
+ * 全122件に1つ以上付く。複数分野にまたがる案件は複数付ける。
+ * どの分野にも当たらない案件は「行政・議会」に入れる。
+ * 分野は表示上の整理であり、公式の分類ではない。
+ */
+export type BillField = {
+  key: string;
+  label: string;
+  description: string;
+  pattern: RegExp;
+};
+
+export const billFields: BillField[] = [
+  { key: "budget", label: "予算・決算💴", description: "予算、補正予算、決算、県税に関する議案", pattern: /予算|決算|県税|消費税|基金|繰越|証紙|公債|管理事務費|地方財政|財源/ },
+  { key: "education", label: "子育て・教育🏫", description: "子育て支援、保育、学校教育に関する議案", pattern: /教育|学校|児童|保育|高等学校|奨学金|私学|技術専門校|技術短期大学校|母子・父子|学び/ },
+  { key: "health", label: "医療・健康🏥", description: "医療、保健、病院に関する議案", pattern: /病院|医療|国民健康保険|食品衛生/ },
+  { key: "welfare", label: "福祉・介護🤝", description: "高齢者福祉、介護、障害者支援、生活支援に関する議案", pattern: /福祉|介護|寡婦|社会福祉/ },
+  { key: "peace", label: "平和🕊️", description: "平和行政、核兵器廃絶に関する議案", pattern: /核兵器|非核|平和|被爆/ },
+  { key: "disaster", label: "防災・安全☔", description: "防災、警察、災害対策に関する議案", pattern: /減災|防災|公安委員会|警察|消防|災害|耐震|堤体|ため池|安全対策/ },
+  { key: "town", label: "まちづくり・住宅🏗️", description: "都市計画、住宅、土地造成に関する議案", pattern: /県営住宅|住宅|都市計画|景観|土地造成|被服支廠/ },
+  { key: "infra", label: "交通・水道・インフラ🚌", description: "道路、橋、港湾、下水道に関する議案", pattern: /道路|高速道路|港湾|流域下水道|橋|トンネル|工事請負|国道|池地区/ },
+  { key: "environment", label: "環境・脱炭素🌱", description: "環境、森林、脱炭素に関する議案", pattern: /環境|脱炭素|県営林|県民の森|林道/ },
+  { key: "industry", label: "産業・観光🏭", description: "産業振興、雇用、農林水産業に関する議案", pattern: /中小企業|水産|かき|カキ|農村|農林|商工|労働|信用保証|酒類|軽油|原油|造船|空港|養殖/ },
+  { key: "community", label: "地域・市民生活🏘️", description: "地域づくり、文化、スポーツに関する議案", pattern: /ひろしまビジョン|地域再生|中山間|文化|スポーツ|県民総ぐるみ/ },
+  { key: "digital", label: "デジタル🖥️", description: "デジタル化、情報通信の利用に関する議案", pattern: /情報通信|個人番号/ },
+  { key: "admin", label: "行政・議会🏛️", description: "行政手続、人事、議会運営、その他の行政に関する議案", pattern: /議会|選挙区|議員の定数|人事委員会|職員の|手当|任命の同意|選任の同意|訴え|和解|損害賠償|監査|附属機関|公益認定|証明事務|事務を市町|副知事|会議規則|指定管理|定款/ },
+];
+
+const adminField = billFields[billFields.length - 1];
+
+export function fieldsOfBill(bill: Bill): BillField[] {
+  const text = `${bill.name} ${bill.plain_title}`;
+  const matched = billFields.filter((f) => f.pattern.test(text));
+  return matched.length > 0 ? matched : [adminField];
+}
+
+export function fieldByKey(key: string): BillField | undefined {
+  return billFields.find((f) => f.key === key);
+}
+
+export function billsOfField(key: string): Bill[] {
+  return bills.filter((b) => fieldsOfBill(b).some((f) => f.key === key));
+}

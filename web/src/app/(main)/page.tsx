@@ -2,8 +2,11 @@ import Link from "next/link";
 import { BillCard, KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
 import { Container } from "@/components/layouts/container";
 import {
+  billFields,
   bills,
+  billsOfField,
   billsOfSession,
+  fieldsOfBill,
   formatDate,
   members,
   questionItems,
@@ -14,6 +17,13 @@ import { routes } from "@/lib/routes";
 
 export default function Home() {
   const split = bills.filter((b) => b.is_split_vote);
+  const latest = sessions[sessions.length - 1];
+  const latestBills = billsOfSession(latest.key);
+  // 注目の議案の選定基準: 最新の定例会で賛否が分かれた案件（全件）。
+  // 恣意的な選定ではなく、会派間で意見が分かれたことが公式記録で分かる案件に限る。
+  const featured = latestBills.filter((b) => b.is_split_vote);
+  const archive = sessions[sessions.length - 2];
+  const archiveBills = billsOfSession(archive.key);
   return (
     <Container className="pb-16 pt-6">
       <section className="relative overflow-hidden rounded-3xl">
@@ -54,42 +64,135 @@ export default function Home() {
       </p>
       <KenNav />
 
-      {[...sessions].reverse().map((s) => {
-        const sb = billsOfSession(s.key);
-        const sq = questionsOfSession(s.key);
-        const sSplit = sb.filter((b) => b.is_split_vote).length;
+      <section className="mt-14">
+        <h2 className="text-2xl font-bold">本日は</h2>
+        <p className="mt-2 text-3xl font-bold">閉会中</p>
+        <p className="mt-2 text-base leading-[1.75]">
+          収録は{latest.name}（{formatDate(latest.start)}〜
+          {formatDate(latest.end)}）までです。次の定例会の結果は、公式資料が出てから追加します。
+        </p>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="text-2xl font-bold">注目の議案🔥</h2>
+        <p className="mt-2 text-base leading-[1.75]">
+          {latest.name}で賛否が分かれた案件です。会派間で意見が分かれたことが公式の審議結果で分かる案件を、全部載せています。
+        </p>
+        <div className="mt-4 grid gap-4">
+          {featured.map((b) => (
+            <BillCard key={b.slug} bill={b} featured />
+          ))}
+        </div>
+      </section>
+
+      {billFields.map((field) => {
+        const inLatest = latestBills.filter((b) =>
+          fieldsOfBill(b).some((f) => f.key === field.key),
+        );
+        if (inLatest.length === 0) return null;
+        const total = billsOfField(field.key).length;
         return (
-          <section key={s.slug} className="mt-14">
-            <h2 className="text-2xl font-bold">{s.name}</h2>
+          <section key={field.key} className="mt-14">
+            <h2 className="text-2xl font-bold">{field.label}</h2>
             <p className="mt-2 text-base leading-[1.75]">
-              会期 {formatDate(s.start)}〜{formatDate(s.end)}／案件{sb.length}
-              件（賛否が分かれた{sSplit}件）／質問{sq.length}項目（
-              {s.basis}）
+              {field.description}（{latest.name}では{inLatest.length}件、3定例会あわせて{total}件）
             </p>
+            <div className="mt-4 grid gap-4">
+              {inLatest.slice(0, 3).map((b) => (
+                <BillCard key={b.slug} bill={b} />
+              ))}
+            </div>
             <p className="mt-3">
               <Link
                 className="inline-flex min-h-11 items-center font-bold text-primary underline"
-                href={routes.sessionBills(s.slug)}
+                href={routes.fieldBills(field.key)}
               >
-                {s.name}の案件一覧を見る
+                その他の{field.label}議案はこちら
               </Link>
             </p>
-            <div className="mt-4 grid gap-4">
-              {sb
-                .filter((b) => b.is_split_vote)
-                .slice(0, 3)
-                .map((b) => (
-                  <BillCard key={b.slug} bill={b} />
-                ))}
-            </div>
           </section>
         );
       })}
 
-      <p className="mt-14 text-base leading-[1.75]">
-        賛否が分かれた案件は全{split.length}
-        件です。票数は公式「議案等審議結果」の会派別賛否記号と会派人数からの算出値で、案件ページにその旨を併記しています。右下の「収録データから探す案内」で、収録の中だけを探して質問できます。運営：まつき
-      </p>
+      <section className="mt-14">
+        <h2 className="text-2xl font-bold">Archive</h2>
+        <p className="mt-2 text-base leading-[1.75]">過去の定例会に上程された議案</p>
+        <h3 className="mt-6 text-xl font-bold">
+          {archive.name}の議案{archiveBills.length}件
+        </h3>
+        <p className="mt-2 text-base leading-[1.75]">
+          {formatDate(archive.start)}〜{formatDate(archive.end)}に実施された{archive.name}
+        </p>
+        <div className="mt-4 grid gap-4">
+          {archiveBills.slice(0, 5).map((b) => (
+            <BillCard key={b.slug} bill={b} />
+          ))}
+        </div>
+        <p className="mt-3">
+          <Link
+            className="inline-flex min-h-11 items-center font-bold text-primary underline"
+            href={routes.sessionBills(archive.slug)}
+          >
+            もっと読む
+          </Link>
+        </p>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="text-2xl font-bold">過去の会期一覧</h2>
+        <p className="mt-2 text-base leading-[1.75]">
+          会期ごとの提出議案をまとめて見られます
+        </p>
+        <ul className="mt-4 grid gap-3">
+          {[...sessions].reverse().map((s) => {
+            const sb = billsOfSession(s.key);
+            const sq = questionsOfSession(s.key);
+            return (
+              <li key={s.slug}>
+                <Link
+                  className="flex min-h-11 flex-wrap items-center gap-x-3 rounded-2xl border border-primary px-4 py-3 text-base font-bold text-primary"
+                  href={routes.sessionBills(s.slug)}
+                >
+                  <span>{s.name}</span>
+                  <span>
+                    {formatDate(s.start)}〜{formatDate(s.end)}
+                  </span>
+                  <span>
+                    案件{sb.length}件／質問{sq.length}項目
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="text-2xl font-bold">About</h2>
+        <h3 className="mt-4 text-xl font-bold">みらい議会＠広島県とは</h3>
+        <p className="mt-2 text-base leading-[1.75]">
+          広島県議会でどんな議案が検討され、どんな質問が交わされたかを、公式資料をもとにやさしい言葉で伝える非公式のサイトです。運営：まつき
+        </p>
+        <p className="mt-2 text-base leading-[1.75]">
+          このサイトは政党「チームみらい」が運営するものではありません。本家「みらい議会」をフォークして作っています。
+        </p>
+        <p className="mt-2 text-base leading-[1.75]">
+          出典は広島県議会の公式資料のみです。公表されていないものは「未公表」と明記し、答弁要旨は出典区分（正式会議録／県議会だより／本会議録画の字幕由来）を分けて表示します。賛否が分かれた案件は全{split.length}
+          件で、票数は公式「議案等審議結果」の会派別賛否記号と会派人数からの算出値であることを案件ページに併記しています。
+        </p>
+        <p className="mt-2 text-base leading-[1.75]">
+          同じ内容の静的版「
+          <a
+            className="font-bold text-primary underline"
+            href="https://muse.ai/s/mirai-gikai-hiroshima-ken-wxs6qxaj5gxr3c/7nYk4EGmVToTSKY3oml80IMJR6FBZIJ3bX7rL_KyE8I"
+            target="_blank"
+            rel="noreferrer"
+          >
+            みえるみらい＠広島県
+          </a>
+          」も並行して公開しています。右下の「収録データから探す案内」で、収録の中だけを探して質問できます。
+        </p>
+      </section>
     </Container>
   );
 }

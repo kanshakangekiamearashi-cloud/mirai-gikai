@@ -46,4 +46,5 @@ export const routes = {
   members: () => "/members" as const,
   committees: () => "/committees" as const,
   sources: () => "/sources" as const,
+  fieldBills: (key: string) => `/fields/${key}` as const,
 } as const;
