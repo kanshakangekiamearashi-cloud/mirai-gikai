@@ -19,7 +19,7 @@ export async function getPreviousSessionBills(): Promise<PreviousSessionBillsRes
   const list = billsOfSession("jun");
   return {
     session,
-    bills: list.slice(0, 5).map(toBillWithContent),
+    bills: list.slice(0, 5).map((b) => toBillWithContent(b)),
     totalBillCount: list.length,
   };
 }

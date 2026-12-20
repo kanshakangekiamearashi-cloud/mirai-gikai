@@ -9,7 +9,7 @@ export async function getBillsByFeaturedTags(): Promise<BillsByTag[]> {
       tag: { id: f.key, label: f.label, description: f.description, priority: i },
       bills: billsOfField(f.key)
         .filter((b) => b.session === "sep")
-        .map(toBillWithContent),
+        .map((b) => toBillWithContent(b)),
     }))
     .filter((r) => r.bills.length > 0);
 }
