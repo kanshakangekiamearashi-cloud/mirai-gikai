@@ -2,7 +2,13 @@ import { Search } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
-import { fieldsOfBill } from "@/lib/data/hiroshima-ken";
+import {
+  committees,
+  fieldsOfBill,
+  members,
+  questionItems,
+  sources,
+} from "@/lib/data/hiroshima-ken";
 import { hardSummary } from "@/lib/data/hiroshima-ken-adapter";
 import { routes } from "@/lib/routes";
 
@@ -31,12 +37,11 @@ export type KenNavCurrent =
 /**
  * 主要ページへの案内（県独自要素）。
  * 会期への導線はトップの「過去の会期一覧」に一本化し、ここには置かない。
- * 柔らかい印象のピル型ボタン（白地・淡い枠線・ふんわり影）で、
- * タップ領域48px以上を確保する。検索だけ朱色で目立たせ、
- * 現在地のピルは塗りつぶして分かるようにする。
+ * トップ・検索はピル型ボタン、質問・名簿・委員会・出典は件数つきの
+ * 大きなカードにする。現在地は塗り・枠で分かるようにする。
  */
 export function KenNav({ current }: { current?: KenNavCurrent }) {
-  const links: {
+  const pills: {
     href: Route;
     label: string;
     accent: boolean;
@@ -44,25 +49,42 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
   }[] = [
     { href: routes.home(), label: "トップ", accent: false, key: "home" },
     { href: routes.search(), label: "検索", accent: true, key: "search" },
+  ];
+  const cards: {
+    href: Route;
+    label: string;
+    count: string;
+    description: string;
+    key: KenNavCurrent;
+  }[] = [
     {
       href: routes.questions(),
       label: "代表・一般質問",
-      accent: false,
+      count: `${questionItems.length}項目`,
+      description: "令和8年2月・6月・9月定例会の質問と県の答え",
       key: "questions",
     },
     {
       href: routes.members(),
       label: "議員名簿",
-      accent: false,
+      count: `${members.length}人`,
+      description: "会派・選挙区・委員会・質問実績",
       key: "members",
     },
     {
       href: routes.committees(),
       label: "委員会",
-      accent: false,
+      count: `${committees.length}委員会`,
+      description: "常任委員会6つと決算特別委員会の構成",
       key: "committees",
     },
-    { href: routes.sources(), label: "出典", accent: false, key: "sources" },
+    {
+      href: routes.sources(),
+      label: "出典",
+      count: `${sources.length}件`,
+      description: "県議会公式資料へのリンク",
+      key: "sources",
+    },
   ];
   return (
     <nav aria-label="県版の主要ページ" className="mt-10">
@@ -74,7 +96,7 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
         県議会の記録を探す
       </p>
       <ul className="mt-4 flex flex-wrap gap-2.5">
-        {links.map((l) => {
+        {pills.map((l) => {
           const active = current === l.key;
           return (
             <li key={l.href}>
@@ -93,6 +115,41 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
                   <Search aria-hidden="true" className="h-5 w-5" />
                 ) : null}
                 {l.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="mt-4 grid grid-cols-2 gap-3">
+        {cards.map((c) => {
+          const active = current === c.key;
+          return (
+            <li key={c.href}>
+              <Link
+                href={c.href}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "block min-h-28 rounded-3xl border-2 border-primary bg-primary/5 p-4 shadow-[0_2px_10px_rgba(11,60,93,0.12)]"
+                    : "block min-h-28 rounded-3xl border border-primary/15 bg-white p-4 shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:border-primary/40 active:scale-[0.99]"
+                }
+              >
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-lg font-bold leading-[1.5] text-primary">
+                    {c.label}
+                  </span>
+                  <span className="text-base font-bold text-primary-accent">
+                    {c.count}
+                  </span>
+                </span>
+                <span className="mt-1 block text-sm leading-[1.7] text-slate-700">
+                  {c.description}
+                </span>
+                {active ? (
+                  <span className="mt-1 block text-sm font-bold text-primary">
+                    いま見ているページ
+                  </span>
+                ) : null}
               </Link>
             </li>
           );
