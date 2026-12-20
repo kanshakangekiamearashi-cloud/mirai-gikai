@@ -89,7 +89,7 @@ export default function MembersPage() {
         広島県議会議員{members.length}
         人（定数64・欠員1）です。名簿は2026年6月30日時点、会派代表者は2026年7月1日時点、常任委員会は2026年7月2日就任の公式名簿によります。ふりがな・期数・特別委員会・公式プロフィールは、公式資料で確認できた分だけを載せています（未取得の議員はその旨を表示しています）。顔写真は転載せず、公式プロフィールへのリンクで案内します。
       </p>
-      <KenNav />
+      <KenNav current="members" />
 
       <section className="mt-10">
         <h2 className="flex items-center gap-2 text-2xl font-bold">

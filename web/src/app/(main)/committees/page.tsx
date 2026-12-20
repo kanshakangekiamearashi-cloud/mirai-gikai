@@ -18,7 +18,7 @@ export default function CommitteesPage() {
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
         常任委員会6つと決算特別委員会の構成です。構成は公式資料で確認できた範囲を載せています。議会運営委員会と2月予算特別委員会は、公式資料の注記のみのため構成を構造化していません。
       </p>
-      <KenNav />
+      <KenNav current="committees" />
 
       <div className="mt-10 grid gap-8">
         {sorted.map((c) => {

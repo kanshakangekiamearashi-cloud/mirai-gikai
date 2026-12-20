@@ -15,7 +15,7 @@ export default function SearchPage() {
         令和8年2月・6月・9月定例会の収録データから探します。答弁要旨の出典区分（県議会だより、録画字幕由来、正式会議録）は結果にも表示します。
       </p>
       <KenSearch />
-      <KenNav />
+      <KenNav current="search" />
     </Container>
   );
 }

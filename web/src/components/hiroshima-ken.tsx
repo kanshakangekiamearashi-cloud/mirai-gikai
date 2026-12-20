@@ -19,29 +19,49 @@ export function PrototypeBadge() {
  * 柔らかい印象のピル型ボタン（白地・淡い枠線・ふんわり影）で、
  * タップ領域48px以上を確保する。検索だけ朱色で目立たせる。
  */
-export function KenNav() {
-  const links = [
-    { href: routes.home(), label: "トップ", accent: false },
-    { href: routes.search(), label: "検索", accent: true },
+export type KenNavCurrent =
+  | "home"
+  | "search"
+  | "questions"
+  | "members"
+  | "committees"
+  | "sources";
+
+/**
+ * 主要ページへの案内（県独自要素）。
+ * 会期への導線はトップの「過去の会期一覧」に一本化し、ここには置かない。
+ * 柔らかい印象のピル型ボタン（白地・淡い枠線・ふんわり影）で、
+ * タップ領域48px以上を確保する。検索だけ朱色で目立たせ、
+ * 現在地のピルは塗りつぶして分かるようにする。
+ */
+export function KenNav({ current }: { current?: KenNavCurrent }) {
+  const links: {
+    href: string;
+    label: string;
+    accent: boolean;
+    key: KenNavCurrent;
+  }[] = [
+    { href: routes.home(), label: "トップ", accent: false, key: "home" },
+    { href: routes.search(), label: "検索", accent: true, key: "search" },
     {
-      href: routes.sessionBills("reiwa8-9"),
-      label: "9月定例会の案件",
+      href: routes.questions(),
+      label: "代表・一般質問",
       accent: false,
+      key: "questions",
     },
     {
-      href: routes.sessionBills("reiwa8-6"),
-      label: "6月定例会の案件",
+      href: routes.members(),
+      label: "議員名簿",
       accent: false,
+      key: "members",
     },
     {
-      href: routes.sessionBills("reiwa8-2"),
-      label: "2月定例会の案件",
+      href: routes.committees(),
+      label: "委員会",
       accent: false,
+      key: "committees",
     },
-    { href: routes.questions(), label: "代表・一般質問", accent: false },
-    { href: routes.members(), label: "議員名簿", accent: false },
-    { href: routes.committees(), label: "委員会", accent: false },
-    { href: routes.sources(), label: "出典", accent: false },
+    { href: routes.sources(), label: "出典", accent: false, key: "sources" },
   ];
   return (
     <nav aria-label="県版の主要ページ" className="mt-10">
@@ -53,23 +73,29 @@ export function KenNav() {
         広島県議会のページ
       </p>
       <ul className="mt-4 flex flex-wrap gap-2.5">
-        {links.map((l) => (
-          <li key={l.href}>
-            <Link
-              href={l.href}
-              className={
-                l.accent
-                  ? "flex min-h-12 items-center gap-1.5 rounded-full border border-primary-accent/40 bg-primary-accent/10 px-5 text-base font-bold text-primary-accent shadow-[0_2px_10px_rgba(183,51,24,0.12)] transition hover:bg-primary-accent/15 active:scale-[0.98]"
-                  : "flex min-h-12 items-center rounded-full border border-primary/15 bg-white px-5 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:border-primary/40 active:scale-[0.98]"
-              }
-            >
-              {l.accent ? (
-                <Search aria-hidden="true" className="h-5 w-5" />
-              ) : null}
-              {l.label}
-            </Link>
-          </li>
-        ))}
+        {links.map((l) => {
+          const active = current === l.key;
+          return (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "flex min-h-12 items-center gap-1.5 rounded-full border border-primary bg-primary px-5 text-base font-bold text-primary-foreground shadow-[0_2px_10px_rgba(11,60,93,0.18)]"
+                    : l.accent
+                      ? "flex min-h-12 items-center gap-1.5 rounded-full border border-primary-accent/40 bg-primary-accent/10 px-5 text-base font-bold text-primary-accent shadow-[0_2px_10px_rgba(183,51,24,0.12)] transition hover:bg-primary-accent/15 active:scale-[0.98]"
+                      : "flex min-h-12 items-center rounded-full border border-primary/15 bg-white px-5 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)] transition hover:border-primary/40 active:scale-[0.98]"
+                }
+              >
+                {l.accent ? (
+                  <Search aria-hidden="true" className="h-5 w-5" />
+                ) : null}
+                {l.label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

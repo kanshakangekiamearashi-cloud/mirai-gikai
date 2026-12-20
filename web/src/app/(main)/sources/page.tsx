@@ -17,7 +17,7 @@ export default function SourcesPage() {
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
         2026年12月21日に一次資料を充実しました。意見書本文、会期日程と委員会開催日程、予算説明書と補正予算案の概要、決算審査意見書、常任委員会概要、正式会議録（議事録の閲覧と検索）へのリンクを追加しています。請願・決議は令和8年2月・6月・9月の議案等審議結果に掲載がなく、陳情の個別内容、報告案件と議員提出議案の本文は公式サイトに掲載がありません（未公表）。
       </p>
-      <KenNav />
+      <KenNav current="sources" />
 
       {[...sessions].reverse().map((s) => {
         const list = sources.filter((x) => x.session === s.key);
