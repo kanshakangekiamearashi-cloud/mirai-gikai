@@ -62,6 +62,15 @@ export async function BillDetailLayout({
           }
         />
         <Container>
+          {currentDifficulty === "hard" && (
+            <div
+              role="note"
+              className="mt-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-base leading-relaxed"
+            >
+              <strong>詳しく表示中</strong>
+              ：各セクションの冒頭に、公式記録（正式件名・会期・提出日・議決日・付託委員会・賛否・出典区分・公式資料）を出しています。票数は公式資料からの算出値です。未公表の情報は「未公表」と明記しています。
+            </div>
+          )}
           {/* 議案ステータス進捗 */}
           <div className="my-8">
             <BillStatusProgress
@@ -92,6 +101,12 @@ export async function BillDetailLayout({
         )}
         {showStances && (
           <div className="my-8">
+            {currentDifficulty === "hard" && (
+              <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-base leading-relaxed">
+                <strong>詳しく（公式記録）</strong>
+                ：下の会派別賛否は公式「議案等審議結果」PDFの会派別賛否記号に基づきます。票数と投票総数は会派人数からの算出値で、公式に印字された票数ではありません。
+              </p>
+            )}
             <FactionStanceCard
               stances={bill.faction_stances ?? []}
               billStatus={bill.status}
@@ -105,6 +120,12 @@ export async function BillDetailLayout({
 
         {/* 公式資料への導線と更新日 */}
         <div className="my-8">
+          {currentDifficulty === "hard" && (
+            <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-base leading-relaxed">
+              <strong>詳しく（公式記録）</strong>
+              ：下の公式資料は広島県議会の公式一次資料へのリンクです。未公表の資料は「未公表」と明記し、推測で補っていません。
+            </p>
+          )}
           <BillOfficialSources bill={bill} session={session} />
         </div>
 
