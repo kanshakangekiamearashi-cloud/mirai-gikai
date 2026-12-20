@@ -194,7 +194,7 @@ export function toBillWithContent(
   };
 }
 
-export const kenBillsWithContent: BillWithContent[] = bills.map(toBillWithContent);
+export const kenBillsWithContent: BillWithContent[] = bills.map((b) => toBillWithContent(b));
 
 /** 難易度に応じた議案詳細（詳しくONで公式記録の詳細セクションが増える） */
 export function kenBillWithContentById(
