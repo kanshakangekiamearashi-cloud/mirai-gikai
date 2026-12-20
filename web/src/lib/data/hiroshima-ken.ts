@@ -57,6 +57,7 @@ export const questionSourceLabel: Record<string, string> = {
   council_newsletter: "県議会だより掲載の要旨",
   plenary_recording: "本会議録画の字幕由来（正式会議録ではありません）",
   formal_minutes: "正式会議録",
+  unpublished: "通告項目のみ（答弁要旨は未収録）",
 };
 
 /** 案件概要の出典区分表示（未公表・推定のみ値を持つ）。 */

@@ -8,7 +8,7 @@ import { Container } from "@/components/layouts/container";
  */
 export const metadata = kenMetadata(
   "検索",
-  "令和8年2月・6月・9月定例会の議案122件、代表・一般質問226項目、議員63人から探せる検索です。",
+  "令和8年2月・6月・9月定例会の議案122件、代表・一般質問251項目、議員63人から探せる検索です。",
   "/search",
 );
 

@@ -1,4 +1,9 @@
-import { KenNav, PrototypeBadge, kenMetadata } from "@/components/hiroshima-ken";
+import {
+  KenNav,
+  PrototypeBadge,
+  SourceList,
+  kenMetadata,
+} from "@/components/hiroshima-ken";
 import { KenMembers, type MemberCard } from "@/components/ken-members";
 import { Container } from "@/components/layouts/container";
 import {
@@ -6,6 +11,7 @@ import {
   factions,
   members,
   questionItems,
+  resolveSources,
   sessions,
 } from "@/lib/data/hiroshima-ken";
 import { routes } from "@/lib/routes";
@@ -136,6 +142,36 @@ export default function MembersPage() {
             );
           })}
         </ul>
+      </section>
+
+
+      <section className="mt-12">
+        <h2 className="flex items-center gap-2 text-2xl font-bold">
+          <span
+            aria-hidden="true"
+            className="h-6 w-1.5 rounded-full bg-primary-accent"
+          />
+          政務活動費・議長交際費
+        </h2>
+        <p className="mt-3 max-w-2xl text-base leading-[1.75]">
+          政務活動費の収支報告と使途基準、議長交際費の支出状況は、県議会公式サイトで公開されています。
+        </p>
+        <div className="mt-4">
+          <SourceList
+            sources={resolveSources([
+              "seimu_r7_page",
+              "seimu_r7_pdf",
+              "seimu_r6_pdf",
+              "seimu_r5_pdf",
+              "seimu_r4_pdf",
+              "seimu_r3_pdf",
+              "seimu_youryou",
+              "gicho_kousai_r8",
+              "gicho_kousai_r7",
+              "kyokucho_kousai_r8",
+            ])}
+          />
+        </div>
       </section>
 
       <section className="mt-12">
