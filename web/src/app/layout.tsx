@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 import { brandColors } from "@/config/brand";
 import { siteConfig } from "@/config/site.config";
 import { env } from "@/lib/env";
+import { ClientErrorReporter } from "@/lib/client-error-reporter";
 import { TEXT_SIZE_INIT_SCRIPT } from "@/lib/text-size/storage";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -92,6 +93,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: TEXT_SIZE_INIT_SCRIPT }}
         />
         <NextTopLoader showSpinner={false} color={brandColors.primary} />
+        <ClientErrorReporter />
         {children}
       </body>
     </html>

@@ -11,7 +11,6 @@ import { BillsByTagSection } from "@/features/bills/server/components/bills-by-t
 import { FeaturedBillSection } from "@/features/bills/server/components/featured-bill-section";
 import { PreviousSessionSection } from "@/features/bills/server/components/previous-session-section";
 import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
-import type { BillWithContent } from "@/features/bills/shared/types";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
 import { PastSessionsSection } from "@/features/council-sessions/server/components/past-sessions-section";
@@ -32,15 +31,8 @@ export default async function Home() {
 
   const featuredBillIds = new Set(featuredBills.map((b) => b.id));
 
-  const toBillChatContext = (bill: BillWithContent) => {
-    return {
-      name: `${bill.bill_content?.title}（${bill.name}）`,
-      summary: bill.bill_content?.summary,
-      tags: bill.tags?.map((tag) => tag.label) || [],
-      isFeatured: featuredBills.some((b) => b.id === bill.id),
-    };
-  };
-
+  // チャットの文脈はサーバー側の収録データ要約で補うため、議案一覧を
+  // HTMLに埋め込まない（県独自ページの KenChatBar と同じ方式）。
   return (
     <>
       <Hero />
@@ -141,13 +133,7 @@ export default async function Home() {
 
       {/* チャット機能 */}
       {siteConfig.features.aiChat && (
-        <HomeChatClient
-          currentDifficulty={currentDifficulty}
-          bills={billsByTag
-            .flatMap((x) => x.bills)
-            .concat(featuredBills)
-            .map(toBillChatContext)}
-        />
+        <HomeChatClient currentDifficulty={currentDifficulty} />
       )}
     </>
   );

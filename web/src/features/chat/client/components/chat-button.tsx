@@ -1,6 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
@@ -11,7 +12,13 @@ import {
   useState,
 } from "react";
 import type { BillWithContent } from "@/features/bills/shared/types";
-import { ChatWindow } from "./chat-window";
+
+// チャットウィンドウ（マークダウン描画等で約934KB/圧縮約278KBのチャンク）は
+// 開くまで読み込まない。pc幅では常時表示のためマウント時に読み込む。
+const ChatWindow = dynamic(
+  () => import("./chat-window").then((m) => m.ChatWindow),
+  { ssr: false }
+);
 
 // アニメーション定数
 const ANIMATION_DURATION = {
@@ -42,6 +49,7 @@ export interface ChatButtonRef {
 export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
   ({ billContext, hasInterviewConfig, difficultyLevel, pageContext }, ref) => {
     const [isOpen, setIsOpen] = useState(false);
+    const [chatLoaded, setChatLoaded] = useState(false);
     const [isCompact, setIsCompact] = useState(false);
     const [showText, setShowText] = useState(true);
     const [openedWithText, setOpenedWithText] = useState(false);
@@ -54,6 +62,13 @@ export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
     // ページ遷移時にチャットセッションをリセット
     // biome-ignore lint/correctness/useExhaustiveDependencies: pathnameが変わるたびに新しいIDを生成するため意図的に依存配列に含めている
     const sessionId = useMemo(() => crypto.randomUUID(), [pathname]);
+
+    // pc幅（1000px以上）はチャットが常時表示されるため先に読み込む
+    useEffect(() => {
+      if (window.matchMedia("(min-width: 1000px)").matches) {
+        setChatLoaded(true);
+      }
+    }, []);
 
     useImperativeHandle(ref, () => ({
       openWithText: (selectedText: string) => {
@@ -71,6 +86,7 @@ export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
             : selectedText;
         const questionText = `「${clipped}」について教えてください。`;
         setOpenedWithText(true);
+        setChatLoaded(true);
         setIsOpen(true);
         chatState.sendMessage({
           text: questionText,
@@ -125,7 +141,12 @@ export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
           >
             <button
               type="button"
-              onClick={() => setIsOpen(true)}
+              onPointerDown={() => setChatLoaded(true)}
+              onFocus={() => setChatLoaded(true)}
+              onClick={() => {
+                setChatLoaded(true);
+                setIsOpen(true);
+              }}
               className={`relative bg-white rounded-[50px] hover:opacity-90 flex items-center w-full py-2 transition-all ease-in-out ${
                 isCompact
                   ? "h-[35px] px-4 justify-center gap-2.5"
@@ -169,20 +190,22 @@ export const ChatButton = forwardRef<ChatButtonRef, ChatButtonProps>(
           </div>
         </div>
 
-        <ChatWindow
-          billContext={billContext}
-          hasInterviewConfig={hasInterviewConfig}
-          difficultyLevel={difficultyLevel}
-          chatState={chatState}
-          isOpen={isOpen}
-          onClose={() => {
-            setIsOpen(false);
-            setOpenedWithText(false);
-          }}
-          pageContext={pageContext}
-          disableAutoFocus={openedWithText}
-          sessionId={sessionId}
-        />
+        {chatLoaded ? (
+          <ChatWindow
+            billContext={billContext}
+            hasInterviewConfig={hasInterviewConfig}
+            difficultyLevel={difficultyLevel}
+            chatState={chatState}
+            isOpen={isOpen}
+            onClose={() => {
+              setIsOpen(false);
+              setOpenedWithText(false);
+            }}
+            pageContext={pageContext}
+            disableAutoFocus={openedWithText}
+            sessionId={sessionId}
+          />
+        ) : null}
       </>
     );
   }

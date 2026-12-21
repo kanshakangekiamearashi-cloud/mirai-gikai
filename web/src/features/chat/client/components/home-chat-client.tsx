@@ -5,28 +5,18 @@ import { ChatButton } from "./chat-button";
 
 interface HomeChatClientProps {
   currentDifficulty: DifficultyLevelEnum;
-  bills: Array<{
-    name: string;
-    summary?: string;
-    tags?: string[];
-    isFeatured?: boolean;
-  }>;
 }
 
 /**
- * トップページ用のチャット機能を提供するコンポーネント
+ * トップページ用のチャット機能を提供するコンポーネント。
+ * 議案の文脈はサーバー側の収録データ要約で補うため、議案一覧を
+ * ページHTMLに埋め込まない（KenChatBar と同じ方式）。
  */
-export function HomeChatClient({
-  currentDifficulty,
-  bills,
-}: HomeChatClientProps) {
+export function HomeChatClient({ currentDifficulty }: HomeChatClientProps) {
   return (
     <ChatButton
       difficultyLevel={currentDifficulty}
-      pageContext={{
-        type: "home",
-        bills,
-      }}
+      pageContext={{ type: "home", bills: [] }}
     />
   );
 }
