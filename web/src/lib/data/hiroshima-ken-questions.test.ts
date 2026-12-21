@@ -6,6 +6,7 @@ import {
   fieldsOfQuestion,
   filterQuestions,
   pickTopQuestions,
+  splitIssuePoints,
 } from "./hiroshima-ken-questions";
 
 const items: FilterableQuestion[] = questionItems.map((q) => ({
@@ -88,5 +89,27 @@ describe("pickTopQuestions", () => {
     );
     // 質問者3人全員の最初の項目が入る
     expect(new Set(picked.map((q) => q.questioner_name)).size).toBe(3);
+  });
+});
+
+describe("splitIssuePoints", () => {
+  it("論点を文ごとに分け、文は変えない", () => {
+    expect(splitIssuePoints("一点目です。二点目です。")).toEqual([
+      "一点目です。",
+      "二点目です。",
+    ]);
+    expect(splitIssuePoints("")).toEqual([]);
+  });
+
+  it("トップ5件の論点が2〜3点に分かれる", () => {
+    const sep = questionItems.filter((q) => q.session === "sep");
+    const picked = pickTopQuestions(sep, 5);
+    expect(picked).toHaveLength(5);
+    for (const q of picked) {
+      expect(q.issue_point).toBeTruthy();
+      const points = splitIssuePoints(q.issue_point ?? "");
+      expect(points.length).toBeGreaterThanOrEqual(2);
+      expect(points.length).toBeLessThanOrEqual(3);
+    }
   });
 });

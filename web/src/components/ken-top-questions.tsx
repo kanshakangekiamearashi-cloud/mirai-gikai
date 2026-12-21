@@ -7,6 +7,7 @@ import {
   questionsOfSession,
   sessions,
 } from "@/lib/data/hiroshima-ken";
+import { KenQuestionRonten } from "@/components/ken-question-ronten";
 import { pickTopQuestions } from "@/lib/data/hiroshima-ken-questions";
 import { routes } from "@/lib/routes";
 
@@ -30,7 +31,7 @@ export function KenTopQuestions() {
         <p className="text-xs font-medium leading-[1.67] text-mirai-text-secondary">
           直近の定例会（{latest.name}
           ）の代表質問から、質問者ごとに順番に5件を掲載しています。全
-          {questionItems.length}項目は「もっと読む」から見られます
+          {questionItems.length}項目は「もっと読む」から見られます。論点は質問・答弁要旨をもとにした編集による整理です
         </p>
       </div>
 
@@ -61,6 +62,7 @@ export function KenTopQuestions() {
               {latest.name}・{formatDate(q.question_date)}・{q.questioner_name}
               議員（{q.questioner_faction}・{q.questioner_constituency}）
             </p>
+            <KenQuestionRonten issuePoint={q.issue_point} />
             {q.question_summary ? (
               <p className="mt-4 break-words text-base leading-[1.85]">
                 <span className="font-bold">質問：</span>

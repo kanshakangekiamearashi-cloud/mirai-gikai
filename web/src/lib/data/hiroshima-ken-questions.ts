@@ -225,3 +225,16 @@ export function pickTopQuestions<
   }
   return picked.sort((a, b) => a.question_order - b.question_order);
 }
+
+/**
+ * 論点の文を箇条書き用に分ける。
+ * 論点は収録されている質問・答弁要旨の範囲で編集が整理した文章で、
+ * 1文が1つの論点になるよう書かれている。表示だけを分け、文は変えない。
+ */
+export function splitIssuePoints(issuePoint: string): string[] {
+  return issuePoint
+    .split("。")
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0)
+    .map((sentence) => `${sentence}。`);
+}

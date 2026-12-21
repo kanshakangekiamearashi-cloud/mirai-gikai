@@ -10,6 +10,7 @@ import {
   type QuestionAnswerFilter,
   type QuestionFilter,
 } from "@/lib/data/hiroshima-ken-questions";
+import { KenQuestionRonten } from "@/components/ken-question-ronten";
 import { routes } from "@/lib/routes";
 
 export type QuestionCard = {
@@ -259,6 +260,7 @@ export function KenQuestions({
               <h3 className="mt-2 break-words text-xl font-bold leading-[1.6]">
                 {q.officialItemName}
               </h3>
+              <KenQuestionRonten issuePoint={q.issuePoint} />
               <p className="mt-3 break-words text-base leading-[1.75]">
                 <span className="font-bold">質問：</span>
                 {q.questionSummary}
@@ -269,12 +271,6 @@ export function KenQuestions({
                 </span>
                 {q.answerSummary}
               </p>
-              {q.issuePoint ? (
-                <p className="mt-3 break-words text-base leading-[1.75]">
-                  <span className="font-bold">論点：</span>
-                  {q.issuePoint}
-                </p>
-              ) : null}
               {q.relatedBills.length > 0 ? (
                 <p className="mt-4 text-base leading-[1.75]">
                   <span className="font-bold">同じ主題の議案：</span>
