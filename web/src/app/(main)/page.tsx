@@ -1,4 +1,5 @@
 import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
+import { KenTopQuestions } from "@/components/ken-top-questions";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 
@@ -82,6 +83,11 @@ export default async function Home() {
           </Container>
         </div>
       )}
+
+      {/* 代表・一般質問（直近の定例会から5件） */}
+      <Container className="py-10">
+        <KenTopQuestions />
+      </Container>
 
       {/* 過去の会期一覧 */}
       <Container className="py-10">

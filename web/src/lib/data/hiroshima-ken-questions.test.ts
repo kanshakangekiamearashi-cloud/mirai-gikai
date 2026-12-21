@@ -5,6 +5,7 @@ import {
   type FilterableQuestion,
   fieldsOfQuestion,
   filterQuestions,
+  pickTopQuestions,
 } from "./hiroshima-ken-questions";
 
 const items: FilterableQuestion[] = questionItems.map((q) => ({
@@ -71,5 +72,21 @@ describe("filterQuestions", () => {
     });
     expect(found.length).toBeGreaterThan(0);
     expect(found.some((q) => q.official_item_name.includes("カキ"))).toBe(true);
+  });
+});
+
+describe("pickTopQuestions", () => {
+  it("9月定例会から代表質問5件を選ぶ（通告のみは含まない）", () => {
+    const sep = questionItems.filter((q) => q.session === "sep");
+    const picked = pickTopQuestions(sep, 5);
+    expect(picked).toHaveLength(5);
+    expect(picked.every((q) => q.question_type === "representative")).toBe(
+      true
+    );
+    expect(picked.every((q) => q.source_category !== "unpublished")).toBe(
+      true
+    );
+    // 質問者3人全員の最初の項目が入る
+    expect(new Set(picked.map((q) => q.questioner_name)).size).toBe(3);
   });
 });

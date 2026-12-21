@@ -182,3 +182,46 @@ export function filterQuestions<T extends FilterableQuestion>(
     return hay.includes(needle);
   });
 }
+
+/**
+ * トップページに出す質問の選定。
+ * 答弁要旨が収録されている代表質問を対象に、質問者ごとに最初の項目を
+ * 優先し、足りない分は掲載順に代表質問、次に一般質問で補う。
+ * 通告項目のみ（答弁要旨未収録）は選ばない。表示は掲載順に戻す。
+ */
+export function pickTopQuestions<
+  T extends {
+    question_type: string;
+    source_category: string;
+    questioner_name: string;
+    question_order: number;
+  },
+>(items: readonly T[], limit: number): T[] {
+  const recorded = items.filter((q) => q.source_category !== "unpublished");
+  const representative = recorded.filter(
+    (q) => q.question_type === "representative"
+  );
+  const general = recorded.filter((q) => q.question_type !== "representative");
+
+  const picked: T[] = [];
+  // 質問者ごとに順番に1件ずつ取り、特定の質問者に偏らないようにする
+  const byQuestioner = new Map<string, T[]>();
+  for (const q of representative) {
+    const list = byQuestioner.get(q.questioner_name) ?? [];
+    list.push(q);
+    byQuestioner.set(q.questioner_name, list);
+  }
+  const queues = [...byQuestioner.values()];
+  while (picked.length < limit && queues.some((list) => list.length > 0)) {
+    for (const list of queues) {
+      if (picked.length >= limit) break;
+      const next = list.shift();
+      if (next) picked.push(next);
+    }
+  }
+  for (const q of general) {
+    if (picked.length >= limit) break;
+    if (!picked.includes(q)) picked.push(q);
+  }
+  return picked.sort((a, b) => a.question_order - b.question_order);
+}
