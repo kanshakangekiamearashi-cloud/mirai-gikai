@@ -89,10 +89,10 @@ export default async function Home() {
       </Container>
 
       <Container>
+        <KenNav current="home" />
+
         {/* このサービスについて セクション */}
         <About />
-
-        <KenNav current="home" />
         {/* チームみらいについて セクション */}
         <TeamMirai />
 
