@@ -38,12 +38,6 @@ export type QuestionCard = {
 const selectClass =
   "min-h-12 w-full rounded-full border border-primary/25 bg-white px-4 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)]";
 
-/** 出典区分バッジ。通告のみ（答弁要旨未収録）だけ目立たせる */
-function sourceBadgeClass(category: string): string {
-  return category === "unpublished"
-    ? "border-primary-accent/50 bg-primary-accent/10 text-primary-accent"
-    : "border-primary/25 bg-white text-primary";
-}
 
 export function KenQuestions({
   items,
@@ -224,28 +218,11 @@ export function KenQuestions({
               id={q.slug}
               className="scroll-mt-32 rounded-2xl border bg-white p-5"
             >
-              <p className="flex flex-wrap items-center gap-2">
-                <span className="inline-block rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">
-                  {q.questionType === "representative"
-                    ? "代表質問"
-                    : "一般質問"}
-                </span>
-                <span
-                  className={`inline-block rounded-full border px-3 py-1 text-sm font-bold ${sourceBadgeClass(q.sourceCategory)}`}
-                >
-                  {q.sourceLabel}
-                </span>
-                {q.fieldLabels.map((label) => (
-                  <span
-                    key={label}
-                    className="inline-block rounded-full border border-primary/25 px-3 py-1 text-sm font-bold text-primary"
-                  >
-                    {label}
-                  </span>
-                ))}
-              </p>
-              <p className="mt-3 text-sm font-bold leading-relaxed text-primary-accent">
-                {q.dateLabel}・
+              <p className="text-sm font-bold leading-relaxed text-primary-accent">
+                {q.questionType === "representative"
+                  ? "代表質問"
+                  : "一般質問"}
+                ・{q.dateLabel}・
                 <Link
                   href={
                     `${routes.members()}#member-${q.questionerName}` as Route
@@ -260,7 +237,6 @@ export function KenQuestions({
               <h3 className="mt-2 break-words text-xl font-bold leading-[1.6]">
                 {q.officialItemName}
               </h3>
-              <KenQuestionRonten issuePoint={q.issuePoint} />
               <p className="mt-3 break-words text-base leading-[1.75]">
                 <span className="font-bold">質問：</span>
                 {q.questionSummary}
@@ -271,6 +247,7 @@ export function KenQuestions({
                 </span>
                 {q.answerSummary}
               </p>
+              <KenQuestionRonten issuePoint={q.issuePoint} />
               {q.relatedBills.length > 0 ? (
                 <p className="mt-4 text-base leading-[1.75]">
                   <span className="font-bold">同じ主題の議案：</span>

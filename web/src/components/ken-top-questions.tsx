@@ -43,37 +43,35 @@ export function KenTopQuestions() {
               `${routes.questions()}?session=${latest.key}#${q.slug}` as Route
             }
             prefetch={false}
-            className="block rounded-2xl border bg-white p-5 shadow-[0_2px_10px_rgba(11,60,93,0.08)]"
+            className="block rounded-2xl border bg-white p-5"
           >
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="inline-block rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">
-                {q.question_type === "representative"
-                  ? "代表質問"
-                  : "一般質問"}
-              </span>
-              <span className="inline-block rounded-full border border-primary/25 bg-white px-3 py-1 text-sm font-bold text-primary">
-                {questionSourceLabel[q.source_category] ?? q.source_category}
-              </span>
+            <p className="text-sm font-bold leading-relaxed text-primary-accent">
+              {q.question_type === "representative"
+                ? "代表質問"
+                : "一般質問"}
+              ・{formatDate(q.question_date)}・{q.questioner_name}議員（
+              {q.questioner_faction}・{q.questioner_constituency}）
             </p>
-            <h3 className="mt-3 break-words text-xl font-bold leading-[1.6]">
+            <h3 className="mt-2 break-words text-xl font-bold leading-[1.6]">
               {q.official_item_name}
             </h3>
-            <p className="mt-2 text-sm font-bold leading-relaxed text-primary-accent">
-              {latest.name}・{formatDate(q.question_date)}・{q.questioner_name}
-              議員（{q.questioner_faction}・{q.questioner_constituency}）
-            </p>
-            <KenQuestionRonten issuePoint={q.issue_point} />
             {q.question_summary ? (
-              <p className="mt-4 break-words text-base leading-[1.85]">
+              <p className="mt-3 break-words text-base leading-[1.75]">
                 <span className="font-bold">質問：</span>
                 {q.question_summary}
               </p>
             ) : null}
-            <p className="mt-3 break-words text-base leading-[1.85]">
+            <p className="mt-3 break-words text-base leading-[1.75]">
               <span className="font-bold">
                 県の答え{q.answerer ? `（${q.answerer}）` : ""}：
               </span>
               {q.answer_summary}
+            </p>
+            <KenQuestionRonten issuePoint={q.issue_point} />
+            <p className="mt-4 text-sm leading-relaxed">
+              出典区分：
+              {questionSourceLabel[q.source_category] ?? q.source_category}
+              {q.source_note ? `／${q.source_note}` : ""}
             </p>
           </Link>
         ))}
