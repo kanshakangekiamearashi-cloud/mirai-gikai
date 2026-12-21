@@ -76,10 +76,12 @@ export async function BillDetailLayout({
               ：公式の正式件名・審議経過を含む詳しい版の本文を表示しています。票数は公式資料からの算出値です。
             </div>
           )}
-          {/* やさしい版／詳しい版の相互リンク（版ごとにURLが分かれている） */}
+          {/* やさしい版／詳しい版の相互リンク（版ごとにURLが分かれている）。
+              切り替えで履歴を積まないよう replace 遷移にする */}
           <p className="mt-6">
             {currentDifficulty === "hard" ? (
               <Link
+                replace
                 href={
                   `${routes.billDetail(bill.id)}?difficulty=normal` as Route
                 }
@@ -89,6 +91,7 @@ export async function BillDetailLayout({
               </Link>
             ) : (
               <Link
+                replace
                 href={
                   `${routes.billDetailDetailed(bill.id)}?difficulty=hard` as Route
                 }

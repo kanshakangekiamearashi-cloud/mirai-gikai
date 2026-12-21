@@ -66,9 +66,11 @@ export function DifficultySelector({
 
       // 議案詳細では版のURLへ遷移する（本文・URL・titleを一致させる）。
       // Cookieは上で更新済みなので、トップ・一覧の表示にも効く。
+      // 履歴を積まない replace 遷移にする（切り替えるたびに履歴が
+      // 積み上がると、戻るを何度も押さないと前ページに戻れないため）。
       if (billDetailMatch) {
         const billId = billDetailMatch[1];
-        window.location.assign(
+        window.location.replace(
           newLevel === "hard" ? `/bills/${billId}/detailed` : `/bills/${billId}`
         );
         return;
