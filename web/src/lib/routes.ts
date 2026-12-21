@@ -55,6 +55,4 @@ export const routes = {
   sources: () => "/sources" as const,
   fieldBills: (key: string) => `/fields/${key}` as const,
   search: () => "/search" as const,
-  corrections: () => "/corrections" as const,
-  billsList: () => "/bills" as const,
 } as const;

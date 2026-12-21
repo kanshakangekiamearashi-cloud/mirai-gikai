@@ -15,7 +15,6 @@ import { BillStatusProgress } from "../../../client/components/bill-detail/bill-
 import { FactionStanceCard } from "../../../client/components/bill-detail/faction-stance-card";
 import type { BillWithContent } from "../../../shared/types";
 import { BillShareButtons } from "../share/bill-share-buttons";
-import { BillAccuracyNote } from "./bill-accuracy-note";
 import { BillContent } from "./bill-content";
 import { BillDetailHeader } from "./bill-detail-header";
 import { BillOfficialSources } from "./bill-official-sources";
@@ -99,7 +98,6 @@ export async function BillDetailLayout({
               </Link>
             )}
           </p>
-          <BillAccuracyNote billSlug={bill.id} />
           {/* 議案ステータス進捗 */}
           <div className="my-8">
             <BillStatusProgress

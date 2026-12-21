@@ -18,9 +18,7 @@ export function Footer() {
 
   return (
     <footer className="bg-mirai-gradient text-slate-900">
-      {/* 下部固定チャットバー（高さ約60px＋下余白）と重ならないよう、
-          safe-area を含めた下余白を確保する。pc幅ではバーが出ないため通常余白に戻す */}
-      <div className="mx-auto flex w-full max-w-[500px] flex-col items-center px-6 py-14 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] pc:pb-14 text-center">
+      <div className="mx-auto flex w-full max-w-[500px] flex-col items-center px-6 py-14 pb-20 text-center">
         {siteConfig.features.showTeamMiraiSection && <FooterLogoSection />}
         <FooterPrimaryLinks />
         <FooterPolicies />
@@ -96,15 +94,6 @@ function FooterPolicies() {
             {index < policyLinks.length - 1 ? <span>｜</span> : null}
           </li>
         ))}
-        <li className="flex items-center gap-2">
-          <span>｜</span>
-          <Link
-            href={routes.corrections() as Route}
-            className="transition-colors hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
-            修正履歴
-          </Link>
-        </li>
         <li className="flex items-center gap-2">
           <span>｜</span>
           {/* RSS はページ遷移ではないため通常の a タグで出す */}

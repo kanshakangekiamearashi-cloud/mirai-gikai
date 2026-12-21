@@ -36,8 +36,7 @@ export default function CommitteesPage() {
           return (
             <section
               key={c.name}
-              id={`committee-${c.name}`}
-              className="scroll-mt-32 rounded-2xl border bg-white p-5"
+              className="rounded-2xl border bg-white p-5"
             >
               <h2 className="text-2xl font-bold leading-[1.6]">
                 {c.name}

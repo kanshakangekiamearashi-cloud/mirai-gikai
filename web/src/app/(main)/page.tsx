@@ -11,6 +11,7 @@ import { BillsByTagSection } from "@/features/bills/server/components/bills-by-t
 import { FeaturedBillSection } from "@/features/bills/server/components/featured-bill-section";
 import { PreviousSessionSection } from "@/features/bills/server/components/previous-session-section";
 import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
+import type { BillWithContent } from "@/features/bills/shared/types";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
 import { PastSessionsSection } from "@/features/council-sessions/server/components/past-sessions-section";
@@ -31,50 +32,18 @@ export default async function Home() {
 
   const featuredBillIds = new Set(featuredBills.map((b) => b.id));
 
-  // チャットの文脈はサーバー側の収録データ要約で補うため、議案一覧を
-  // HTMLに埋め込まない（県独自ページの KenChatBar と同じ方式）。
+  const toBillChatContext = (bill: BillWithContent) => {
+    return {
+      name: `${bill.bill_content?.title}（${bill.name}）`,
+      summary: bill.bill_content?.summary,
+      tags: bill.tags?.map((tag) => tag.label) || [],
+      isFeatured: featuredBills.some((b) => b.id === bill.id),
+    };
+  };
+
   return (
     <>
       <Hero />
-
-      {/* 大きな検索欄（既存の /search へ。スマホで押しやすい高さにする） */}
-      <Container className="pt-8">
-        <form
-          action="/search"
-          method="get"
-          role="search"
-          className="rounded-3xl border border-primary/15 bg-white p-5 shadow-[0_2px_10px_rgba(11,60,93,0.08)]"
-        >
-          <label
-            htmlFor="ken-top-search"
-            className="text-lg font-bold leading-[1.6] text-primary"
-          >
-            議案・質問・議員を探す
-          </label>
-          <div className="mt-3 flex gap-2">
-            <input
-              id="ken-top-search"
-              name="q"
-              type="search"
-              placeholder="例：予算、カキ、窪田、港湾"
-              className="min-h-14 w-full rounded-full border-2 border-primary bg-white px-5 text-base leading-[1.7]"
-            />
-            <button
-              type="submit"
-              className="min-h-14 shrink-0 rounded-full bg-primary-accent px-6 text-base font-bold text-white shadow-[0_2px_10px_rgba(183,51,24,0.2)] transition active:scale-[0.98]"
-            >
-              検索
-            </button>
-          </div>
-          <p className="mt-2 text-sm leading-relaxed text-slate-700">
-            案件122件、代表・一般質問251項目、議員63人から探せます。条件で絞りたいときは
-            <a href="/bills" className="font-bold text-primary underline underline-offset-2">
-              議案一覧の絞り込み
-            </a>
-            へ。
-          </p>
-        </form>
-      </Container>
 
       {/* 本日の定例会セクション */}
       <CurrentCouncilSession session={currentSession} />
@@ -133,7 +102,13 @@ export default async function Home() {
 
       {/* チャット機能 */}
       {siteConfig.features.aiChat && (
-        <HomeChatClient currentDifficulty={currentDifficulty} />
+        <HomeChatClient
+          currentDifficulty={currentDifficulty}
+          bills={billsByTag
+            .flatMap((x) => x.bills)
+            .concat(featuredBills)
+            .map(toBillChatContext)}
+        />
       )}
     </>
   );

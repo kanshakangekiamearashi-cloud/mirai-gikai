@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/popover";
 import type { CouncilSession } from "@/features/council-sessions/shared/types";
 import { RubyToggle } from "@/lib/rubyful";
-import { TextSizeToggle } from "@/lib/text-size/text-size-toggle";
 
 interface HamburgerMenuProps {
   sessions: CouncilSession[];
@@ -34,10 +33,6 @@ export function HamburgerMenu({ sessions }: HamburgerMenuProps) {
       <PopoverContent className="w-56" align="end">
         <div className="flex flex-col gap-3">
           <RubyToggle />
-          <TextSizeToggle />
-          <p className="text-xs leading-relaxed text-slate-600">
-            ヘッダーの「詳しく」をオンにすると、正式な内容で読めます。
-          </p>
           {sessionsWithSlug.length > 0 && (
             <div>
               <p className="text-xs font-semibold text-gray-500 mb-1">

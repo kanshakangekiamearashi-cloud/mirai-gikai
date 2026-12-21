@@ -57,12 +57,6 @@ export default function MembersPage() {
       officialProfileUrl: m.official_profile_url,
       specialCommittees: m.special_committees,
       standingCommittee: standing?.committee ?? null,
-      standingCommitteeHref: standing
-        ? `${routes.committees()}#committee-${standing.committee}`
-        : null,
-      settlementCommitteeHref: settlement
-        ? `${routes.committees()}#committee-決算特別委員会`
-        : null,
       standingRole: standing
         ? (committeeRoleLabel[standing.committee_role] ??
           standing.committee_role)

@@ -1,7 +1,6 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
 import { rubyfulClient } from "./index";
 import "./styles.css";
 
@@ -19,13 +18,6 @@ declare global {
 }
 
 export function RubyfulInitializer() {
-  // ふりがながOFFの人には外部スクリプト（約44KB）も preload も出さない。
-  // トグルON時はページがリロードされるため、その読み込みでここが有効になる。
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => {
-    setEnabled(rubyfulClient.getIsEnabledFromStorage());
-  }, []);
-  if (!enabled) return null;
   return (
     <Script
       src="https://rubyful-v2.s3.ap-northeast-1.amazonaws.com/v2/rubyful.js?t=20250507022654"

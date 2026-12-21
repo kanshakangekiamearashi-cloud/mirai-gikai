@@ -29,12 +29,10 @@ export function isDifficultyTogglePage(pathname: string): boolean {
   // （本文が切り替わらないページでも、次に議案ページへ移ったときの表示に効く）
   if (
     pathname === "/search" ||
-    pathname === "/bills" ||
     pathname === "/questions" ||
     pathname === "/members" ||
     pathname === "/committees" ||
     pathname === "/sources" ||
-    pathname === "/corrections" ||
     pathname === "/faq"
   ) {
     return true;
@@ -44,19 +42,17 @@ export function isDifficultyTogglePage(pathname: string): boolean {
 }
 
 /**
- * 県独自ページ（検索・議案一覧・質問・名簿・委員会・出典・修正履歴・分野・会期一覧）。
+ * 県独自ページ（検索・質問・名簿・委員会・出典・分野・会期一覧）。
  * トップ/議案詳細と同じチャットバーを共通レイアウトで出す対象。
  * トップと議案詳細は文脈付きの自前チャットを持つためここには含めない。
  */
 export function isKenChatPage(pathname: string): boolean {
   if (
     pathname === "/search" ||
-    pathname === "/bills" ||
     pathname === "/questions" ||
     pathname === "/members" ||
     pathname === "/committees" ||
     pathname === "/sources" ||
-    pathname === "/corrections" ||
     pathname === "/faq" ||
     pathname === "/terms" ||
     pathname === "/privacy"

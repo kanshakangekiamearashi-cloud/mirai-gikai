@@ -3,7 +3,6 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import type { Bill, Source } from "@/lib/data/hiroshima-ken";
 import {
-  bills,
   committees,
   fieldsOfBill,
   members,
@@ -51,13 +50,7 @@ export function PrototypeBadge() {
  * タップ領域48px以上を確保する。検索だけ朱色で目立たせる。
  */
 export type KenNavCurrent =
-  | "home"
-  | "search"
-  | "bills"
-  | "questions"
-  | "members"
-  | "committees"
-  | "sources";
+  "home" | "search" | "questions" | "members" | "committees" | "sources";
 
 /**
  * 主要ページへの案内（県独自要素）。
@@ -82,13 +75,6 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
     description: string;
     key: KenNavCurrent;
   }[] = [
-    {
-      href: routes.billsList(),
-      label: "議案一覧",
-      count: `${bills.length}件`,
-      description: "会期・分野・結果・賛否で絞り込める",
-      key: "bills",
-    },
     {
       href: routes.questions(),
       label: "代表・一般質問",
@@ -224,11 +210,9 @@ export function BillCard({
           注目🔥
         </span>
       ) : null}
-      <p className="text-lg font-bold leading-relaxed [text-wrap:pretty]">
-        {bill.plain_title}
-      </p>
+      <p className="text-lg font-bold leading-relaxed">{bill.plain_title}</p>
       {variant === "list" ? (
-        <p className="mt-1 text-base leading-[1.7] [text-wrap:pretty]">
+        <p className="mt-1 text-base leading-[1.7]">
           {bill.bill_number} {bill.name}
         </p>
       ) : null}
@@ -241,7 +225,7 @@ export function BillCard({
         {bill.is_unpublished ? <span>本文未公表</span> : null}
       </p>
       {variant === "top" ? (
-        <p className="mt-2 line-clamp-3 text-base leading-[1.7] [text-wrap:pretty]">
+        <p className="mt-2 line-clamp-3 text-base leading-[1.7]">
           {difficulty === "hard" ? hardSummary(bill) : bill.one_line_summary}
         </p>
       ) : null}

@@ -16,8 +16,6 @@ export type MemberCard = {
   officialProfileUrl: string | null;
   specialCommittees: string[] | null;
   standingCommittee: string | null;
-  standingCommitteeHref: string | null;
-  settlementCommitteeHref: string | null;
   standingRole: string | null;
   settlementCommittee: string | null;
   questions: {
@@ -198,32 +196,11 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
               </p>
               <p className="mt-2 text-base leading-[1.7]">
                 常任委員会：
-                {m.standingCommittee && m.standingCommitteeHref ? (
-                  <Link
-                    href={m.standingCommitteeHref as Route}
-                    prefetch={false}
-                    className="font-bold text-primary underline underline-offset-2"
-                  >
-                    {m.standingCommittee}
-                  </Link>
-                ) : (
-                  (m.standingCommittee ?? "未確認")
-                )}
+                {m.standingCommittee ?? "未確認"}
                 {m.standingRole ? `（${m.standingRole}）` : ""}
-                {m.settlementCommittee && m.settlementCommitteeHref ? (
-                  <>
-                    ／
-                    <Link
-                      href={m.settlementCommitteeHref as Route}
-                      prefetch={false}
-                      className="font-bold text-primary underline underline-offset-2"
-                    >
-                      {m.settlementCommittee}
-                    </Link>
-                  </>
-                ) : m.settlementCommittee ? (
-                  `／${m.settlementCommittee}`
-                ) : null}
+                {m.settlementCommittee
+                  ? `／${m.settlementCommittee}`
+                  : ""}
               </p>
               <p className="mt-1 text-base leading-[1.7]">
                 特別委員会：
@@ -261,22 +238,6 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
                     {s.label}の質問（{s.count}項目）
                   </Link>
                 ))}
-                {m.standingCommitteeHref ? (
-                  <Link
-                    href={m.standingCommitteeHref as Route}
-                    prefetch={false}
-                    className="flex min-h-11 items-center rounded-full border border-primary/25 bg-white px-4 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)]"
-                  >
-                    委員会ページで見る
-                  </Link>
-                ) : null}
-                <Link
-                  href={`/search?q=${encodeURIComponent(m.name)}` as Route}
-                  prefetch={false}
-                  className="flex min-h-11 items-center rounded-full border border-primary/25 bg-white px-4 text-base font-bold text-primary shadow-[0_2px_10px_rgba(11,60,93,0.08)]"
-                >
-                  この議員を検索
-                </Link>
                 {m.officialProfileUrl ? (
                   <a
                     href={m.officialProfileUrl}
