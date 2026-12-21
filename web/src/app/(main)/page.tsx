@@ -84,14 +84,14 @@ export default async function Home() {
         </div>
       )}
 
-      {/* 代表・一般質問（直近の定例会から5件） */}
-      <Container className="py-10">
-        <KenTopQuestions />
-      </Container>
-
       {/* 過去の会期一覧 */}
       <Container className="py-10">
         <PastSessionsSection sessions={sessionsWithCounts} />
+      </Container>
+
+      {/* 代表・一般質問（直近の定例会から5件） */}
+      <Container className="py-10">
+        <KenTopQuestions />
       </Container>
 
       <Container>
