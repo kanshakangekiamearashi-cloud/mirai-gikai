@@ -18,7 +18,9 @@ export function Footer() {
 
   return (
     <footer className="bg-mirai-gradient text-slate-900">
-      <div className="mx-auto flex w-full max-w-[500px] flex-col items-center px-6 py-14 pb-20 text-center">
+      {/* 下部固定チャットバー（高さ約60px＋下余白）と重ならないよう、
+          safe-area を含めた下余白を確保する。pc幅ではバーが出ないため通常余白に戻す */}
+      <div className="mx-auto flex w-full max-w-[500px] flex-col items-center px-6 py-14 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] pc:pb-14 text-center">
         {siteConfig.features.showTeamMiraiSection && <FooterLogoSection />}
         <FooterPrimaryLinks />
         <FooterPolicies />

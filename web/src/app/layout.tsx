@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 import { brandColors } from "@/config/brand";
 import { siteConfig } from "@/config/site.config";
 import { env } from "@/lib/env";
+import { TEXT_SIZE_INIT_SCRIPT } from "@/lib/text-size/storage";
 
 const isDev = process.env.NODE_ENV === "development";
 const ogImage = {
@@ -86,6 +87,10 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body className="font-sans antialiased bg-mirai-surface-light">
+        {/* 文字サイズ設定を描画前に反映し、大きさのちらつきを防ぐ */}
+        <script
+          dangerouslySetInnerHTML={{ __html: TEXT_SIZE_INIT_SCRIPT }}
+        />
         <NextTopLoader showSpinner={false} color={brandColors.primary} />
         {children}
       </body>

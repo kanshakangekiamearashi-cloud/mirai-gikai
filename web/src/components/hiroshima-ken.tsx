@@ -224,9 +224,11 @@ export function BillCard({
           注目🔥
         </span>
       ) : null}
-      <p className="text-lg font-bold leading-relaxed">{bill.plain_title}</p>
+      <p className="text-lg font-bold leading-relaxed [text-wrap:pretty]">
+        {bill.plain_title}
+      </p>
       {variant === "list" ? (
-        <p className="mt-1 text-base leading-[1.7]">
+        <p className="mt-1 text-base leading-[1.7] [text-wrap:pretty]">
           {bill.bill_number} {bill.name}
         </p>
       ) : null}
@@ -239,7 +241,7 @@ export function BillCard({
         {bill.is_unpublished ? <span>本文未公表</span> : null}
       </p>
       {variant === "top" ? (
-        <p className="mt-2 line-clamp-3 text-base leading-[1.7]">
+        <p className="mt-2 line-clamp-3 text-base leading-[1.7] [text-wrap:pretty]">
           {difficulty === "hard" ? hardSummary(bill) : bill.one_line_summary}
         </p>
       ) : null}

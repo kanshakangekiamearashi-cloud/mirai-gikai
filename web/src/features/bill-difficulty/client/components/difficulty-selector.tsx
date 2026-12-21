@@ -96,22 +96,34 @@ export function DifficultySelector({
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-sm font-bold" style={labelStyle}>
-        {label != null ? (
-          label
-        ) : (
-          <span>
-            <span className="hidden md:inline-block">説明をもっと</span>詳しく
+    <div
+      className="flex items-center gap-2"
+      title="「詳しく」をオンにすると、正式な内容（議案の正式な文章）で読めます"
+    >
+      <span className="flex flex-col leading-tight" style={labelStyle}>
+        <span className="text-sm font-bold">
+          {label != null ? (
+            label
+          ) : (
+            <span>
+              <span className="hidden md:inline-block">説明をもっと</span>
+              詳しく
+            </span>
+          )}
+        </span>
+        {label == null ? (
+          <span className="text-[11px] font-normal text-slate-600">
+            <span className="sm:hidden">正式な内容</span>
+            <span className="hidden sm:inline">正式な内容で読む</span>
           </span>
-        )}
+        ) : null}
       </span>
       <Switch
         id={`${uniqueId}-difficulty-toggle`}
         checked={selectedLevel === "hard"}
         onCheckedChange={handleToggle}
         disabled={isChanging}
-        aria-label="難易度を切り替え"
+        aria-label="詳しく表示（正式な内容で読む）の切り替え"
       />
     </div>
   );
