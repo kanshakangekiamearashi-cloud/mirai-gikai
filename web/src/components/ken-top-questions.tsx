@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
   formatDate,
   questionItems,
@@ -35,7 +36,7 @@ export function KenTopQuestions() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="relative flex flex-col gap-4">
         {picked.map((q) => (
           <Link
             key={q.slug}
@@ -75,16 +76,22 @@ export function KenTopQuestions() {
             </p>
           </Link>
         ))}
-      </div>
 
-      <div className="flex justify-center">
-        <Link
-          href={routes.questions() as Route}
-          prefetch={false}
-          className="flex min-h-14 w-full max-w-md items-center justify-center rounded-full border-2 border-[#1F2937] bg-white px-8 text-lg font-bold text-[#1F2937]"
-        >
-          もっと読む
-        </Link>
+        {/* もっと読むリンク（議案カードと同じグラデーションオーバーレイ付き） */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[118px] bg-mirai-white-fade rounded-b-2xl">
+          <div className="absolute inset-x-0 bottom-6 flex justify-center pointer-events-auto">
+            <Button
+              variant="outline"
+              size="lg"
+              asChild
+              className="w-[214px] h-12 text-base font-bold border-mirai-text rounded-full hover:bg-gray-50 bg-white"
+            >
+              <Link href={routes.questions() as Route} prefetch={false}>
+                もっと読む
+              </Link>
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   );
