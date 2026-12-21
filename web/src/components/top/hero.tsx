@@ -14,6 +14,8 @@ export function Hero() {
         sizes="100vw"
         quality={85}
       />
+      {/* 白ベール55%（サンプル1、ユーザー選択） */}
+      <div aria-hidden="true" className="absolute inset-0 bg-white/55" />
       <div className="absolute bottom-[30vh] left-0 right-0 py-4">
         <Container>
           <p className="font-bold text-xl md:text-2xl leading-relaxed">
@@ -30,7 +32,7 @@ export function Hero() {
       </div>
 
       <p className="absolute bottom-2 right-2 rounded bg-white/70 px-1.5 py-0.5 text-[11px] leading-snug text-black/70">
-        写真:{" "}
+        写真: sk01 /{" "}
         <a
           href="https://commons.wikimedia.org/wiki/File:%E5%8E%B3%E5%B3%B6%E7%A5%9E%E7%A4%BE%E3%81%9D%E3%81%AE2%E6%BA%80%E6%BD%AE_-_panoramio.jpg"
           target="_blank"
@@ -39,7 +41,14 @@ export function Hero() {
         >
           Wikimedia Commons「File:厳島神社その2満潮 - panoramio.jpg」
         </a>{" "}
-        CC BY-SA 3.0
+        <a
+          href="https://creativecommons.org/licenses/by-sa/3.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
+          CC BY-SA 3.0
+        </a>
       </p>
       {/* スクロールインジケーター */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce-gentle">

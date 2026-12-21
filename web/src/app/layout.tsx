@@ -20,7 +20,7 @@ import { env } from "@/lib/env";
 
 const isDev = process.env.NODE_ENV === "development";
 const ogImage = {
-  url: "/ogp.jpg",
+  url: "/ogp-ken.jpg",
   width: 1200,
   height: 630,
   alt: `${siteConfig.siteName}のOGPイメージ`,

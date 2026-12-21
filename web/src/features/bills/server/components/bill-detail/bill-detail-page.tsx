@@ -46,7 +46,7 @@ export function billDetailMetadata(
     ? (bill.detail_hard?.summary ?? hardSummary(bill))
     : bill.one_line_summary;
   const path = versionPath(bill.slug, difficulty);
-  const ogImageUrl = new URL("/ogp.jpg", env.webUrl).toString();
+  const ogImageUrl = new URL("/ogp-ken.jpg", env.webUrl).toString();
   return {
     title,
     description,
