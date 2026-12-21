@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { questionItems } from "./hiroshima-ken";
+import {
+  emptyQuestionFilter,
+  type FilterableQuestion,
+  fieldsOfQuestion,
+  filterQuestions,
+} from "./hiroshima-ken-questions";
+
+const items: FilterableQuestion[] = questionItems.map((q) => ({
+  ...q,
+  fieldKeys: fieldsOfQuestion(q).map((f) => f.key),
+}));
+
+describe("fieldsOfQuestion", () => {
+  it("全251項目に1つ以上の分野が付く", () => {
+    expect(items).toHaveLength(251);
+    for (const q of items) {
+      expect(q.fieldKeys.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("項目名の語で分野が決まる", () => {
+    const kaki = items.find((q) =>
+      q.official_item_name.includes("カキのへい死原因")
+    );
+    expect(kaki?.fieldKeys).toContain("industry");
+    const nuclear = items.find((q) => q.official_item_name === "非核三原則");
+    expect(nuclear?.fieldKeys).toContain("peace");
+  });
+});
+
+describe("filterQuestions", () => {
+  it("絞り込みなしでは全件を返す", () => {
+    expect(filterQuestions(items, emptyQuestionFilter)).toHaveLength(251);
+  });
+
+  it("答弁要旨の有無で分ける（通告のみ18件）", () => {
+    const noticeOnly = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      answer: "notice-only",
+    });
+    expect(noticeOnly).toHaveLength(18);
+    const recorded = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      answer: "recorded",
+    });
+    expect(recorded).toHaveLength(251 - 18);
+  });
+
+  it("質問者と種類で絞る", () => {
+    const byQuestioner = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      questioner: "窪田泰久",
+    });
+    expect(byQuestioner).toHaveLength(15);
+    expect(byQuestioner.every((q) => q.questioner_name === "窪田泰久")).toBe(
+      true
+    );
+    const representative = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      questionType: "representative",
+    });
+    expect(representative).toHaveLength(55);
+  });
+
+  it("かなの差を吸収して検索する", () => {
+    const found = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      query: "かき",
+    });
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((q) => q.official_item_name.includes("カキ"))).toBe(true);
+  });
+});

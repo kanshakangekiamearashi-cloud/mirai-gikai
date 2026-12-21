@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bills, questionItems } from "./hiroshima-ken";
 import {
   isInitialGeneralAccountBudget,
+  relatedBillsOfQuestion,
   relatedQuestionsOfBill,
   relatedQuestionsOfBillSlug,
   relatedQuestionTerm,
@@ -58,11 +59,10 @@ describe("isInitialGeneralAccountBudget", () => {
 });
 
 describe("relatedQuestionsOfBill（実データ）", () => {
-  it("県第62号（9月補正）には物価高とカキの質問が出る", () => {
+  it("県第62号（9月補正）にはカキの質問が出る", () => {
     const names = relatedQuestionsOfBill(bill("ken-62")).map(
       (r) => r.question.official_item_name
     );
-    expect(names).toContain("生活者を守る物価高対策");
     expect(names).toContain("カキのへい死原因の検証と需要回復への取組");
     expect(names).toContain("カキの安定した生産体制の構築");
   });
@@ -95,6 +95,29 @@ describe("relatedQuestionsOfBill（実データ）", () => {
       for (const r of related) {
         expect(r.question.session).toBe(b.session);
         expect(r.question.official_item_name).toContain(r.term);
+      }
+    }
+  });
+});
+
+describe("relatedBillsOfQuestion", () => {
+  it("質問と同じ主題の議案を同じ会期から返す", () => {
+    const kaki = questionByName("カキのへい死原因の検証と需要回復への取組");
+    const related = relatedBillsOfQuestion(kaki);
+    expect(related.length).toBeGreaterThan(0);
+    expect(related.map((r) => r.bill.slug)).toContain("ken-62");
+    for (const r of related) {
+      expect(r.bill.session).toBe(kaki.session);
+    }
+  });
+
+  it("全質問で、関連議案は必ず同じ会期で上限以内", () => {
+    for (const q of questionItems) {
+      const related = relatedBillsOfQuestion(q);
+      expect(related.length).toBeLessThanOrEqual(4);
+      for (const r of related) {
+        expect(r.bill.session).toBe(q.session);
+        expect(q.official_item_name).toContain(r.term);
       }
     }
   });

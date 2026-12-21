@@ -178,3 +178,32 @@ export function relatedQuestionsOfBillSlug(slug: string): RelatedQuestion[] {
   const bill = bills.find((b) => b.slug === slug);
   return bill ? relatedQuestionsOfBill(bill) : [];
 }
+
+export interface RelatedBill {
+  bill: Bill;
+  /** 紐付けの根拠になった主題の語 */
+  term: string;
+}
+
+/** 質問カードに出す関連議案の上限（関係の薄いものを並べすぎない） */
+export const RELATED_BILL_LIMIT = 4;
+
+/**
+ * 質問と同じ主題を扱った議案（同じ会期、議案順）。
+ * 規則は relatedQuestionsOfBill と同じ保守的な主題の語の一致で、
+ * 「質問がその議案への質疑」という意味ではない。表示側でも明記する。
+ * 該当が無ければ空配列（表示側では出さない）。
+ */
+export function relatedBillsOfQuestion(
+  question: QuestionItem,
+  allBills: readonly Bill[] = bills
+): RelatedBill[] {
+  const related: RelatedBill[] = [];
+  for (const bill of allBills) {
+    const term = relatedQuestionTerm(bill, question);
+    if (term) related.push({ bill, term });
+  }
+  return related
+    .sort((a, b) => a.bill.sort_order - b.bill.sort_order)
+    .slice(0, RELATED_BILL_LIMIT);
+}
