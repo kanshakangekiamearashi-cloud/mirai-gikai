@@ -52,11 +52,6 @@ export function billDetailMetadata(
     description,
     alternates: {
       canonical: path,
-      types: {
-        "application/rss+xml": [
-          { url: "/feed.xml", title: `${siteConfig.siteName} 議案の議決結果` },
-        ],
-      },
     },
     openGraph: {
       title,

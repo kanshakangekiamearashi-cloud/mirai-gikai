@@ -39,14 +39,6 @@ export const metadata: Metadata = {
     apple: "/icons/pwa/icon_ios.png",
   },
   manifest: "/manifest.json",
-  // RSS の自動検出（<link rel="alternate" type="application/rss+xml">）
-  alternates: {
-    types: {
-      "application/rss+xml": [
-        { url: "/feed.xml", title: `${siteConfig.siteName} 議案の議決結果` },
-      ],
-    },
-  },
   openGraph: {
     title: siteConfig.siteName,
     description: siteConfig.siteDescription,
