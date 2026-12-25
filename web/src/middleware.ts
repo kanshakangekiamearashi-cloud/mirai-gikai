@@ -27,7 +27,7 @@ const SECURITY_HEADERS: Record<string, string> = {
   "X-Permitted-Cross-Domain-Policies": "none",
 };
 
-function withSecurityHeaders(response: NextResponse): NextResponse {
+function withSecurityHeaders<T extends Response>(response: T): T {
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(key, value);
   }
