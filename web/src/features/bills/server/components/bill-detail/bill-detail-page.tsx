@@ -102,7 +102,10 @@ export function BillDetailPageView({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          // </script> 等でスクリプト要素を閉じられないよう < を逃がす
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <BillDetailLayout bill={billWithContent} currentDifficulty={difficulty} />
     </>

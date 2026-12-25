@@ -10,6 +10,8 @@ const isDev = process.env.NODE_ENV === "development";
 // 両方の内容は揃えること。CSP はチャット・ふりがな等を壊さないよう
 // frame-ancestors のみに留める（script-src 等は入れない）。
 const securityHeaders = [
+  // HSTS は workers.dev（共有ドメイン）のため includeSubDomains を付けない
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -23,6 +25,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async redirects() {
     return [
       {

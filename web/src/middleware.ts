@@ -12,13 +12,76 @@ import {
   validateBasicAuth,
 } from "./lib/basic-auth";
 
+// セキュリティヘッダ。next.config.ts の headers() と内容を揃えること。
+// ミドルウェアが直接返す応答（HTTPSリダイレクト・難易度308・404書き換え等）には
+// Next の headers() が付かないため、ここでも付ける。
+// HSTS は workers.dev（共有ドメイン）のため includeSubDomains を付けない。
+const SECURITY_HEADERS: Record<string, string> = {
+  "Strict-Transport-Security": "max-age=31536000",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Content-Security-Policy": "frame-ancestors 'none'",
+  "Permissions-Policy":
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+  "X-Permitted-Cross-Domain-Policies": "none",
+};
+
+function withSecurityHeaders(response: NextResponse): NextResponse {
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    response.headers.set(key, value);
+  }
+  return response;
+}
+
+/**
+ * 外部から見たスキームが http かどうか。
+ * x-forwarded-proto があればそれだけを信じる（内部URLのスキームで判定すると、
+ * プロキシ背後で https でも http と誤判定してリダイレクトループになり得る）。
+ * 無い場合のみ cf-visitor、それも無ければリクエストURLのスキームを見る。
+ */
+function isHttpRequest(request: NextRequest): boolean {
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  if (forwardedProto) return forwardedProto === "http";
+  const cfVisitor = request.headers.get("cf-visitor");
+  if (cfVisitor) {
+    try {
+      const scheme = (JSON.parse(cfVisitor) as { scheme?: unknown }).scheme;
+      if (typeof scheme === "string") return scheme === "http";
+    } catch {
+      // 読めなければ下の判定へ
+    }
+  }
+  return request.nextUrl.protocol === "http:";
+}
+
 export async function middleware(request: NextRequest) {
+  // HTTPS強制（本番のみ。localhost等の開発環境は対象外）
+  const host = request.nextUrl.hostname;
+  if (
+    process.env.NODE_ENV === "production" &&
+    host !== "localhost" &&
+    host !== "127.0.0.1" &&
+    isHttpRequest(request)
+  ) {
+    const url = request.nextUrl.clone();
+    url.protocol = "https:";
+    url.port = "";
+    return withSecurityHeaders(NextResponse.redirect(url, 308));
+  }
+
   // /dev routes: 本番では404、開発ではauthスキップ
   if (request.nextUrl.pathname.startsWith("/dev")) {
     if (process.env.NODE_ENV !== "development") {
-      return NextResponse.rewrite(new URL("/not-found", request.url));
+      return withSecurityHeaders(
+        NextResponse.rewrite(new URL("/not-found", request.url))
+      );
     }
-    return NextResponse.next();
+    return withSecurityHeaders(NextResponse.next());
   }
 
   // 旧形式の議案URL（?difficulty=hard / normal）は版ごとのURLへ誘導する。
@@ -33,7 +96,7 @@ export async function middleware(request: NextRequest) {
     url.searchParams.delete("difficulty");
     const redirect = NextResponse.redirect(url, 308);
     _applyDifficultyCookie(request, redirect);
-    return redirect;
+    return withSecurityHeaders(redirect);
   }
 
   const response = NextResponse.next();
@@ -45,23 +108,23 @@ export async function middleware(request: NextRequest) {
 
   // Basic認証の設定がない場合はスキップ
   if (!authConfig) {
-    return response;
+    return withSecurityHeaders(response);
   }
 
   // HTML ナビゲーションだけ認証（画像やJSON, css/js, fetch等は通す）
-  if (!_isHtmlRequest(request)) return response;
+  if (!_isHtmlRequest(request)) return withSecurityHeaders(response);
 
   // PageSpeed Insightsからのアクセスは認証をスキップ
   if (isPageSpeedInsights(request)) {
-    return response;
+    return withSecurityHeaders(response);
   }
 
   // Basic認証の検証
   if (validateBasicAuth(request, authConfig)) {
-    return response;
+    return withSecurityHeaders(response);
   }
 
-  return createUnauthorizedResponse();
+  return withSecurityHeaders(createUnauthorizedResponse());
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
 import { KenTopQuestions } from "@/components/ken-top-questions";
 import { Container } from "@/components/layouts/container";
@@ -19,6 +20,28 @@ import { PastSessionsSection } from "@/features/council-sessions/server/componen
 import { getCurrentCouncilSession } from "@/features/council-sessions/server/loaders/get-current-council-session";
 import { getSessionsWithBillCounts } from "@/features/council-sessions/server/loaders/get-sessions-with-bill-counts";
 import { getJapanTime } from "@/lib/utils/date";
+
+// トップページの正規URL（metadataBase で絶対URLになる）。
+// ルートlayoutに付けると他ページにも継承されるため、ここでだけ指定する。
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: siteConfig.siteName,
+    description: siteConfig.siteDescription,
+    url: "/",
+    siteName: siteConfig.siteName,
+    images: [
+      {
+        url: "/ogp-ken.jpg",
+        width: 1200,
+        height: 630,
+        alt: `${siteConfig.siteName}のOGPイメージ`,
+      },
+    ],
+  },
+};
 
 export default async function Home() {
   const { billsByTag, featuredBills, previousSessionData, activeSessionSlug } =
