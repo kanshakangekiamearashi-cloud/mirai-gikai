@@ -47,7 +47,7 @@ export const questionFields: QuestionField[] = [
     key: "disaster",
     label: "防災・安全",
     pattern:
-      /災害|防災|避難|浸水|砂防|ため池|渇水|詐欺|クマ|鳥獣|運転|ドライバー|交通事故|安全|地震|ＰＦＡＳ|処分場|浄化槽/,
+      /災害|防災|避難|浸水|砂防|ため池|渇水|詐欺|クマ|グマ|鳥獣|運転|ドライバー|交通事故|安全|地震|ＰＦＡＳ|処分場|浄化槽/,
   },
   {
     key: "town",
@@ -147,7 +147,11 @@ export function filterQuestions<T extends FilterableQuestion>(
   items: readonly T[],
   filter: QuestionFilter
 ): T[] {
-  const needle = normalizeQuestionSearch(filter.query);
+  // 空白区切りの複数語はAND検索（検索ページと同じ）。かな正規化は語ごとに行う
+  const needles = filter.query
+    .split(/[\s　]+/)
+    .map((term) => normalizeQuestionSearch(term))
+    .filter(Boolean);
   return items.filter((q) => {
     if (filter.questioner && q.questioner_name !== filter.questioner) {
       return false;
@@ -167,7 +171,7 @@ export function filterQuestions<T extends FilterableQuestion>(
     if (filter.answer === "recorded" && q.source_category === "unpublished") {
       return false;
     }
-    if (!needle) return true;
+    if (needles.length === 0) return true;
     const hay = normalizeQuestionSearch(
       [
         q.official_item_name,
@@ -179,7 +183,7 @@ export function filterQuestions<T extends FilterableQuestion>(
         q.answer_summary,
       ].join(" ")
     );
-    return hay.includes(needle);
+    return needles.every((needle) => hay.includes(needle));
   });
 }
 

@@ -66,6 +66,7 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
           m.constituency,
           m.roleTitle ?? "",
           m.standingCommittee ?? "",
+          m.settlementCommittee ?? "",
           ...(m.specialCommittees ?? []),
         ].join(" "),
       );

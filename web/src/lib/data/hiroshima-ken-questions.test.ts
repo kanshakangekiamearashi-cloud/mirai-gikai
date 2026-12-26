@@ -29,6 +29,13 @@ describe("fieldsOfQuestion", () => {
     expect(kaki?.fieldKeys).toContain("industry");
     const nuclear = items.find((q) => q.official_item_name === "非核三原則");
     expect(nuclear?.fieldKeys).toContain("peace");
+    // 「ツキノワグマ」は「クマ」を含まないため、グマでも防災・安全に当てる
+    const bear = items.find(
+      (q) =>
+        q.official_item_name === "ツキノワグマによる人的被害の防止に向けた取組"
+    );
+    expect(bear?.fieldKeys).toContain("disaster");
+    expect(bear?.fieldKeys).not.toContain("admin");
   });
 });
 
@@ -73,6 +80,29 @@ describe("filterQuestions", () => {
     });
     expect(found.length).toBeGreaterThan(0);
     expect(found.some((q) => q.official_item_name.includes("カキ"))).toBe(true);
+  });
+
+  it("空白区切りの複数語はAND検索する", () => {
+    const kaki = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      query: "カキ へい死",
+    });
+    expect(kaki.length).toBeGreaterThan(0);
+    expect(
+      kaki.some((q) => q.official_item_name.includes("カキのへい死"))
+    ).toBe(true);
+    const kubota = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      query: "予算 窪田",
+    });
+    expect(kubota.length).toBeGreaterThan(0);
+    expect(kubota.every((q) => q.questioner_name === "窪田泰久")).toBe(true);
+    // 全角空白でも同じ
+    const fullWidth = filterQuestions(items, {
+      ...emptyQuestionFilter,
+      query: "予算　窪田",
+    });
+    expect(fullWidth).toHaveLength(kubota.length);
   });
 });
 
