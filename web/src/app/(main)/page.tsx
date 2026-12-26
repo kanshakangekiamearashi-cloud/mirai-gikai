@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.siteName,
     images: [
       {
-        url: "/ogp-ken.jpg",
+        url: "/ogp-ken-soft.jpg",
         width: 1200,
         height: 630,
         alt: `${siteConfig.siteName}のOGPイメージ`,
