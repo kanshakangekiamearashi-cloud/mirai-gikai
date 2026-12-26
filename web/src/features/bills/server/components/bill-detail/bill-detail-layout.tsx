@@ -154,7 +154,7 @@ export async function BillDetailLayout({
           {currentDifficulty === "hard" && (
             <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-base leading-relaxed">
               <strong>詳しく</strong>
-              ：下の公式資料は広島県議会の公式一次資料へのリンクです。
+              ：下の公式資料は、県公式資料（議会・財政課・監査委員など）へのリンクです。
             </p>
           )}
           <BillOfficialSources bill={bill} session={session} />
