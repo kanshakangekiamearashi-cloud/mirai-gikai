@@ -31,7 +31,7 @@ export async function generateMetadata({
   const label = field.label.replace(/[^\p{L}\p{N}・]/gu, "");
   return kenMetadata(
     `${label}の議案`,
-    `${field.description}。令和8年2月・6月・9月定例会あわせて${billsOfField(key).length}件です。`,
+    `${field.description}。令和8年2月・6月・9月・12月定例会あわせて${billsOfField(key).length}件です。`,
     `/fields/${key}`,
   );
 }
@@ -53,7 +53,7 @@ export default async function FieldBillsPage({
         {field.label}の議案
       </h1>
       <p className="mt-3 text-base leading-[1.75]">
-        {field.description}。令和8年2月・6月・9月の3定例会あわせて{list.length}
+        {field.description}。令和8年2月・6月・9月・12月の4定例会あわせて{list.length}
         件です。分野は案件名と見出しの語による表示上の整理で、公式の分類ではありません。複数分野にまたがる案件は、それぞれの分野に載ります。
       </p>
       <KenNav />

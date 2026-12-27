@@ -104,6 +104,7 @@ export const RELATED_QUESTION_TERMS: readonly string[] = [
   "包括外部監査",
   "公安委員会",
   "人事委員会",
+  "警察署",
 ];
 
 /** 議案側で主題の語を探す範囲（正式件名＋やさしい見出し） */

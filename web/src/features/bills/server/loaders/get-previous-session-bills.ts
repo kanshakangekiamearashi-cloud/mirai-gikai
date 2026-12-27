@@ -13,12 +13,12 @@ export type PreviousSessionBillsResult = {
   totalBillCount: number;
 } | null;
 
-/** Archive: 直近の前（令和8年6月）定例会 */
+/** Archive: 直近の前（令和8年9月）定例会 */
 export async function getPreviousSessionBills(): Promise<PreviousSessionBillsResult> {
-  const session = kenCouncilSessions.find((s) => s.slug === "reiwa8-6");
+  const session = kenCouncilSessions.find((s) => s.slug === "reiwa8-9");
   if (!session) return null;
   const difficultyLevel = await getDifficultyLevel();
-  const list = billsOfSession("jun");
+  const list = billsOfSession("sep");
   return {
     session,
     bills: list.slice(0, 5).map((b) => toBillWithContent(b, difficultyLevel)),

@@ -25,7 +25,7 @@ export function FeaturedBillSection({
           注目の議案🔥
         </h2>
         <p className="text-xs font-medium text-mirai-text-secondary leading-[1.67]">
-          直近の定例会（令和8年9月定例会）で賛否が分かれた議案を全件掲載しています
+          直近の定例会（令和8年12月定例会）で賛否が分かれた議案を全件掲載しています
         </p>
       </div>
 

@@ -13,7 +13,7 @@ const roleLabel: Record<string, string> = {
 
 export const metadata = kenMetadata(
   "委員会",
-  "広島県議会の常任委員会6つと決算特別委員会の構成、令和8年9月定例会の審査概要です。",
+  "広島県議会の常任委員会6つと決算特別委員会の構成、令和8年9月定例会の審査概要です。12月定例会の付託委員会・審査概要は公式未公表です。",
   "/committees",
 );
 
@@ -24,7 +24,7 @@ export default function CommitteesPage() {
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">委員会</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-        常任委員会6つと決算特別委員会の構成です。構成は公式資料で確認できた範囲を載せています。議会運営委員会と2月予算特別委員会は、公式資料の注記のみのため構成を構造化していません。
+        常任委員会6つと決算特別委員会の構成です。構成は公式資料で確認できた範囲を載せています。議会運営委員会と2月予算特別委員会は、公式資料の注記のみのため構成を構造化していません。審査概要は令和8年9月定例会分です。12月定例会の付託委員会と常任委員会の審査概要は、公式資料では未公表です（2026年12月27日確認）。
       </p>
       <KenNav current="committees" />
 
@@ -51,7 +51,7 @@ export default function CommitteesPage() {
                 </p>
               ) : c.name === "決算特別委員会" ? (
                 <p className="mt-3 text-base leading-[1.75]">
-                  令和8年9月30日に設置され、令和7年度決算認定2件を審査しました。11月20日の総括審査で2件とも全会一致で「認定すべきもの」と決め、本会議での採決は12月定例会で行われる予定です。
+                  令和8年9月30日に設置され、令和7年度決算認定2件を審査しました。11月20日の総括審査で2件とも全会一致で「認定すべきもの」と決め、12月21日の本会議で2件とも認定されました（賛成58・反対2、日本共産党が反対。票数は計算値）。
                 </p>
               ) : null}
               <ul className="mt-4 grid gap-2 text-base leading-[1.7]">

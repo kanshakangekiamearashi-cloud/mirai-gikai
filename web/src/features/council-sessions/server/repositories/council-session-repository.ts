@@ -17,5 +17,5 @@ export async function findCurrentCouncilSession(
   );
 }
 export async function findPreviousCouncilSession(): Promise<CouncilSession | null> {
-  return kenCouncilSessions.find((s) => s.slug === "reiwa8-6") ?? null;
+  return kenCouncilSessions.find((s) => s.slug === "reiwa8-9") ?? null;
 }

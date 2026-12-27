@@ -13,7 +13,7 @@ import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/ge
  */
 export const metadata = kenMetadata(
   "検索",
-  "令和8年2月・6月・9月定例会の議案122件、代表・一般質問251項目、議員63人から探せる検索です。",
+  "令和8年2月・6月・9月・12月定例会の議案166件、代表・一般質問334項目、議員63人から探せる検索です。",
   "/search"
 );
 
@@ -24,7 +24,7 @@ export default async function SearchPage() {
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">検索</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-        令和8年2月・6月・9月定例会の収録データから探します。答弁要旨の出典区分（県議会だより、録画字幕由来、正式会議録）は結果にも表示します。
+        令和8年2月・6月・9月・12月定例会の収録データから探します（全563件）。答弁要旨の出典区分（県議会だより、録画字幕由来、正式会議録、通告のみ）は結果にも表示します。
       </p>
       <KenSearch difficulty={difficulty} />
       <KenNav current="search" />

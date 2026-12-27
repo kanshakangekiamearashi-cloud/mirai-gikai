@@ -1,8 +1,8 @@
 /**
  * 県seedデータを広島市版の型（BillWithContent / CouncilSession）へ変換する層。
  * ページ・コンポーネントは広島市版のまま使い、差し替えはデータだけに閉じる。
- * やさしい版(detail_easy)/詳しい版(detail_hard)は122件全件を書き分け済み
- * （2026-12-21、金額・対象・時期は県公式一次資料で裏取り）。
+ * やさしい版(detail_easy)/詳しい版(detail_hard)は166件全件を書き分け済み
+ * （2026-12-27、金額・対象・時期は県公式一次資料で裏取り）。
  * 「詳しく」トグルで要約・本文そのものが切り替わる。推測補完せず、
  * 未公表・推定・賛否の算出注記は両版に明記する。
  */
@@ -26,7 +26,7 @@ export const kenCouncilSessions: CouncilSession[] = sessions.map((s) => ({
   start_date: s.start,
   end_date: s.end,
   council_url: "https://www.pref.hiroshima.lg.jp/site/gikai/shingikekka.html",
-  is_active: s.key === "sep",
+  is_active: s.key === "dec",
   created_at: `${s.start}T00:00:00+09:00`,
   updated_at: `${s.checked}T00:00:00+09:00`,
 }));
@@ -34,9 +34,9 @@ export const kenCouncilSessions: CouncilSession[] = sessions.map((s) => ({
 const sessionSlugByKey = new Map(sessions.map((s) => [s.key, s.slug]));
 const sessionNameByKey = new Map(sessions.map((s) => [s.key, s.name]));
 
-/** 注目の議案 = 直近（9月）定例会で賛否が分かれた全件 */
+/** 注目の議案 = 直近（12月）定例会で賛否が分かれた全件（決算認定2件は9月提出分なので含めない） */
 export function isFeaturedKenBill(b: KenBill): boolean {
-  return b.session === "sep" && b.is_split_vote;
+  return b.session === "dec" && b.is_split_vote;
 }
 
 function statusOf(b: KenBill): BillWithContent["status"] {
@@ -72,7 +72,7 @@ export function hardSummary(b: KenBill): string {
     : "付託委員会は未公表で";
   if (b.is_continued) {
     parts.push(
-      `${session}で${submitted}、${committee}、現在は継続審査中です。`
+      `${session}で${submitted}、${committee}、現在は審査中です。`
     );
   } else if (b.is_report) {
     const decided = b.decision_date
@@ -159,7 +159,7 @@ function contentMarkdown(
   } else if (b.is_report) {
     lines.push("- 報告案件のため、表決の賛否は公表されていません。");
   } else if (b.is_continued) {
-    lines.push("- 継続審査中のため、表決はまだ行われていません。");
+    lines.push("- 審査中のため、表決はまだ行われていません。");
   }
   lines.push("");
   if (srcs.length) {

@@ -79,7 +79,7 @@ export function KenNav({ current }: { current?: KenNavCurrent }) {
       href: routes.questions(),
       label: "代表・一般質問",
       count: `${questionItems.length}項目`,
-      description: "令和8年2月・6月・9月定例会の質問と県の答え",
+      description: "令和8年2月・6月・9月・12月定例会の質問と県の答え（12月は通告のみ）",
       key: "questions",
     },
     {

@@ -15,8 +15,8 @@ const items: FilterableQuestion[] = questionItems.map((q) => ({
 }));
 
 describe("fieldsOfQuestion", () => {
-  it("全251項目に1つ以上の分野が付く", () => {
-    expect(items).toHaveLength(251);
+  it("全334項目に1つ以上の分野が付く", () => {
+    expect(items).toHaveLength(334);
     for (const q of items) {
       expect(q.fieldKeys.length).toBeGreaterThan(0);
     }
@@ -41,20 +41,20 @@ describe("fieldsOfQuestion", () => {
 
 describe("filterQuestions", () => {
   it("絞り込みなしでは全件を返す", () => {
-    expect(filterQuestions(items, emptyQuestionFilter)).toHaveLength(251);
+    expect(filterQuestions(items, emptyQuestionFilter)).toHaveLength(334);
   });
 
-  it("答弁要旨の有無で分ける（通告のみ18件）", () => {
+  it("答弁要旨の有無で分ける（通告のみ101件）", () => {
     const noticeOnly = filterQuestions(items, {
       ...emptyQuestionFilter,
       answer: "notice-only",
     });
-    expect(noticeOnly).toHaveLength(18);
+    expect(noticeOnly).toHaveLength(101);
     const recorded = filterQuestions(items, {
       ...emptyQuestionFilter,
       answer: "recorded",
     });
-    expect(recorded).toHaveLength(251 - 18);
+    expect(recorded).toHaveLength(334 - 101);
   });
 
   it("質問者と種類で絞る", () => {

@@ -14,11 +14,13 @@ import { routes } from "@/lib/routes";
 
 /**
  * トップページの代表・一般質問セクション。
- * 直近の定例会から5件を、収録されている質問・答弁要旨の全文でカード表示し、続きは質問ページへつなぐ。
+ * 代表質問のある直近の定例会（令和8年9月定例会）から5件を、収録されている
+ * 質問・答弁要旨の全文でカード表示し、続きは質問ページへつなぐ。
+ * 12月定例会は代表質問がなく答弁要旨も未公表のため、対象は9月に固定する。
  * 選定は機械的な規則（pickTopQuestions）で、基準を画面にも明記する。
  */
 export function KenTopQuestions() {
-  const latest = [...sessions].reverse()[0];
+  const latest = sessions.find((s) => s.key === "sep");
   if (!latest) return null;
   const picked = pickTopQuestions(questionsOfSession(latest.key), 5);
   if (picked.length === 0) return null;
@@ -30,8 +32,8 @@ export function KenTopQuestions() {
           代表・一般質問
         </h2>
         <p className="text-xs font-medium leading-[1.67] text-mirai-text-secondary">
-          直近の定例会（{latest.name}
-          ）の代表質問から、質問者ごとに順番に5件を掲載しています。全
+          直近の代表質問（{latest.name}
+          ）から、質問者ごとに順番に5件を掲載しています。12月定例会は代表質問がなく、答弁要旨も未公表のため、ここでは9月定例会分を掲載しています。全
           {questionItems.length}項目は「もっと読む」から見られます。論点は質問・答弁要旨をもとにした編集による整理です
         </p>
       </div>
