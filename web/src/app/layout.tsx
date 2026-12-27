@@ -51,6 +51,10 @@ export const metadata: Metadata = {
     description: siteConfig.siteDescription,
     images: [ogImage.url],
   },
+  // Google Search Console 所有権確認（2026-12-27）。
+  verification: {
+    google: "4cESO3IDVluN1sfKVSB3R9wr3dq8BvWXfih1tyLECN8",
+  },
   // 2026-12-27 公開（索引許可）。
   robots: {
     index: true,
