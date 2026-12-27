@@ -39,9 +39,9 @@ export function kenMetadata(
   };
 }
 
-/** 試作表示（本公開まで維持） */
+/** 公開済みのため表示なし */
 export function PrototypeBadge() {
-  return <p className="text-xs text-slate-500">試作版（検証中・本公開前）</p>;
+  return null;
 }
 
 /**

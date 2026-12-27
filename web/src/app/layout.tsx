@@ -51,8 +51,7 @@ export const metadata: Metadata = {
     description: siteConfig.siteDescription,
     images: [ogImage.url],
   },
-  // 試作表示は残すが、Claude等のクローラが読めるよう索引拒否の札だけ外す
-  // （ユーザー指示「札だけ外す」。本公開ではない）。
+  // 2026-12-27 公開（索引許可）。
   robots: {
     index: true,
     follow: true,
