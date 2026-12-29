@@ -53,6 +53,18 @@ describe("billMatchesKeyword / filterBillsByKeyword", () => {
     expect(filterBillsByKeyword(bills, "101億円")).toHaveLength(1);
   });
 
+  it("カタカナ・ひらがなの表記ゆれを吸収する", () => {
+    const kaki = [
+      {
+        name: "カキの需要回復支援",
+        bill_content: { title: "かき養殖の支援", summary: "需要回復" },
+      },
+    ];
+    expect(filterBillsByKeyword(kaki, "かき")).toHaveLength(1);
+    expect(filterBillsByKeyword(kaki, "カキ")).toHaveLength(1);
+    expect(filterBillsByKeyword(kaki, "かき 需要")).toHaveLength(1);
+  });
+
   it("キーワードが空なら全件を返す", () => {
     expect(filterBillsByKeyword(bills, "")).toHaveLength(3);
     expect(billMatchesKeyword(bills[0], "  ")).toBe(true);

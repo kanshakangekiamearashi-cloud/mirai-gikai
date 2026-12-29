@@ -89,6 +89,7 @@ export default async function Home() {
               billsByTag={billsByTag}
               featuredBillIds={featuredBillIds}
               sessionSlug={activeSessionSlug}
+              sessionCount={sessionsWithCounts.length}
             />
           </main>
         </div>

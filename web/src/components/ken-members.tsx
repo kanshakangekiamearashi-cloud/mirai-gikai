@@ -52,11 +52,15 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
   );
 
   const filtered = useMemo(() => {
-    const needle = normalize(query);
+    // 空白区切りの複数語はAND検索（検索・質問ページと同じ）。かな正規化は語ごとに行う
+    const needles = query
+      .split(/[\s　]+/)
+      .map((term) => normalize(term))
+      .filter(Boolean);
     return members.filter((m) => {
       if (faction && m.factionLabel !== faction) return false;
       if (constituency && m.constituency !== constituency) return false;
-      if (!needle) return true;
+      if (needles.length === 0) return true;
       const hay = normalize(
         [
           m.name,
@@ -70,7 +74,7 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
           ...(m.specialCommittees ?? []),
         ].join(" "),
       );
-      return hay.includes(needle);
+      return needles.every((needle) => hay.includes(needle));
     });
   }, [members, query, faction, constituency]);
 
@@ -199,17 +203,15 @@ export function KenMembers({ members }: { members: MemberCard[] }) {
                 常任委員会：
                 {m.standingCommittee ?? "未確認"}
                 {m.standingRole ? `（${m.standingRole}）` : ""}
-                {m.settlementCommittee
-                  ? `／${m.settlementCommittee}`
-                  : ""}
               </p>
               <p className="mt-1 text-base leading-[1.7]">
                 特別委員会：
-                {m.specialCommittees === null
-                  ? "未確認（公式プロフィール未取得）"
-                  : m.specialCommittees.length > 0
-                    ? m.specialCommittees.join("、")
-                    : "公式プロフィールに記載なし"}
+                {[m.settlementCommittee, ...(m.specialCommittees ?? [])]
+                  .filter(Boolean)
+                  .join("、") ||
+                  (m.specialCommittees === null
+                    ? "未確認（公式プロフィール未取得）"
+                    : "公式プロフィールに記載なし")}
               </p>
               <p className="mt-2 text-base leading-[1.7]">
                 質問：

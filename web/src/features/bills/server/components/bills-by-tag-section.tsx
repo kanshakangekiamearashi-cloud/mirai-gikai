@@ -12,12 +12,15 @@ interface BillsByTagSectionProps {
   billsByTag: BillsByTag[];
   featuredBillIds: Set<string>;
   sessionSlug?: string | null;
+  /** 収録している定例会の数。分野ページへの導線文言に使う（会期追加で古くならないよう実数から渡す） */
+  sessionCount?: number;
 }
 
 export function BillsByTagSection({
   difficulty = "normal",
   billsByTag,
   featuredBillIds,
+  sessionCount,
 }: BillsByTagSectionProps) {
   if (billsByTag.length === 0) {
     return null;
@@ -69,13 +72,13 @@ export function BillsByTagSection({
               ))}
             </div>
 
-            {/* 分野ページ（3定例会分）への導線は全分野に付ける */}
+            {/* 分野ページ（全定例会分）への導線は全分野に付ける */}
             <Link href={routes.fieldBills(tag.id) as Route} className="block">
               <Card className="border border-black hover:bg-gray-50 transition-colors cursor-pointer">
                 <CardContent className="flex items-center justify-between py-4 px-5">
                   <span className="font-bold text-base text-black">
                     {tag.label.replace(/[^\p{L}\p{N}・]/gu, "")}
-                    の議案を3定例会分すべて見る
+                    の議案を{sessionCount ? `${sessionCount}定例会分` : ""}すべて見る
                   </span>
                   <ChevronRight className="h-5 w-5 text-gray-400 flex-shrink-0" />
                 </CardContent>

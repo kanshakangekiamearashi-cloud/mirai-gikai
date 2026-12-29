@@ -10,7 +10,13 @@ type SearchableBill = {
 };
 
 function normalizeText(value: string): string {
-  return value.toLowerCase().replace(/\s+/g, " ").trim();
+  // カタカナ→ひらがなに寄せて「カキ」「かき」の表記ゆれを吸収する（検索・質問・名簿ページと同じ）
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function splitKeywords(keyword: string): string[] {
