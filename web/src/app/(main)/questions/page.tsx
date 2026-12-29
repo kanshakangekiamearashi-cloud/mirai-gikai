@@ -20,6 +20,7 @@ import {
   questionFields,
 } from "@/lib/data/hiroshima-ken-questions";
 import { relatedBillsOfQuestion } from "@/lib/data/hiroshima-ken-related-questions";
+import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { routes } from "@/lib/routes";
 
 /**
@@ -40,6 +41,7 @@ export default async function QuestionsPage({
   searchParams: Promise<{ session?: string }>;
 }) {
   const { session: sessionKey } = await searchParams;
+  const difficulty = await getDifficultyLevel();
   const ordered = [...sessions].reverse();
   const current = ordered.find((s) => s.key === sessionKey) ?? ordered[0];
   const list = questionsOfSession(current.key);
@@ -64,6 +66,11 @@ export default async function QuestionsPage({
       officialItemName: q.official_item_name,
       questionSummary: q.question_summary,
       answerSummary: q.answer_summary,
+      questionEasy: q.question_summary_easy,
+      answerEasy: q.answer_summary_easy,
+      questionHard: q.question_summary_hard,
+      answerHard: q.answer_summary_hard,
+      sessionName: current.name,
       answerer: q.answerer,
       issuePoint: q.issue_point,
       sourceCategory: q.source_category,
@@ -110,6 +117,9 @@ export default async function QuestionsPage({
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
         項目名は県議会だよりの掲載名（通告のみの項目は通告項目名）で、並びは質問者ごとの掲載順です（発言順ではありません）。答弁者が示されていない項目は、出典資料で確認できていないものです。
       </p>
+      <p className="mt-3 max-w-2xl text-base leading-[1.75]">
+        上の「詳しく」切り替えで、質問と県の答えの内容そのものが切り替わります。オフのときは平易な言葉で短く、オンのときは公式資料の具体を入れて詳しく表示します。公式資料への出典リンクは、どちらの表示にも付けています。
+      </p>
       {invalidSession ? (
         <p
           className="mt-3 max-w-2xl text-base font-bold leading-[1.75]"
@@ -149,7 +159,7 @@ export default async function QuestionsPage({
       <section className="mt-10">
         <h2 className="text-2xl font-bold">質問項目（{list.length}項目）</h2>
         <p className="mt-2 text-base leading-[1.75]">{current.basis}</p>
-        <KenQuestions items={cards} fieldOptions={fieldOptions} />
+        <KenQuestions items={cards} fieldOptions={fieldOptions} difficulty={difficulty} />
       </section>
     </Container>
   );

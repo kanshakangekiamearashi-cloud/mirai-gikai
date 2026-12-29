@@ -6,6 +6,7 @@ import {
   questionItems,
   questionSourceLabel,
   questionsOfSession,
+  resolveSources,
   sessions,
 } from "@/lib/data/hiroshima-ken";
 import { KenQuestionRonten } from "@/components/ken-question-ronten";
@@ -40,13 +41,16 @@ export function KenTopQuestions() {
 
       <div className="relative flex flex-col gap-4">
         {picked.map((q) => (
-          <Link
+          <article
             key={q.slug}
+            className="rounded-2xl border bg-white p-5"
+          >
+          <Link
             href={
               `${routes.questions()}?session=${latest.key}#${q.slug}` as Route
             }
             prefetch={false}
-            className="block rounded-2xl border bg-white p-5"
+            className="block"
           >
             <p className="text-sm font-bold leading-relaxed text-primary-accent">
               {q.question_type === "representative"
@@ -77,6 +81,30 @@ export function KenTopQuestions() {
               {q.source_note ? `／${q.source_note}` : ""}
             </p>
           </Link>
+          <details className="mt-2">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-primary">
+              出典リンク（公式資料）
+            </summary>
+            {resolveSources(q.source_keys).length === 0 ? (
+              <p className="leading-[1.7]">未公表</p>
+            ) : (
+              <ul className="list-disc space-y-2 pl-6 text-base leading-[1.7]">
+                {resolveSources(q.source_keys).map((s) => (
+                  <li key={s.source_key}>
+                    <a
+                      className="underline"
+                      href={s.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+          </article>
         ))}
 
         {/* もっと読むリンク（議案カードと同じグラデーションオーバーレイ付き） */}
