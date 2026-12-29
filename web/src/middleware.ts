@@ -16,12 +16,17 @@ import {
 // ミドルウェアが直接返す応答（HTTPSリダイレクト・難易度308・404書き換え等）には
 // Next の headers() が付かないため、ここでも付ける。
 // HSTS は workers.dev（共有ドメイン）のため includeSubDomains を付けない。
+const CSP =
+  process.env.NODE_ENV === "production"
+    ? "default-src 'self'; script-src 'self' 'unsafe-inline' https://rubyful-v2.s3.ap-northeast-1.amazonaws.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://commons.wikimedia.org https://thumb.wikimedia.org; font-src 'self'; connect-src 'self' https://sfkp2t6wvquuxgks27pulzptbi0hlknp.lambda-url.ap-northeast-1.on.aws; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+    : "frame-ancestors 'none'";
+
 const SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=31536000",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
-  "Content-Security-Policy": "frame-ancestors 'none'",
+  "Content-Security-Policy": CSP,
   "Permissions-Policy":
     "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
   "X-Permitted-Cross-Domain-Policies": "none",
