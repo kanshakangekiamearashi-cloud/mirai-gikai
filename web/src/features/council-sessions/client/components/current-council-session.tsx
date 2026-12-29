@@ -8,18 +8,18 @@ type CurrentCouncilSessionProps = {
 export function CurrentCouncilSession({ session }: CurrentCouncilSessionProps) {
   return (
     <div className="w-full bg-mirai-surface-warm px-6 py-6">
-      <div className="flex items-center gap-5">
-        <div className="flex items-center gap-4 flex-1">
-          <h2 className="text-xl font-bold text-gray-800 leading-[0.9]">
+      <div className="flex items-center gap-3 sm:gap-5">
+        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+          <h2 className="ken-session-heading text-xl font-bold text-gray-800 leading-snug shrink-0">
             本日は
           </h2>
           <div
             className={`
-            inline-flex items-center justify-center px-5 py-1.5 rounded-[50px]  shrink-0
+            inline-flex items-center justify-center px-5 py-2 rounded-[50px] shrink-0
             ${session == null ? "bg-mirai-border-muted" : "bg-mirai-gradient"}
             `}
           >
-            <span className="text-base font-bold leading-[1.48]">
+            <span className="ken-session-badge text-base font-bold leading-snug">
               {session == null ? "閉会中" : "開会中"}
             </span>
           </div>

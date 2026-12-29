@@ -36,3 +36,22 @@ main :is(p, li, td, th):has(rt.rubyful-rt:not(.hidden)) {
 main :is(h1, h2, h3, h4, h5, h6):has(rt.rubyful-rt:not(.hidden)) {
   line-height: 1.85;
 }
+
+/*
+ * トップのヒーロー・写真クレジット・「本日は」欄は main の外にあるため
+ * 上の行間ルールが効かず、ふりがなが潰れて重なって見えた
+ * （2026-12-29 実機写真）。対象を絞って同じ扱いにする。
+ */
+.ken-hero-title:has(rt.rubyful-rt:not(.hidden)) {
+  line-height: 1.95;
+}
+
+.ken-hero-credit:has(rt.rubyful-rt:not(.hidden)) {
+  line-height: 1.85;
+}
+
+.ken-session-heading:has(rt.rubyful-rt:not(.hidden)),
+.ken-session-badge:has(rt.rubyful-rt:not(.hidden)),
+.ken-featured-heading:has(rt.rubyful-rt:not(.hidden)) {
+  line-height: 1.9;
+}

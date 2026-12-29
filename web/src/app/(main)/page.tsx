@@ -118,7 +118,7 @@ export default async function Home() {
         <KenTopQuestions />
       </Container>
 
-      <Container>
+      <Container className="pb-28">
         <KenNav current="home" />
 
         {/* このサービスについて セクション */}
