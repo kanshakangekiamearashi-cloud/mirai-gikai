@@ -64,12 +64,14 @@ export default async function QuestionsPage({
       questionerFaction: q.questioner_faction,
       questionerConstituency: q.questioner_constituency,
       officialItemName: q.official_item_name,
-      questionSummary: q.question_summary,
-      answerSummary: q.answer_summary,
-      questionEasy: q.question_summary_easy,
-      answerEasy: q.answer_summary_easy,
-      questionHard: q.question_summary_hard,
-      answerHard: q.answer_summary_hard,
+      questionText:
+        difficulty === "hard"
+          ? q.question_summary_hard
+          : q.question_summary_easy,
+      answerText:
+        difficulty === "hard"
+          ? q.answer_summary_hard
+          : q.answer_summary_easy,
       sessionName: current.name,
       answerer: q.answerer,
       issuePoint: q.issue_point,

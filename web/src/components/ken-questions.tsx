@@ -22,12 +22,8 @@ export type QuestionCard = {
   questionerFaction: string;
   questionerConstituency: string;
   officialItemName: string;
-  questionSummary: string;
-  answerSummary: string;
-  questionEasy: string;
-  answerEasy: string;
-  questionHard: string;
-  answerHard: string;
+  questionText: string;
+  answerText: string;
   sessionName: string;
   answerer: string | null;
   issuePoint: string | null;
@@ -93,8 +89,8 @@ export function KenQuestions({
           questioner_constituency: q.questionerConstituency,
           question_type: q.questionType,
           source_category: q.sourceCategory,
-          question_summary: `${q.questionSummary} ${q.questionEasy} ${q.questionHard}`,
-          answer_summary: `${q.answerSummary} ${q.answerEasy} ${q.answerHard}`,
+          question_summary: q.questionText,
+          answer_summary: q.answerText,
         })),
         filter
       ),
@@ -284,7 +280,7 @@ export function KenQuestions({
                 <span className="font-bold">
                   {hard ? "質問（詳しい内容）：" : "質問："}
                 </span>
-                {hard ? q.questionHard : q.questionEasy}
+                {q.questionText}
               </p>
               <p className="mt-3 break-words text-base leading-[1.75]">
                 <span className="font-bold">
@@ -292,7 +288,7 @@ export function KenQuestions({
                     ? `県の答え（答弁要旨${q.answerer ? `・答弁者：${q.answerer}` : ""}）：`
                     : `県の答え${q.answerer ? `（${q.answerer}）` : ""}：`}
                 </span>
-                {hard ? q.answerHard : q.answerEasy}
+                {q.answerText}
               </p>
               <KenQuestionRonten issuePoint={q.issuePoint} />
               {hard && q.relatedBills.length > 0 ? (
