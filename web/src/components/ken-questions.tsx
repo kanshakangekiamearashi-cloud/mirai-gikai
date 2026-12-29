@@ -113,7 +113,7 @@ export function KenQuestions({
           <div>
             <label
               htmlFor="ken-question-questioner"
-              className="text-sm font-bold"
+              className="text-[15px] font-bold leading-[1.6]"
             >
               質問者で絞る
             </label>
@@ -132,7 +132,7 @@ export function KenQuestions({
             </select>
           </div>
           <div>
-            <label htmlFor="ken-question-field" className="text-sm font-bold">
+            <label htmlFor="ken-question-field" className="text-[15px] font-bold leading-[1.6]">
               分野で絞る
             </label>
             <select
@@ -150,7 +150,7 @@ export function KenQuestions({
             </select>
           </div>
           <div>
-            <label htmlFor="ken-question-type" className="text-sm font-bold">
+            <label htmlFor="ken-question-type" className="text-[15px] font-bold leading-[1.6]">
               質問の種類で絞る
             </label>
             <select
@@ -165,7 +165,7 @@ export function KenQuestions({
             </select>
           </div>
           <div>
-            <label htmlFor="ken-question-answer" className="text-sm font-bold">
+            <label htmlFor="ken-question-answer" className="text-[15px] font-bold leading-[1.6]">
               答弁要旨の有無で絞る
             </label>
             <select
@@ -186,7 +186,7 @@ export function KenQuestions({
             </select>
           </div>
         </div>
-        <p className="mt-3 text-sm leading-relaxed">
+        <p className="mt-3 text-[15px] leading-[1.75] text-neutral-800">
           分野は項目名の語で付けた表示上の整理で、公式の分類ではありません。1項目が複数の分野に入ることがあります。
         </p>
         <p className="mt-3 flex flex-wrap items-center gap-3 text-base leading-[1.7]">
@@ -211,14 +211,14 @@ export function KenQuestions({
           条件に合う質問項目はありませんでした。言葉を短くするか、絞り込みを消して試してみてください。
         </p>
       ) : (
-        <div className="mt-6 grid gap-4">
+        <div className="mt-8 grid gap-6 sm:gap-8">
           {filtered.map((q) => (
             <article
               key={q.slug}
               id={q.slug}
-              className="scroll-mt-32 rounded-2xl border bg-white p-5"
+              className="scroll-mt-32 rounded-2xl border border-neutral-300 bg-white p-5 shadow-[0_2px_10px_rgba(11,60,93,0.06)] sm:p-6"
             >
-              <p className="text-sm font-bold leading-relaxed text-primary-accent">
+              <p className="text-[15px] font-bold leading-[1.75] text-primary-accent">
                 {q.questionType === "representative"
                   ? "代表質問"
                   : "一般質問"}
@@ -228,26 +228,32 @@ export function KenQuestions({
                     `${routes.members()}#member-${q.questionerName}` as Route
                   }
                   prefetch={false}
-                  className="underline decoration-primary-accent/40 underline-offset-4 hover:opacity-70"
+                  className="-my-2 inline-block py-2 underline decoration-primary-accent/60 underline-offset-4 hover:opacity-70"
                 >
                   {q.questionerName}議員
                 </Link>
                 （{q.questionerFaction}・{q.questionerConstituency}）
               </p>
-              <h3 className="mt-2 break-words text-xl font-bold leading-[1.6]">
+              <h3 className="mt-3 break-words text-xl font-bold leading-[1.65]">
                 {q.officialItemName}
               </h3>
-              <p className="mt-3 break-words text-base leading-[1.75]">
-                <span className="font-bold">質問：</span>
+              <p className="mt-4 break-words rounded-xl bg-[#f7f4ee] p-4 text-base leading-[1.8]">
+                <span className="mb-1 block font-bold text-primary-accent">
+                  質問：
+                </span>
                 {q.questionSummary}
               </p>
-              <p className="mt-3 break-words text-base leading-[1.75]">
-                <span className="font-bold">
+              <p className="mt-4 break-words border-l-4 border-primary/60 py-1 pl-4 text-base leading-[1.8]">
+                <span className="mb-1 block font-bold text-primary">
                   県の答え{q.answerer ? `（${q.answerer}）` : ""}：
                 </span>
                 {q.answerSummary}
               </p>
-              <KenQuestionRonten issuePoint={q.issuePoint} />
+              {q.issuePoint ? (
+                <div className="mt-4 border-t border-neutral-200 pt-1">
+                  <KenQuestionRonten issuePoint={q.issuePoint} />
+                </div>
+              ) : null}
               {q.relatedBills.length > 0 ? (
                 <p className="mt-4 text-base leading-[1.75]">
                   <span className="font-bold">同じ主題の議案：</span>
@@ -257,24 +263,24 @@ export function KenQuestions({
                       <Link
                         href={routes.billDetail(b.slug) as Route}
                         prefetch={false}
-                        className="font-bold text-primary underline decoration-primary/40 underline-offset-4 hover:opacity-70"
+                        className="-my-2 inline-block py-2 font-bold text-primary underline decoration-primary/50 underline-offset-4 hover:opacity-70"
                       >
                         {b.label}
                       </Link>
                       （主題の語「{b.term}」）
                     </span>
                   ))}
-                  <span className="mt-1 block text-sm leading-relaxed">
+                  <span className="mt-2 block text-[15px] leading-[1.75] text-neutral-800">
                     同じ定例会で同じ主題を扱った議案です。この質問がその議案への質疑とは限りません。
                   </span>
                 </p>
               ) : null}
-              <p className="mt-4 text-sm leading-relaxed">
+              <p className="mt-5 border-t border-neutral-200 pt-4 text-[15px] leading-[1.75] text-neutral-800">
                 出典区分：{q.sourceLabel}
                 {q.sourceNote ? `／${q.sourceNote}` : ""}
               </p>
               <details className="mt-2">
-                <summary className="flex min-h-11 cursor-pointer items-center font-bold text-primary">
+                <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-primary">
                   出典リンク
                 </summary>
                 {q.sources.length === 0 ? (
@@ -284,7 +290,7 @@ export function KenQuestions({
                     {q.sources.map((s) => (
                       <li key={s.key}>
                         <a
-                          className="underline"
+                          className="flex min-h-11 items-center py-1 leading-[1.7] underline underline-offset-4"
                           href={s.url}
                           target="_blank"
                           rel="noreferrer"

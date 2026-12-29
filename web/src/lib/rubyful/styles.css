@@ -11,3 +11,28 @@ rt {
   -webkit-user-select: none;
   -moz-user-select: none;
 }
+
+/*
+ * ふりがなが本文や前の行に重なって二重に見えないようにする。
+ * ルビ注釈は行ボックスの上側に入るため、注釈がある段落・見出しだけ
+ * 行間を広げ、注釈自体の大きさと行高を固定する。
+ * （2026-12-29 実機動画で、質問カード本文のふりがなが行間に潰れて
+ *   文字が重なって見える問題への対処）
+ */
+ruby {
+  ruby-align: center;
+}
+
+rt.rubyful-rt {
+  font-size: 0.52em;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+main :is(p, li, td, th):has(rt.rubyful-rt:not(.hidden)) {
+  line-height: 2.05;
+}
+
+main :is(h1, h2, h3, h4, h5, h6):has(rt.rubyful-rt:not(.hidden)) {
+  line-height: 1.85;
+}
