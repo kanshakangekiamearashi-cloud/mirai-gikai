@@ -14,13 +14,6 @@ export const metadata: Metadata = {
   description: `${siteConfig.siteName}のプライバシーポリシー`,
 };
 
-/**
- * 本文中で繰り返し使う定義語。
- * 第1条で「以下『○○AIインタビュー機能』といいます。」と定義し、以降はこれを参照する。
- * サービス名はfork先ごとに変わるため、文言を直書きしない。
- */
-const interviewFeatureName = `${siteConfig.siteName}AIインタビュー機能`;
-
 export default function PrivacyPage() {
   return (
     <LegalPageLayout
@@ -31,16 +24,14 @@ export default function PrivacyPage() {
       <Container className="space-y-8">
         <PrototypeBadge />
         <p className="text-sm text-mirai-text-muted">
-          最終更新日：2026年12月5日
-        </p>
-        <p className="text-sm text-mirai-text-muted">
-          ※
-          AIインタビュー機能は現在提供していないため、同機能に関する条項は適用されません。
+          最終更新日：2026年12月30日
         </p>
         <p className="text-sm text-mirai-text-muted">
           ※
           AIチャットは対話内容（質問や回答の文章）を保存しません。収録データで答えられなかった質問については、質問文や個人を特定できる情報を含めず、分類と件数だけを最大90日記録し、収録範囲の改善に使います。利用回数の制限のため、接続元の情報を短時間だけ保持します。質問文は回答生成のため
-          Google の Gemini へ送信されます。
+          Google の Gemini へ送信されます。Gemini
+          の無料枠を利用しているため、送信された質問文と回答は Google
+          の製品改善に利用され、人が確認する場合があります。個人情報は入力しないでください。
         </p>
 
         <section className="space-y-4">
@@ -52,7 +43,6 @@ export default function PrivacyPage() {
             items={[
               "氏名、年齢、性別、住所、電話番号、職業、メールアドレス",
               "個人ごとに割り当てられたIDやパスワード、その他識別可能な記号",
-              `当組織の提供するサービスである${siteConfig.siteName}におけるAIインタビュー機能（以下「${interviewFeatureName}」といいます。）を通じて取得される対話ログ、音声データ、および行動履歴`,
               "他の情報と容易に照合することができ、それにより特定の個人を識別できることとなるもの",
             ]}
           />
@@ -75,16 +65,6 @@ export default function PrivacyPage() {
               "「3. 第三者への情報提供について」に定める場合における第三者への開示・提供",
             ]}
           />
-          <LegalParagraph>
-            なお、{interviewFeatureName}
-            を通じて当組織が取得した回答内容については、当組織は、以下の通り取り扱います。
-          </LegalParagraph>
-          <LegalList
-            items={[
-              "ユーザーが回答した内容は、本人が明示的に拒否した場合を除き、当ウェブサイトや報告書等で公開される可能性があります。",
-              "統計的利用：取得したデータは、個人を特定できない統計情報に加工した上で、第三者へ公表する場合があります。",
-            ]}
-          />
         </section>
 
         <section className="space-y-4">
@@ -94,7 +74,6 @@ export default function PrivacyPage() {
           </LegalParagraph>
           <LegalList
             items={[
-              `「2. 個人情報の収集方法と使用範囲」に定める${interviewFeatureName}を通じて当組織が取得した回答内容の公開`,
               "利用者本人の同意がある場合",
               "統計的なデータなど、個人を特定できない状態で提供する場合",
               "法令に基づく開示請求（裁判所・警察等）があった場合",
@@ -113,7 +92,7 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <LegalSectionTitle>5. Cookie（クッキー）について</LegalSectionTitle>
           <LegalParagraph>
-            当ウェブサイトでは、利便性向上とアクセス解析（Googleアナリティクス等）のためにCookieを使用しています。これらは匿名で収集され、個人を特定するものではありません。
+            当ウェブサイトでは、Googleアナリティクスなどのアクセス解析ツールは使用していません。表示設定などの利便性向上のために、ブラウザの保存機能を使う場合があります。
           </LegalParagraph>
         </section>
 
@@ -123,22 +102,31 @@ export default function PrivacyPage() {
           <LegalParagraph>
             {siteConfig.managingParty
               ? "取得した個人情報および対話ログは、法令（政治資金規正法等）に基づき必要な期間（原則7年間）保管した後、適切な方法で廃棄・削除します。"
-              : "取得した個人情報および対話ログは、利用目的の達成に必要な期間および法令で保管が求められる期間に限り保管し、その後は適切な方法で廃棄・削除します。"}
+              : "AIチャットの質問文と回答文は当サイトのサーバーに保存しません。答えられなかった質問の分類と件数は最大90日で削除します。利用回数の制限のために保持する接続元の情報は、制限の判定に必要な短時間だけ保持します。"}
           </LegalParagraph>
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>7. 改訂と通知</LegalSectionTitle>
+          <LegalSectionTitle>7. 外部サービスへの送信</LegalSectionTitle>
+          <LegalList
+            items={[
+              "AIチャット：質問文は回答生成のため Google の Gemini へ送信されます。無料枠のため、質問文と回答が Google の製品改善に利用され、人が確認する場合があります。個人情報は入力しないでください。",
+              "ふりがな表示：ページの文章は、ふりがなを付けるために外部のふりがなサービス（ルビフル）へ送信される場合があります。送信されるのは公開ページの文章です。",
+            ]}
+          />
+        </section>
+
+        <section className="space-y-4">
+          <LegalSectionTitle>8. 改訂と通知</LegalSectionTitle>
           <LegalParagraph>
             本ポリシーは必要に応じて改訂されます。改訂内容はウェブサイトへの掲載をもって効力を生じるものとし、個別の通知は行いません。
           </LegalParagraph>
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>8. お問い合わせ窓口</LegalSectionTitle>
+          <LegalSectionTitle>9. お問い合わせ窓口</LegalSectionTitle>
           <LegalParagraph>
-            個人情報の確認・修正・削除、または{interviewFeatureName}
-            の回答公開に関する取り消し等のご相談は、下記までご連絡ください。
+            個人情報の確認・修正・削除等のご相談は、下記までご連絡ください。
           </LegalParagraph>
           <LegalParagraph>お問い合わせ窓口</LegalParagraph>
           <LegalParagraph>

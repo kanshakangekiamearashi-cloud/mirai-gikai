@@ -25,11 +25,7 @@ export default function TermsPage() {
       <Container className="space-y-10">
         <PrototypeBadge />
         <LegalParagraph className="text-right">
-          最終更新日：2026年12月5日
-        </LegalParagraph>
-        <LegalParagraph className="text-right text-sm">
-          ※
-          AIインタビュー機能は現在提供していないため、同機能に関する条項は適用されません。
+          最終更新日：2026年12月30日
         </LegalParagraph>
 
         <LegalParagraph>
@@ -90,7 +86,7 @@ export default function TermsPage() {
           </LegalParagraph>
           <LegalList
             items={[
-              "当該対話ログ、投稿、または回答内容の削除",
+              "当該投稿または回答内容の削除",
               "本サービスの利用停止、制限、またはアカウントの凍結",
               "その他、当組織が必要と判断する適切な措置",
             ]}
@@ -98,57 +94,14 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>
-            第3条（AIインタビューの回答およびログの取り扱い）
-          </LegalSectionTitle>
-          <LegalList
-            items={[
-              {
-                id: "publish-consent",
-                content: (
-                  <>
-                    <span className="font-semibold text-slate-800">
-                      公開と同意：
-                    </span>
-                    AIインタビューを通じて取得した回答ログおよびサマリーは、ユーザー本人が公開に同意した場合、当組織の運営するサービス上で公開されることがあります。
-                  </>
-                ),
-              },
-              {
-                id: "internal-analysis",
-                content: (
-                  <>
-                    <span className="font-semibold text-slate-800">
-                      内部分析利用：
-                    </span>
-                    本人が公開に同意しなかったデータについても、当組織内においてサービス向上や政策検討の目的で共有・活用されるものとし、ユーザーはこれに同意するものとします。
-                  </>
-                ),
-              },
-              {
-                id: "rights-attribution",
-                content: (
-                  <>
-                    <span className="font-semibold text-slate-800">
-                      権利の帰属：
-                    </span>
-                    本サービスを通じて生成された応答や対話ログに関する権利（著作権法第27条および第28条の権利を含みます。）は、当組織に帰属するか、または無償で利用（複製、加工、公表等）することを許諾したものとみなします。なお、公表については、当組織は、第1項のとおりユーザー本人が公表に同意した場合のみ実施するものとします。
-                  </>
-                ),
-              },
-            ]}
-          />
-        </section>
-
-        <section className="space-y-4">
-          <LegalSectionTitle>第4条（知的財産権）</LegalSectionTitle>
+          <LegalSectionTitle>第3条（知的財産権）</LegalSectionTitle>
           <LegalParagraph>
             本サービスの提供に用いられるプログラム、コンテンツ、テキスト、画像等に関する一切の権利は、当組織または正当な権利者に帰属します。ユーザーは私的利用の範囲を超えてこれらを使用してはなりません。
           </LegalParagraph>
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>第5条（情報に係る不保証）</LegalSectionTitle>
+          <LegalSectionTitle>第4条（情報に係る不保証）</LegalSectionTitle>
           <LegalParagraph>
             当組織は、本サービス（AIによる回答を含む）が提供する情報の正確性、完全性、最新性、有用性、真実性等について、いかなる保証も行いません。
           </LegalParagraph>
@@ -158,21 +111,21 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>第6条（サービスの変更・停止）</LegalSectionTitle>
+          <LegalSectionTitle>第5条（サービスの変更・停止）</LegalSectionTitle>
           <LegalParagraph>
             当組織は、ユーザーへの事前通知なく本サービスの内容を変更・停止できるものとし、それにより生じた損害について一切の責任を負いません。
           </LegalParagraph>
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>第7条（規約の変更）</LegalSectionTitle>
+          <LegalSectionTitle>第6条（規約の変更）</LegalSectionTitle>
           <LegalParagraph>
             当組織は必要に応じて本規約を変更することができ、変更後にユーザーが本サービスを利用した場合、当該変更に同意したものとみなします。
           </LegalParagraph>
         </section>
 
         <section className="space-y-4">
-          <LegalSectionTitle>第8条（準拠法・管轄）</LegalSectionTitle>
+          <LegalSectionTitle>第7条（準拠法・管轄）</LegalSectionTitle>
           <LegalParagraph>
             本規約は日本法に準拠し、本サービスに関連して生じる一切の紛争については、
             {siteConfig.operator.jurisdiction}
