@@ -8,6 +8,7 @@
  */
 import type { BillWithContent, FactionStance } from "@/features/bills/shared/types";
 import type { CouncilSession } from "@/features/council-sessions/shared/types";
+import { billImageSlugs } from "./bill-image-manifest";
 import {
   billSummaryLabel,
   generatedAt,
@@ -203,7 +204,9 @@ export function toBillWithContent(
     publish_status_order: b.sort_order,
     published_at: b.submitted_date,
     pdf_url: b.vote_source_url ?? null,
-    thumbnail_url: null,
+    thumbnail_url: billImageSlugs.has(b.slug)
+      ? `/images/bills/${b.slug}.webp`
+      : `/images/bills/field-${fieldsOfBill(b)[0]?.key ?? "admin"}.webp`,
     share_thumbnail_url: null,
     created_at: `${b.submitted_date ?? "2026-01-01"}T00:00:00+09:00`,
     updated_at: `${generatedAt}T12:00:00+09:00`,

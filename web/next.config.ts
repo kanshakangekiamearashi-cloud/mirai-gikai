@@ -1,7 +1,34 @@
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 initOpenNextCloudflareForDev();
+
+// 議案カード画像を base64 テキストから public/images/bills へ復元する
+// （ビルド・開発のどちらでも、静的アセットとして配信できる形にする）。
+// 復元手順の正本は scripts/ken-bill-images.mjs。
+{
+  const srcDir = join(process.cwd(), "src/lib/data/bill-images");
+  if (existsSync(srcDir)) {
+    const outDir = join(process.cwd(), "public/images/bills");
+    mkdirSync(outDir, { recursive: true });
+    for (const name of readdirSync(srcDir)) {
+      if (!name.endsWith(".b64")) continue;
+      const b64 = readFileSync(join(srcDir, name), "utf8").trim();
+      writeFileSync(
+        join(outDir, `${name.slice(0, -4)}.webp`),
+        Buffer.from(b64, "base64"),
+      );
+    }
+  }
+}
 
 const isDev = process.env.NODE_ENV === "development";
 

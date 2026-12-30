@@ -4,7 +4,7 @@
 // GitHub Actions（code_check.yml）は push 後・デプロイと並行に走るため、
 // 「壊れた版を公開しない」担保はこの push 前検査が担う。
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 function run(label, command, env = {}) {
   console.log(`\n== ${label}: ${command}`);
@@ -43,6 +43,37 @@ if (sourceIds.size !== seed.sources.length) {
   console.error("duplicate source ids");
   process.exit(1);
 }
+
+// 1b. 議案カード画像（個別画像が無い議案は分野共通画像で公開してよい。
+// 分野共通13枚と manifest 掲載分の実在だけを必須にする）
+console.log("== bill images: web/src/lib/data/bill-images");
+const fieldKeys = [
+  "budget", "education", "health", "welfare", "peace", "disaster",
+  "town", "infra", "environment", "industry", "community", "digital",
+  "admin",
+];
+for (const key of fieldKeys) {
+  const path = `web/src/lib/data/bill-images/field-${key}.b64`;
+  if (!existsSync(path)) {
+    console.error(`missing field image: ${path}`);
+    process.exit(1);
+  }
+}
+const manifest = readFileSync(
+  "web/src/lib/data/bill-image-manifest.ts",
+  "utf8",
+);
+const imageSlugs = [...manifest.matchAll(/"([a-z]+-\d+)"/g)].map((m) => m[1]);
+for (const slug of imageSlugs) {
+  const path = `web/src/lib/data/bill-images/${slug}.b64`;
+  if (!existsSync(path)) {
+    console.error(`missing bill image: ${path}`);
+    process.exit(1);
+  }
+}
+console.log(
+  `bill images: individual ${imageSlugs.length} / bills ${seed.bills.length} (rest use field images)`,
+);
 
 const dummyEnv = {
   NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54321",
