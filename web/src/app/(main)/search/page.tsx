@@ -9,7 +9,7 @@ import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/ge
  */
 export const metadata = kureMetadata(
   "検索",
-  "令和8年3月・6月・9月・12月定例会の議案171件、代表・一般質問172項目、議員32人から探せる検索です。",
+  "令和8年3月・6月・9月・12月定例会の案件171件、代表・一般質問172項目、議員32人から探せる検索です。",
   "/search"
 );
 

@@ -23,7 +23,7 @@ const committeeRoleLabel: Record<string, string> = {
 };
 
 const sessionLabel: Record<string, string> = {
-  feb: "2月定例会",
+  mar: "3月定例会",
   jun: "6月定例会",
   sep: "9月定例会",
   dec: "12月定例会",
@@ -40,12 +40,29 @@ export default function MembersPage() {
   const sessionOrder = sessions.map((s) => s.key);
 
   const cards: MemberCard[] = sorted.map((m) => {
+    const standingNames = [
+      "総務委員会",
+      "民生委員会",
+      "文教企業委員会",
+      "産業建設委員会",
+    ];
     const standing = committeeMembers.find(
-      (c) => c.member === m.name && c.committee !== "決算特別委員会"
+      (c) => c.member === m.name && standingNames.includes(c.committee)
     );
     const settlement = committeeMembers.find(
       (c) => c.member === m.name && c.committee === "決算特別委員会"
     );
+    const specialFromData = committeeMembers
+      .filter(
+        (c) =>
+          c.member === m.name &&
+          !standingNames.includes(c.committee) &&
+          c.committee !== "決算特別委員会"
+      )
+      .map(
+        (c) =>
+          `${c.committee}（${committeeRoleLabel[c.committee_role] ?? c.committee_role}）`
+      );
     const own = questionItems.filter((q) => q.member_name === m.name);
     return {
       name: m.name,
@@ -56,7 +73,8 @@ export default function MembersPage() {
       roleTitle: m.role_title,
       terms: m.terms,
       officialProfileUrl: m.official_profile_url,
-      specialCommittees: m.special_committees,
+      specialCommittees:
+        specialFromData.length > 0 ? specialFromData : m.special_committees,
       standingCommittee: standing?.committee ?? null,
       standingRole: standing
         ? (committeeRoleLabel[standing.committee_role] ??
