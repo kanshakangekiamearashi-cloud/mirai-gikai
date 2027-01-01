@@ -18,7 +18,7 @@ import {
 // HSTS は workers.dev（共有ドメイン）のため includeSubDomains を付けない。
 const CSP =
   process.env.NODE_ENV === "production"
-    ? "default-src 'self'; script-src 'self' 'unsafe-inline' https://rubyful-v2.s3.ap-northeast-1.amazonaws.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://commons.wikimedia.org https://thumb.wikimedia.org; font-src 'self'; connect-src 'self' https://sfkp2t6wvquuxgks27pulzptbi0hlknp.lambda-url.ap-northeast-1.on.aws; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+    ? "default-src 'self'; script-src 'self' 'unsafe-inline' https://rubyful-v2.s3.ap-northeast-1.amazonaws.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://commons.wikimedia.org https://thumb.wikimedia.org; font-src 'self'; connect-src 'self' https://sfkp2t6wvquuxgks27pulzptbi0hlknp.lambda-url.ap-northeast-1.on.aws https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
     : "frame-ancestors 'none'";
 
 const SECURITY_HEADERS: Record<string, string> = {

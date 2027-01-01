@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <Container className="space-y-8">
         <PrototypeBadge />
         <p className="text-sm text-mirai-text-muted">
-          最終更新日：2026年12月30日
+          最終更新日：2027年1月1日
         </p>
         <p className="text-sm text-mirai-text-muted">
           ※
@@ -92,7 +92,10 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <LegalSectionTitle>5. Cookie（クッキー）について</LegalSectionTitle>
           <LegalParagraph>
-            当ウェブサイトでは、Googleアナリティクスなどのアクセス解析ツールは使用していません。表示設定などの利便性向上のために、ブラウザの保存機能を使う場合があります。
+            当ウェブサイトでは、Google
+            アナリティクスは使用していません。アクセス解析には、Cookieを使わない
+            Cloudflare Web Analytics
+            を使用しています。表示設定などの利便性向上のために、ブラウザの保存機能を使う場合があります。
           </LegalParagraph>
         </section>
 
@@ -112,6 +115,7 @@ export default function PrivacyPage() {
             items={[
               "AIチャット：質問文は回答生成のため Google の Gemini へ送信されます。無料枠のため、質問文と回答が Google の製品改善に利用され、人が確認する場合があります。個人情報は入力しないでください。",
               "ふりがな表示：ページの文章は、ふりがなを付けるために外部のふりがなサービス（ルビフル）へ送信される場合があります。送信されるのは公開ページの文章です。",
+              "アクセス解析：訪問者数やページ表示数などを把握するため、Cloudflare Web Analytics へ閲覧に関する情報が送信されます。Cookieは使用しません。",
             ]}
           />
         </section>

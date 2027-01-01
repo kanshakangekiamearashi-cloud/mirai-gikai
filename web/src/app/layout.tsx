@@ -83,6 +83,12 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-mirai-surface-light">
         <NextTopLoader showSpinner={false} color={brandColors.primary} />
         {children}
+        {/* Cloudflare Web Analytics（無料・Cookie不使用、2027-01-01導入） */}
+        <script
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "074bfc5435924f5fae35e50827299401"}'
+        />
       </body>
     </html>
   );
