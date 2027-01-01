@@ -6,7 +6,10 @@
  * 「詳しく」トグルで要約・本文そのものが切り替わる。推測補完せず、
  * 未公表・推定・賛否の算出注記は両版に明記する。
  */
-import type { BillWithContent, FactionStance } from "@/features/bills/shared/types";
+import type {
+  BillWithContent,
+  FactionStance,
+} from "@/features/bills/shared/types";
 import type { CouncilSession } from "@/features/council-sessions/shared/types";
 import { billImageSlugs } from "./bill-image-manifest";
 import {
@@ -38,6 +41,15 @@ const sessionNameByKey = new Map(sessions.map((s) => [s.key, s.name]));
 /** 注目の議案 = 直近（12月）定例会で賛否が分かれた全件（決算認定2件は9月提出分なので含めない） */
 export function isFeaturedKenBill(b: KenBill): boolean {
   return b.session === "dec" && b.is_split_vote;
+}
+
+/** 「可決」と誤表示しない公式結果語。バッジはこの語をそのまま出す */
+const OFFICIAL_RESULT_LABELS = new Set(["同意", "承認", "認定"]);
+
+export function statusLabelOf(b: KenBill): string | undefined {
+  return OFFICIAL_RESULT_LABELS.has(b.decision_result)
+    ? b.decision_result
+    : undefined;
 }
 
 function statusOf(b: KenBill): BillWithContent["status"] {
@@ -72,14 +84,14 @@ export function hardSummary(b: KenBill): string {
     ? `${b.committee_label}に付託され`
     : "付託委員会は未公表で";
   if (b.is_continued) {
-    parts.push(
-      `${session}で${submitted}、${committee}、現在は審査中です。`
-    );
+    parts.push(`${session}で${submitted}、${committee}、現在は審査中です。`);
   } else if (b.is_report) {
     const decided = b.decision_date
       ? `${formatDate(b.decision_date)}に${b.decision_result}`
       : b.decision_result;
-    parts.push(`${session}で${submitted}、${committee}、${decided}となりました。`);
+    parts.push(
+      `${session}で${submitted}、${committee}、${decided}となりました。`
+    );
   } else {
     const decided = b.decision_date
       ? `${formatDate(b.decision_date)}に${b.decision_result}`
@@ -95,7 +107,6 @@ export function hardSummary(b: KenBill): string {
   return parts.join("");
 }
 
-
 function contentMarkdown(
   b: KenBill,
   difficulty: "normal" | "hard" = "normal"
@@ -108,8 +119,14 @@ function contentMarkdown(
   const decided = b.decision_date ? formatDate(b.decision_date) : "未公表";
   const lines: string[] = [];
   lines.push("## 概要", "", d?.summary ?? b.one_line_summary, "");
-  if (b.summary_source_category && billSummaryLabel[b.summary_source_category]) {
-    lines.push(`※本文の出典区分：${billSummaryLabel[b.summary_source_category]}`, "");
+  if (
+    b.summary_source_category &&
+    billSummaryLabel[b.summary_source_category]
+  ) {
+    lines.push(
+      `※本文の出典区分：${billSummaryLabel[b.summary_source_category]}`,
+      ""
+    );
   }
   if (d?.points?.length) {
     lines.push("## この議案のポイント", "");
@@ -181,7 +198,8 @@ export function toBillWithContent(
 ): BillWithContent {
   const stances: FactionStance[] = (b.stances ?? []).map((s, i) => ({
     id: `${b.slug}-stance-${i}`,
-    stance: s.type === "for" ? "for" : s.type === "against" ? "against" : "neutral",
+    stance:
+      s.type === "for" ? "for" : s.type === "against" ? "against" : "neutral",
     comment: null,
     faction: {
       id: s.faction_label,
@@ -195,6 +213,7 @@ export function toBillWithContent(
     bill_number: b.bill_number,
     name: `${b.bill_number}「${b.name}」`,
     status: statusOf(b),
+    status_label: statusLabelOf(b),
     status_note: statusNoteOf(b),
     status_order: b.sort_order,
     council_session_id: sessionSlugByKey.get(b.session) ?? null,

@@ -68,6 +68,8 @@ export type FeaturedTag = {
 };
 
 export type BillWithContent = Bill & {
+  /** 結果バッジの表示ラベル（公式の結果語をそのまま出す場合に指定） */
+  status_label?: string;
   bill_content?: BillContent;
   faction_stances?: FactionStance[];
   committee_id: string | null;

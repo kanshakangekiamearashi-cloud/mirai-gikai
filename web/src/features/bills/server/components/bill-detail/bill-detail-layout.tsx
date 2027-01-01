@@ -105,6 +105,7 @@ export async function BillDetailLayout({
           <div className="my-8">
             <BillStatusProgress
               status={bill.status}
+              statusLabel={bill.status_label}
               statusNote={bill.status_note}
             />
           </div>

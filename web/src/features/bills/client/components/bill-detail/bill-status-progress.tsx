@@ -7,6 +7,8 @@ import {
 
 interface BillStatusProgressProps {
   status: BillStatusEnum;
+  /** 公式の結果語（同意・承認・認定など）をそのまま出す場合に指定 */
+  statusLabel?: string;
   statusNote?: string | null;
 }
 
@@ -105,11 +107,12 @@ function ProgressStep({
 
 export function BillStatusProgress({
   status,
+  statusLabel,
   statusNote,
 }: BillStatusProgressProps) {
-  const isPreparing = status === "preparing";
+  const isPreparing = status === "preparing" && !statusLabel;
   const currentStep = getCurrentStep(status);
-  const statusMessage = STATUS_LABELS[status] ?? "";
+  const statusMessage = statusLabel ?? STATUS_LABELS[status] ?? "";
 
   const getStepState = (stepNumber: number): "active" | "inactive" => {
     if (isPreparing) return "inactive";

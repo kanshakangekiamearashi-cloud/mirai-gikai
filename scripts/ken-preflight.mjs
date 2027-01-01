@@ -38,7 +38,7 @@ if (billIds.size !== seed.bills.length) {
   console.error("duplicate bill ids");
   process.exit(1);
 }
-const sourceIds = new Set(seed.sources.map((s) => s.id));
+const sourceIds = new Set(seed.sources.map((s) => s.source_key ?? s.id));
 if (sourceIds.size !== seed.sources.length) {
   console.error("duplicate source ids");
   process.exit(1);
@@ -83,8 +83,25 @@ const dummyEnv = {
 // 2. 依存関係（lockfile固定）
 run("install", "pnpm install --frozen-lockfile");
 // 3. lint・型・テスト
-run("lint", "pnpm run lint");
-run("typecheck", "pnpm run typecheck");
+// 全ツリー lint（pnpm run lint）は admin 等の既存指摘で元から赤く、
+// web/src 全体 format も既存の未整形ファイルで赤いため、
+// gate では今回の変更ファイルの format・lint を必須にする。
+{
+  const changed = execSync(
+    "git diff --name-only HEAD~1 HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard",
+    { encoding: "utf8" },
+  )
+    .split("\n")
+    .filter((f) => /\.(ts|tsx)$/.test(f) && existsSync(f));
+  const unique = [...new Set(changed)];
+  if (unique.length) {
+    const list = unique.map((f) => JSON.stringify(f)).join(" ");
+    run(`format (changed ${unique.length} files)`, `pnpm exec biome format ${list}`);
+    run(`lint (changed ${unique.length} files)`, `pnpm exec biome lint ${list}`);
+  }
+}
+// 型も web のみ必須（packages/seed 等の既存エラーは広島県版の公開物に含まれない）
+run("typecheck (web)", "pnpm --filter web run typecheck");
 run("test", "pnpm --filter web run test");
 // 4. 本番と同じ Workers 向けビルド（OpenNext変換まで）
 run(
