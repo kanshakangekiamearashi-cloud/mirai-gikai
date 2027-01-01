@@ -25,7 +25,7 @@ export function isMainPage(pathname: string): boolean {
  */
 export function isDifficultyTogglePage(pathname: string): boolean {
   if (isMainPage(pathname)) return true;
-  // 県独自ページでも操作・状態確認ができるよう共通ヘッダーに出す
+  // 呉市独自ページでも操作・状態確認ができるよう共通ヘッダーに出す
   // （本文が切り替わらないページでも、次に議案ページへ移ったときの表示に効く）
   if (
     pathname === "/search" ||
@@ -42,11 +42,11 @@ export function isDifficultyTogglePage(pathname: string): boolean {
 }
 
 /**
- * 県独自ページ（検索・質問・名簿・委員会・出典・分野・会期一覧）。
+ * 呉市独自ページ（検索・質問・名簿・委員会・出典・分野・会期一覧）。
  * トップ/議案詳細と同じチャットバーを共通レイアウトで出す対象。
  * トップと議案詳細は文脈付きの自前チャットを持つためここには含めない。
  */
-export function isKenChatPage(pathname: string): boolean {
+export function isKureChatPage(pathname: string): boolean {
   if (
     pathname === "/search" ||
     pathname === "/questions" ||

@@ -1,4 +1,4 @@
-import type { SearchEntry } from "@/components/ken-search";
+import type { SearchEntry } from "@/components/kure-search";
 import {
   bills,
   fieldsOfBill,
@@ -6,7 +6,7 @@ import {
   questionItems,
   questionSourceLabel,
   sessionByKey,
-} from "@/lib/data/hiroshima-ken";
+} from "@/lib/data/kure";
 import { routes } from "@/lib/routes";
 
 /**
@@ -53,7 +53,11 @@ function buildEntries(): SearchEntry[] {
     title: m.name,
     sub: `${m.faction_label}・${m.constituency}${m.role_title ? `・${m.role_title}` : ""}`,
     href: `${routes.members()}#member-${m.name}`,
-    text: [m.name_kana ?? "", m.faction_full, ...(m.special_committees ?? [])].join(" "),
+    text: [
+      m.name_kana ?? "",
+      m.faction_full,
+      ...(m.special_committees ?? []),
+    ].join(" "),
   }));
   return [...billEntries, ...questionEntries, ...memberEntries];
 }

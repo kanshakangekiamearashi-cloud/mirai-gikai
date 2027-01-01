@@ -13,36 +13,35 @@ export const siteConfig = {
   /**
    * ★ サイト名
    * 「みらい議会」の名称を使う場合は「みらい議会＠地域名」形式にすること。
-   * （例: "みらい議会＠広島県"）
+   * （例: "みらい議会＠呉市"）
    * 独自のサービス名を使う場合はこの形式に限りません。
    * @see FORK_GUIDELINES.md 1. サービス名称
    */
-  siteName: "みらい議会＠広島県",
+  siteName: "みらい議会＠呉市",
   siteDescription:
-    "広島県議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです",
+    "呉市議会で今どんな議案が検討されているか、わかりやすく伝えるプラットフォームです",
   /** 自治体名（例: "サンプル市" / "サンプル県" / "サンプル町"） */
-  cityName: "広島県",
-  /** 議会名（例: "サンプル市議会" / "サンプル県議会"） */
-  councilName: "広島県議会",
+  cityName: "呉市",
+  /** 議会名（例: "サンプル市議会" / "サンプル市議会"） */
+  councilName: "呉市議会",
   /**
-   * 住民の呼称（例: "市民" / "県民" / "区民" / "町民"）
+   * 住民の呼称（例: "市民" / "市民" / "区民" / "町民"）
    * UI テキストや AI プロンプトから参照します。
    */
-  residentTerm: "県民",
+  residentTerm: "市民",
   keywords: [
-    "みらい議会＠広島県",
+    "みらい議会＠呉市",
     "議案",
-    "広島県",
-    "県議会",
+    "呉市",
+    "市議会",
     "地方政治",
     "政策",
     "解説",
   ],
-  councilBaseUrl: "https://www.pref.hiroshima.lg.jp/site/gikai/",
+  councilBaseUrl: "https://www.city.kure.lg.jp/site/gikai/",
   /** 議案・議決結果の一覧ページ */
-  councilBillsDetailUrl:
-    "https://www.pref.hiroshima.lg.jp/site/gikai/shingikekka.html",
-  twitterHashtag: "みらい議会広島県", // # なし
+  councilBillsDetailUrl: "https://www.city.kure.lg.jp/site/gikai/",
+  twitterHashtag: "みらい議会呉市", // # なし
   /**
    * ★ このサイト自身のソースコード公開先リポジトリ URL
    *
@@ -60,7 +59,7 @@ export const siteConfig = {
    * @see web/src/config/is-placeholder-url.ts 判定ロジック
    */
   sourceCodeUrl:
-    "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/tree/hiroshima-ken/develop" as string,
+    "https://github.com/kanshakangekiamearashi-cloud/mirai-gikai/tree/kure/develop" as string,
   externalLinks: {
     /** ★ 誤り報告フォーム（本家のフォームを流用せず、自前のものを用意すること） */
     report: "",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { KenNav, PrototypeBadge } from "@/components/hiroshima-ken";
-import { KenTopQuestions } from "@/components/ken-top-questions";
+import { KureNav, PrototypeBadge } from "@/components/kure";
+import { KureTopQuestions } from "@/components/kure-top-questions";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.siteName,
     images: [
       {
-        url: "/ogp-ken-soft.jpg",
+        url: "/ogp-kure-soft.jpg",
         width: 1200,
         height: 630,
         alt: `${siteConfig.siteName}のOGPイメージ`,
@@ -115,11 +115,11 @@ export default async function Home() {
 
       {/* 代表・一般質問（直近の定例会から5件） */}
       <Container className="py-10">
-        <KenTopQuestions />
+        <KureTopQuestions />
       </Container>
 
       <Container className="pb-28">
-        <KenNav current="home" />
+        <KureNav current="home" />
 
         {/* このサービスについて セクション */}
         <About />

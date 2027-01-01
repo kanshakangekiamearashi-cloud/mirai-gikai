@@ -156,15 +156,11 @@ function ChatMessages({
             .reverse()
             .find((m) => m.role === "assistant");
           const dataPart = lastAssistant?.parts.find(
-            (part) => part.type === "data-ken-chat"
-          ) as
-            | { type: string; data?: { suggestions?: unknown } }
-            | undefined;
+            (part) => part.type === "data-kure-chat"
+          ) as { type: string; data?: { suggestions?: unknown } } | undefined;
           const rawSuggestions = dataPart?.data?.suggestions;
           const suggestions = Array.isArray(rawSuggestions)
-            ? rawSuggestions.filter(
-                (s): s is string => typeof s === "string"
-              )
+            ? rawSuggestions.filter((s): s is string => typeof s === "string")
             : [];
           if (suggestions.length === 0) return null;
           return (

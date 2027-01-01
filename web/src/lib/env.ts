@@ -51,7 +51,7 @@ export const env = {
   // 既定値は実際の配信ホスト（サブドメイン付き）に合わせること。
   webUrl:
     process.env.NEXT_PUBLIC_WEB_URL ||
-    "https://mirai-gikai-hiroshima-ken.kansha-kangeki-amearashi.workers.dev",
+    "https://mirai-gikai-kure.kansha-kangeki-amearashi.workers.dev",
   adminUrl: process.env.ADMIN_URL || "http://localhost:3001",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",

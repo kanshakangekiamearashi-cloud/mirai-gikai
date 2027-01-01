@@ -1,10 +1,10 @@
 import {
-  KenNav,
+  KureNav,
   PrototypeBadge,
   SourceList,
-  kenMetadata,
-} from "@/components/hiroshima-ken";
-import { KenMembers, type MemberCard } from "@/components/ken-members";
+  kureMetadata,
+} from "@/components/kure";
+import { KureMembers, type MemberCard } from "@/components/kure-members";
 import { Container } from "@/components/layouts/container";
 import {
   committeeMembers,
@@ -13,7 +13,7 @@ import {
   questionItems,
   resolveSources,
   sessions,
-} from "@/lib/data/hiroshima-ken";
+} from "@/lib/data/kure";
 import { routes } from "@/lib/routes";
 
 const committeeRoleLabel: Record<string, string> = {
@@ -29,10 +29,10 @@ const sessionLabel: Record<string, string> = {
   dec: "12月定例会",
 };
 
-export const metadata = kenMetadata(
+export const metadata = kureMetadata(
   "議員名簿",
-  "広島県議会議員63人の会派・選挙区・常任委員会・特別委員会・期数・質問実績と、公式プロフィールへのリンクです。",
-  "/members",
+  "呉市議会議員32人の会派・選挙区・常任委員会・特別委員会・期数・質問実績と、公式プロフィールへのリンクです。",
+  "/members"
 );
 
 export default function MembersPage() {
@@ -41,10 +41,10 @@ export default function MembersPage() {
 
   const cards: MemberCard[] = sorted.map((m) => {
     const standing = committeeMembers.find(
-      (c) => c.member === m.name && c.committee !== "決算特別委員会",
+      (c) => c.member === m.name && c.committee !== "決算特別委員会"
     );
     const settlement = committeeMembers.find(
-      (c) => c.member === m.name && c.committee === "決算特別委員会",
+      (c) => c.member === m.name && c.committee === "決算特別委員会"
     );
     const own = questionItems.filter((q) => q.member_name === m.name);
     return {
@@ -99,10 +99,10 @@ export default function MembersPage() {
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">議員名簿</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-        広島県議会議員{members.length}
-        人（定数64・欠員1）です。選挙区・会派は公式議員名簿（2026年11月4日掲載、2026年12月21日最終確認）、会派代表者は2026年7月1日時点、常任委員会は2026年7月2日就任の公式名簿によります。ふりがな・期数・特別委員会・公式プロフィールは、63人全員分を公式プロフィールで確認して載せています。質問実績は収録した令和8年2月・6月・9月・12月定例会の分です（12月は通告項目のみ）。顔写真は転載せず、公式プロフィールへのリンクで案内します。
+        呉市議会議員{members.length}
+        人（定数32・欠員なし）です。会派・委員会は公式議員名簿によります（最終確認日：2027年1月2日）。質問実績は収録した令和8年3月・6月・9月・12月定例会の分です（12月は通告項目のみ）。顔写真は転載せず、公式プロフィールへのリンクで案内します。
       </p>
-      <KenNav current="members" />
+      <KureNav current="members" />
 
       <section className="mt-10">
         <h2 className="flex items-center gap-2 text-2xl font-bold">
@@ -119,10 +119,10 @@ export default function MembersPage() {
                 m.faction_label === f.name &&
                 m.role_title !== null &&
                 m.role_title !== "議長" &&
-                m.role_title !== "副議長",
+                m.role_title !== "副議長"
             );
             const full = sorted.find(
-              (m) => m.faction_label === f.name,
+              (m) => m.faction_label === f.name
             )?.faction_full;
             return (
               <li
@@ -134,8 +134,7 @@ export default function MembersPage() {
                 full.replace(/[、。]/g, "") !== f.name.replace(/[、。]/g, "")
                   ? `（${full}）`
                   : ""}
-                ：{f.member_count}
-                人
+                ：{f.member_count}人
                 {representative?.role_title
                   ? `／${representative.role_title}：${representative.name}`
                   : ""}
@@ -144,7 +143,6 @@ export default function MembersPage() {
           })}
         </ul>
       </section>
-
 
       <section className="mt-12">
         <h2 className="flex items-center gap-2 text-2xl font-bold">
@@ -155,7 +153,7 @@ export default function MembersPage() {
           政務活動費・議長交際費
         </h2>
         <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-          政務活動費の収支報告と使途基準、議長交際費の支出状況は、県議会公式サイトで公開されています。
+          政務活動費の収支報告と使途基準、議長交際費の支出状況は、市議会公式サイトで公開されています。
         </p>
         <div className="mt-4">
           <SourceList
@@ -183,7 +181,7 @@ export default function MembersPage() {
           />
           議員一覧（{members.length}人）
         </h2>
-        <KenMembers members={cards} />
+        <KureMembers members={cards} />
       </section>
     </Container>
   );

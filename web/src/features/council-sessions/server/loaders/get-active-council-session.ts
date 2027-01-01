@@ -1,5 +1,5 @@
-import { kenCouncilSessions } from "@/lib/data/hiroshima-ken-adapter";
+import { kureCouncilSessions } from "@/lib/data/kure-adapter";
 import type { CouncilSession } from "../../shared/types";
 export async function getActiveCouncilSession(): Promise<CouncilSession | null> {
-  return kenCouncilSessions.find((s) => s.is_active) ?? null;
+  return kureCouncilSessions.find((s) => s.is_active) ?? null;
 }

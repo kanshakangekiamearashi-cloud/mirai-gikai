@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mirai-gikai-hiroshima-ken",
+  "name": "mirai-gikai-kure",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-12-20",
   "compatibility_flags": [

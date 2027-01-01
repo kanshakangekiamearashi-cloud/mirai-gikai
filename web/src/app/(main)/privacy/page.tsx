@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
-import { PrototypeBadge } from "@/components/hiroshima-ken";
+import { PrototypeBadge } from "@/components/kure";
 import {
   LegalList,
   LegalPageLayout,
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <Container className="space-y-8">
         <PrototypeBadge />
         <p className="text-sm text-mirai-text-muted">
-          最終更新日：2027年1月1日
+          最終更新日：2027年1月2日
         </p>
         <p className="text-sm text-mirai-text-muted">
           ※

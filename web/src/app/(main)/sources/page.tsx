@@ -1,11 +1,16 @@
-import { KenNav, PrototypeBadge, SourceList, kenMetadata } from "@/components/hiroshima-ken";
+import {
+  KureNav,
+  PrototypeBadge,
+  SourceList,
+  kureMetadata,
+} from "@/components/kure";
 import { Container } from "@/components/layouts/container";
-import { sessions, sources } from "@/lib/data/hiroshima-ken";
+import { sessions, sources } from "@/lib/data/kure";
 
-export const metadata = kenMetadata(
+export const metadata = kureMetadata(
   "出典",
-  "みらい議会＠広島県の出典（県公式資料を中心とする195件）へのリンク一覧です。",
-  "/sources",
+  "みらい議会＠呉市の出典（呉市議会公式資料84件）へのリンク一覧です。",
+  "/sources"
 );
 
 export default function SourcesPage() {
@@ -14,15 +19,14 @@ export default function SourcesPage() {
       <PrototypeBadge />
       <h1 className="mt-6 text-3xl font-bold leading-snug">出典</h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-        議案・質問の根拠は広島県議会の公式一次資料のみです。出典一覧（全
+        議案・質問の根拠は呉市議会の公式一次資料のみです。出典一覧（全
         {sources.length}
-        件、同一URLの重複はありません）には、県財政課・監査委員など県公式の資料のほか、トップ写真（Wikimedia
-        Commons）と広島県法規集（県公式サイトからリンクされる外部の例規検索）も含まれます。正確な内容は、必ず出典の公式資料で確認してください。公表されていないものは「未公表」と明記し、推測で埋めていません。
+        件）には、議案及び審議結果、一般質問項目、議員別賛否、議会だより、会議録、本会議録画、議員名簿、委員会資料が含まれます。正確な内容は、必ず出典の公式資料で確認してください。公表されていないものは「未公表」と明記し、推測で埋めていません。
       </p>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-        最終確認日：2026年12月29日。請願・決議は令和8年2月・6月・9月の議案等審議結果に掲載がありませんでした。12月定例会の請願5件は12月21日に不採択となりました（議案カードにはせず、12月定例会の説明に明記しています）。陳情の個別内容、報告案件と議員提出議案の本文は公式サイトに掲載がありません（未公表）。12月の付託委員会と、報第20〜24号の本文・議決日・結果も未公表です。政務活動費・議長交際費・条例集・予算決算資料・請願陳情の手続きへの公式リンクも共通の出典に含めています。広島県法規集は県公式サイトからリンクされる外部の例規検索です。
+        最終確認日：2027年1月2日。12月定例会の答弁要旨は、議会だより第40号・会議録とも未公表のため通告項目のみです。9月の決算認定20件は公式議案一覧の結果欄が空欄のため「結果未公表」として収録しています。確認できない項目は未確認として明記しています。
       </p>
-      <KenNav current="sources" />
+      <KureNav current="sources" />
 
       {[...sessions].reverse().map((s) => {
         const list = sources.filter((x) => x.session === s.key);

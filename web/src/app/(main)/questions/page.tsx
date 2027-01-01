@@ -1,11 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
-import {
-  KenNav,
-  kenMetadata,
-  PrototypeBadge,
-} from "@/components/hiroshima-ken";
-import { KenQuestions, type QuestionCard } from "@/components/ken-questions";
+import { KureNav, kureMetadata, PrototypeBadge } from "@/components/kure";
+import { KureQuestions, type QuestionCard } from "@/components/kure-questions";
 import { Container } from "@/components/layouts/container";
 import {
   formatDate,
@@ -14,23 +10,20 @@ import {
   questionsOfSession,
   resolveSources,
   sessions,
-} from "@/lib/data/hiroshima-ken";
-import {
-  fieldsOfQuestion,
-  questionFields,
-} from "@/lib/data/hiroshima-ken-questions";
-import { relatedBillsOfQuestion } from "@/lib/data/hiroshima-ken-related-questions";
+} from "@/lib/data/kure";
+import { fieldsOfQuestion, questionFields } from "@/lib/data/kure-questions";
+import { relatedBillsOfQuestion } from "@/lib/data/kure-related-questions";
 import { routes } from "@/lib/routes";
 
 /**
- * 代表質問・一般質問。全334項目を1ページに出すとHTMLが大きくなるため、
+ * 代表質問・一般質問。全172項目を1ページに出すとHTMLが大きくなるため、
  * 会期ごとに分けて表示する（初期表示は直近の定例会）。
  * 検索結果からのリンクは ?session=<会期キー>#<項目slug> で該当会期を開く。
  * 会期内では質問者・分野・種類・答弁要旨の有無とページ内検索で絞り込める。
  */
-export const metadata = kenMetadata(
+export const metadata = kureMetadata(
   "代表質問・一般質問",
-  "令和8年2月・6月・9月・12月定例会の代表質問・一般質問334項目と、県の答えの要旨（出典区分つき）です。12月分は答弁要旨が未公表のため通告項目のみです。",
+  "令和8年3月・6月・9月・12月定例会の代表質問・一般質問172項目と、市の答えの要旨（出典区分つき）です。12月分は答弁要旨が未公表のため通告項目のみです。",
   "/questions"
 );
 
@@ -104,11 +97,11 @@ export default async function QuestionsPage({
         代表質問・一般質問
       </h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-        令和8年2月・6月・9月・12月の4定例会で、全{questionItems.length}
-        項目を収録しています。答弁要旨には出典区分を付けています。「本会議録画の字幕由来」は正式会議録ではありません。正式会議録は2月・6月・9月の3定例会で公開されており、各項目の出典リンクから「議事録の閲覧と検索」で確認できます（要旨は出典区分のとおりの根拠のままです）。9月は通告ベースで100項目を収録しています（県議会だより第85号掲載は75項目で、小項目2つ分を1枚にまとめていた7件は通告項目ごとに分け、通告のみの18項目は答弁要旨が未収録です）。12月は代表質問がなく、一般質問9人の通告83項目（大項目57）を収録しています。答弁要旨は未公表（県議会だより第86号は未発行）のため、83項目すべて通告項目のみで、答弁要旨は未収録です。
+        令和8年3月・6月・9月・12月の4定例会で、全{questionItems.length}
+        項目を収録しています。答弁要旨には出典区分を付けています。3月・6月分は公式YouTube本会議録画の字幕由来で、正式会議録ではありません。9月分は正式会議録と議会だより第39号によります。12月分37項目は、議会だより第40号・会議録とも未公表のため、通告項目のみで答弁要旨は未収録です。
       </p>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
-        項目名は県議会だよりの掲載名（通告のみの項目は通告項目名）で、並びは質問者ごとの掲載順です（発言順ではありません）。答弁者が示されていない項目は、出典資料で確認できていないものです。
+        項目名は公式の通告項目名で、並びは質問者ごとの掲載順です。答弁者が示されていない項目は、出典資料で確認できていないものです。
       </p>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
         わからない言葉は、長押しで選択するとAIに質問できます。
@@ -121,7 +114,7 @@ export default async function QuestionsPage({
           指定された定例会は収録していないため、直近の定例会を表示しています。
         </p>
       ) : null}
-      <KenNav current="questions" />
+      <KureNav current="questions" />
 
       {/* 会期の切り替え（1会期分だけ描画してページを軽くする） */}
       <nav aria-label="定例会の切り替え" className="mt-10">
@@ -152,7 +145,7 @@ export default async function QuestionsPage({
       <section className="mt-10">
         <h2 className="text-2xl font-bold">質問項目（{list.length}項目）</h2>
         <p className="mt-2 text-base leading-[1.75]">{current.basis}</p>
-        <KenQuestions items={cards} fieldOptions={fieldOptions} />
+        <KureQuestions items={cards} fieldOptions={fieldOptions} />
       </section>
     </Container>
   );

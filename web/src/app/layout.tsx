@@ -20,7 +20,7 @@ import { env } from "@/lib/env";
 
 const isDev = process.env.NODE_ENV === "development";
 const ogImage = {
-  url: "/ogp-ken-soft.jpg",
+  url: "/ogp-kure-soft.jpg",
   width: 1200,
   height: 630,
   alt: `${siteConfig.siteName}のOGPイメージ`,
@@ -51,17 +51,13 @@ export const metadata: Metadata = {
     description: siteConfig.siteDescription,
     images: [ogImage.url],
   },
-  // Google Search Console 所有権確認（2026-12-27）。
-  verification: {
-    google: "4cESO3IDVluN1sfKVSB3R9wr3dq8BvWXfih1tyLECN8",
-  },
-  // 2026-12-27 公開（索引許可）。
+  // 試作版のため索引拒否（札を外すのはユーザー指示待ち）。
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
     googleBot: {
-      index: true,
-      follow: true,
+      index: false,
+      follow: false,
     },
   },
 };
@@ -70,7 +66,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   /** globals.css の --primary と揃えること（FORK_GUIDELINES 4. カラーテーマの変更） */
-  themeColor: "#0b3c5d",
+  themeColor: "#075e6b",
 };
 
 export default function RootLayout({
@@ -83,11 +79,11 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-mirai-surface-light">
         <NextTopLoader showSpinner={false} color={brandColors.primary} />
         {children}
-        {/* Cloudflare Web Analytics（無料・Cookie不使用、2027-01-01導入） */}
+        {/* Cloudflare Web Analytics（無料・Cookie不使用、2027-01-02導入） */}
         <script
           type="module"
           src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon='{"token": "074bfc5435924f5fae35e50827299401"}'
+          data-cf-beacon='{"token": "3c4abc779ab142ae9c313f699c56519c"}'
         />
       </body>
     </html>

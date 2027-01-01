@@ -1,49 +1,5 @@
 // 議案ごとの個別サムネイル画像がある議案のslug一覧。
 // 画像本体は bill-images/<slug>.b64（WebPのbase64）。
 // ここに無い議案は分野共通画像（field-<分野>.webp）で表示する。
-// 自動更新で新しい議案が来たら、まず分野共通で公開し、
-// 個別画像を用意できたら .b64 を足してここにも slug を追加する。
-export const billImageSlugs = new Set<string>([
-  "ken-1", "ken-2", "ken-3", "ken-4",
-  "ken-5", "ken-6", "ken-7", "ken-8",
-  "ken-9", "ken-10", "ken-11", "ken-12",
-  "ken-13", "ken-14", "ken-15", "ken-16",
-  "ken-17", "ken-18", "ken-19", "ken-20",
-  "ken-21", "ken-22", "ken-23", "ken-24",
-  "ken-25", "ken-26", "ken-27", "ken-28",
-  "ken-29", "ken-30", "ken-31", "ken-32",
-  "ken-33", "ken-34", "ken-35", "ken-36",
-  "ken-37", "ken-38", "ken-39", "ken-40",
-  "ken-41", "ken-42", "tsuiken-1", "tsuiken-2",
-  "tsuiken-3", "tsuiken-4", "tsuiken-5", "tsuiken-6",
-  "tsuiken-7", "tsuiken-8", "tsuiken-9", "tsuiken-10",
-  "tsuiken-11", "tsuiken-12", "tsuiken-13", "tsuiken-14",
-  "hou-1", "hou-2", "hou-3", "hou-4",
-  "hou-5", "kengi-1", "hatsugi-1", "hatsugi-2",
-  "ken-43", "ken-44", "ken-45", "ken-46",
-  "ken-47", "ken-48", "ken-49", "ken-50",
-  "ken-51", "ken-52", "ken-53", "ken-54",
-  "ken-55", "ken-56", "ken-57", "ken-58",
-  "ken-59", "ken-60", "ken-61", "tsuiken-15",
-  "hou-6", "hou-7", "hou-8", "hou-9",
-  "hou-10", "hou-11", "hou-12", "hou-13",
-  "kengi-2", "hatsugi-3", "hatsugi-4", "hatsugi-5",
-  "hatsugi-6", "ken-62", "ken-63", "ken-64",
-  "ken-65", "ken-66", "ken-67", "ken-68",
-  "ken-69", "ken-70", "ken-71", "ken-72",
-  "ken-73", "ken-74", "ken-75", "kessan-sainyu",
-  "kessan-kouei", "hou-14", "hou-15", "hou-16",
-  "hou-17", "hou-18", "hatsugi-7", "hatsugi-8",
-  "hatsugi-9", "hatsugi-10", "ken-76", "ken-77",
-  "ken-78", "ken-79", "ken-80", "ken-81",
-  "ken-82", "ken-83", "ken-84", "ken-85",
-  "ken-86", "ken-87", "ken-88", "ken-89",
-  "ken-90", "ken-91", "ken-92", "ken-93",
-  "ken-94", "ken-95", "ken-96", "ken-97",
-  "ken-98", "ken-99", "ken-100", "ken-101",
-  "ken-102", "ken-103", "ken-104", "ken-105",
-  "ken-106", "ken-107", "hou-19", "hou-20",
-  "hou-21", "hou-22", "hou-23", "hou-24",
-  "kengi-3", "kengi-4", "hatsugi-11", "hatsugi-12",
-  "hatsugi-13", "hatsugi-14",
-]);
+// 呉市版は分野共通フォールバックで開始し、個別画像は後段で追加する。
+export const billImageSlugs = new Set<string>([]);

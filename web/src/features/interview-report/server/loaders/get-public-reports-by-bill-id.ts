@@ -13,7 +13,7 @@ export type PublicReportsResult = {
   totalCount: number;
 };
 
-/** 県版に公開インタビューレポートは無い */
+/** 呉市版に公開インタビューレポートは無い */
 export async function getPublicReportsByBillId(
   _billId: string
 ): Promise<PublicReportsResult> {

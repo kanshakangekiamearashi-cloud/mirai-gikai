@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { billFields, bills, sessions } from "@/lib/data/hiroshima-ken";
+import { billFields, bills, sessions } from "@/lib/data/kure";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 

@@ -3,7 +3,7 @@ import {
   BillDetailPageView,
   billDetailMetadata,
 } from "@/features/bills/server/components/bill-detail/bill-detail-page";
-import { bills } from "@/lib/data/hiroshima-ken";
+import { bills } from "@/lib/data/kure";
 
 interface BillDetailPageProps {
   params: Promise<{ id: string }>;

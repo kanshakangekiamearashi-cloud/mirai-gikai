@@ -2,11 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site.config";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
-import { billBySlug } from "@/lib/data/hiroshima-ken";
-import {
-  hardSummary,
-  kenBillWithContentById,
-} from "@/lib/data/hiroshima-ken-adapter";
+import { billBySlug } from "@/lib/data/kure";
+import { hardSummary, kureBillWithContentById } from "@/lib/data/kure-adapter";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 import { BillDetailLayout } from "./bill-detail-layout";
@@ -46,7 +43,7 @@ export function billDetailMetadata(
     ? (bill.detail_hard?.summary ?? hardSummary(bill))
     : bill.one_line_summary;
   const path = versionPath(bill.slug, difficulty);
-  const ogImageUrl = new URL("/ogp-ken-soft.jpg", env.webUrl).toString();
+  const ogImageUrl = new URL("/ogp-kure-soft.jpg", env.webUrl).toString();
   return {
     title,
     description,
@@ -79,7 +76,7 @@ export function BillDetailPageView({
   difficulty: DifficultyLevelEnum;
 }) {
   const bill = billBySlug(id);
-  const billWithContent = kenBillWithContentById(id, difficulty);
+  const billWithContent = kureBillWithContentById(id, difficulty);
   if (!bill || !billWithContent) {
     notFound();
   }

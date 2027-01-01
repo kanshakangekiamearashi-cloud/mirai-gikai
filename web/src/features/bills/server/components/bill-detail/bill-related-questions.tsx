@@ -1,13 +1,13 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { formatDate, questionSourceLabel } from "@/lib/data/hiroshima-ken";
-import { relatedQuestionsOfBillSlug } from "@/lib/data/hiroshima-ken-related-questions";
+import { formatDate, questionSourceLabel } from "@/lib/data/kure";
+import { relatedQuestionsOfBillSlug } from "@/lib/data/kure-related-questions";
 import { routes } from "@/lib/routes";
 
 /**
  * 「関連する代表・一般質問」セクション。
  * 同じ会期で、議案の主題の語が公式項目名に含まれる質問だけを出す
- * （紐付け規則は hiroshima-ken-related-questions.ts）。
+ * （紐付け規則は kure-related-questions.ts）。
  * 該当が無い議案では何も出さない。
  */
 export function BillRelatedQuestions({ billSlug }: { billSlug: string }) {

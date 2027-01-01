@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PrototypeBadge } from "@/components/hiroshima-ken";
+import { PrototypeBadge } from "@/components/kure";
 import { Container } from "@/components/layouts/container";
 import { siteConfig } from "@/config/site.config";
 import { routes } from "@/lib/routes";
