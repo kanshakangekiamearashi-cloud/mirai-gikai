@@ -51,15 +51,6 @@ export const metadata: Metadata = {
     description: siteConfig.siteDescription,
     images: [ogImage.url],
   },
-  // 試作版のため索引拒否（札を外すのはユーザー指示待ち）。
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
-  },
 };
 
 export const viewport: Viewport = {
