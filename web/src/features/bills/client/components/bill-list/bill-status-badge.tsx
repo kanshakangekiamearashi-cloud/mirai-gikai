@@ -3,6 +3,8 @@ import type { BillStatusEnum } from "../../../shared/types";
 
 interface BillStatusBadgeProps {
   status: BillStatusEnum;
+  /** 公式の結果語（同意・不採択・未公表など）をそのまま出す場合に指定 */
+  label?: string;
   className?: string;
 }
 
@@ -25,7 +27,11 @@ function getCardStatusLabel(status: BillStatusEnum): string {
   }
 }
 
-export function BillStatusBadge({ status, className }: BillStatusBadgeProps) {
+export function BillStatusBadge({
+  status,
+  label,
+  className,
+}: BillStatusBadgeProps) {
   const getStatusVariant = (s: BillStatusEnum) => {
     switch (s) {
       case "submitted":
@@ -44,7 +50,7 @@ export function BillStatusBadge({ status, className }: BillStatusBadgeProps) {
 
   return (
     <Badge variant={getStatusVariant(status)} className={className}>
-      {getCardStatusLabel(status)}
+      {label ?? getCardStatusLabel(status)}
     </Badge>
   );
 }

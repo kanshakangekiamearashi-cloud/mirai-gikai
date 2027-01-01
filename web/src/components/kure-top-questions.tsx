@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { KureQuestionRonten } from "@/components/kure-question-ronten";
 import { Button } from "@/components/ui/button";
 import {
   formatDate,
@@ -8,7 +9,6 @@ import {
   questionsOfSession,
   sessions,
 } from "@/lib/data/kure";
-import { KureQuestionRonten } from "@/components/kure-question-ronten";
 import { pickTopQuestions } from "@/lib/data/kure-questions";
 import { routes } from "@/lib/routes";
 
@@ -67,7 +67,9 @@ export function KureTopQuestions() {
               <span className="font-bold">
                 市の答え{q.answerer ? `（${q.answerer}）` : ""}：
               </span>
-              {q.answer_summary}
+              {q.answer_summary
+                ? q.answer_summary
+                : "答弁要旨は未公表です（通告項目のみ収録）。"}
             </p>
             <KureQuestionRonten issuePoint={q.issue_point} />
             <p className="mt-4 text-sm leading-relaxed">

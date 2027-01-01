@@ -3,7 +3,7 @@
  *
  * 公式資料リンクはモデルにURLを生成させず、サーバー側で
  * 「回答・質問で言及された案件／質問項目」と「議案詳細から開いた場合の
- * 対象議案」に対応する出典（seedのsource_keys → sources 195件）を
+ * 対象議案」に対応する出典（seedのsource_keys → sources 84件）を
  * 特定して付ける。URL捏造を防ぐため、ここで解決できたものだけを出す。
  */
 import {
@@ -38,7 +38,7 @@ export function findBillByContext(
 
 /**
  * テキスト中で言及されている案件を、出現順に返す。
- * 議案番号（県第62号議案／県第62号／報第16号など）は年間で一意。
+ * 議案番号（議第141号／会議第6号／請議第1号など）は年間で一意。
  * 正式件名・やさしい見出しの部分一致も拾う。
  */
 export function findMentionedBills(text: string): Bill[] {
@@ -54,9 +54,15 @@ export function findMentionedBills(text: string): Bill[] {
       [bill.name, false],
     ] as const) {
       if (needle.length >= 4) {
-        // 「県第6号」が「県第64号」に前方一致しないよう、直後に数字が続く場合は除く
+        // 「議第14号」が「議第141号」に前方一致しないよう直後に数字が続く場合は除き、
+        // 「会議第6号」「請議第1号」「諮議第1号」「委員会提出議案第2号」の内側にある
+        // 「議第6号」等へ誤一致しないよう、番号の直前に漢字が続く場合も除く。
         const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const m = new RegExp(`${escaped}(?!\\d)`).exec(text);
+        const m = new RegExp(
+          isNumber
+            ? `(?<![\u4e00-\u9fff])${escaped}(?!\\d)`
+            : `${escaped}(?!\\d)`
+        ).exec(text);
         const i = m ? m.index : -1;
         if (i >= 0) {
           if (isNumber) byNumber = true;
@@ -70,7 +76,7 @@ export function findMentionedBills(text: string): Bill[] {
     }
     if (index >= 0) found.push({ bill, index, byNumber });
   }
-  // 同じ正式件名の議案が複数会期にある場合（例: 県第23号と県第64号）、
+  // 同じ正式件名の議案が複数会期にある場合、
   // 議案番号で特定できた議案と同名の別議案を件名一致だけで拾わない。
   // 拾うと別会期の出典が混入するため。
   const numberMatched = found.filter((f) => f.byNumber);

@@ -68,6 +68,8 @@ export type FeaturedTag = {
 };
 
 export type BillWithContent = Bill & {
+  /** 結果バッジの表示ラベル（呉市版は公式の decision_result をそのまま出す） */
+  status_label?: string;
   bill_content?: BillContent;
   faction_stances?: FactionStance[];
   committee_id: string | null;

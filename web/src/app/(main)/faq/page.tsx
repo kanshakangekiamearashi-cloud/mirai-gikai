@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container } from "@/components/layouts/container";
 import { PrototypeBadge } from "@/components/kure";
-import { routes } from "@/lib/routes";
+import { Container } from "@/components/layouts/container";
 import {
   LegalPageLayout,
   LegalParagraph,
   LegalSectionTitle,
 } from "@/components/layouts/legal-page-layout";
 import { siteConfig } from "@/config/site.config";
+import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: `よくあるご質問 | ${siteConfig.siteName}`,
@@ -123,6 +123,43 @@ const faqs: FaqItem[] = [
     answer: (
       <>
         直近の定例会（令和8年12月定例会）で賛否が分かれた議案を全件掲載しています。現在は議第141号・議第142号・議第143号・議第133号の4件です。票数は公式の議員別賛否表を数えた計算値です。
+      </>
+    ),
+  },
+  {
+    question: "写真や議案カードの画像について教えてください",
+    answer: (
+      <>
+        トップページのヒーロー写真と共有画像（OGP）に用いている呉港の写真は、redlegsfan21
+        氏による Wikimedia Commons「
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Kure_Port_(14054928336).jpg"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
+        >
+          File:Kure Port (14054928336).jpg
+        </a>
+        」（CC BY-SA
+        2.0）です。議案カードの画像は、議案ごとの写真ではなく、分野ごとに共通のイメージ画像を使っています。画像は内容をイメージしやすくするためのもので、議案の対象そのものを写したものではありません。
+      </>
+    ),
+  },
+  {
+    question: "ソースコードのライセンスを教えてください",
+    answer: (
+      <>
+        本サービスのソースコードは AGPL-3.0（GNU Affero General Public License
+        v3）で公開しています（
+        <a
+          href={siteConfig.sourceCodeUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
+        >
+          ソースコード
+        </a>
+        ）。利用規約第3条は、同ライセンスにより認められた権利を妨げるものではありません。
       </>
     ),
   },

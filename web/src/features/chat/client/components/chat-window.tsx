@@ -19,12 +19,13 @@ import {
   type PromptInputMessage,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
-import type { BillWithContent } from "@/features/bills/shared/types";
 import { siteConfig } from "@/config/site.config";
+import type { BillWithContent } from "@/features/bills/shared/types";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useViewportHeight } from "@/hooks/use-viewport-height";
 import { SystemMessage } from "./system-message";
 import { UserMessage } from "./user-message";
+
 interface ChatWindowProps {
   billContext?: BillWithContent;
   hasInterviewConfig?: boolean;
@@ -91,7 +92,7 @@ function ChatMessages({
             </p>
           )}
           <p className="text-xs leading-[1.8] text-mirai-text-muted">
-            収録データ（令和8年2月・6月・9月定例会）から答え、根拠の公式資料へのリンクを付けます。会話は保存しません。答えられなかった質問は、内容を残さず分類だけを記録します。
+            収録データ（令和8年3月・6月・9月・12月定例会）から答え、根拠の公式資料へのリンクを付けます。会話は保存しません。答えられなかった質問は、内容を残さず分類だけを記録します。
           </p>
         </div>
 
@@ -318,6 +319,9 @@ export function ChatWindow({
 
         {/* 入力エリア（固定下部） */}
         <div className="px-6 pb-4 pt-2">
+          <p className="pb-2 text-xs leading-[1.8] text-mirai-text-muted">
+            個人情報を入れないでください。氏名・住所・電話番号など、個人が特定できる内容は入力しないようお願いします。
+          </p>
           <PromptInput
             onSubmit={handleSubmit}
             className="flex items-end gap-2.5 py-2 pl-6 pr-4 bg-white rounded-[50px] border-mirai-gradient divide-y-0"

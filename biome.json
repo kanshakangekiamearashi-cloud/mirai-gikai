@@ -56,7 +56,18 @@
   "overrides": [
     {
       "includes": ["packages/supabase/types/**/*"],
-      "linter": { "enabled": false }
+      "linter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": ["web/src/lib/data/kure-seed.json"],
+      "formatter": {
+        "enabled": false
+      },
+      "linter": {
+        "enabled": false
+      }
     }
   ]
 }

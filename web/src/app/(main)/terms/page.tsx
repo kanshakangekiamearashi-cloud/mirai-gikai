@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PrototypeBadge } from "@/components/kure";
+import { Container } from "@/components/layouts/container";
 import {
   LegalList,
   LegalPageLayout,
@@ -6,8 +8,6 @@ import {
   LegalSectionTitle,
   LegalSubSectionTitle,
 } from "@/components/layouts/legal-page-layout";
-import { Container } from "@/components/layouts/container";
-import { PrototypeBadge } from "@/components/kure";
 import { siteConfig } from "@/config/site.config";
 
 export const metadata: Metadata = {
@@ -96,7 +96,19 @@ export default function TermsPage() {
         <section className="space-y-4">
           <LegalSectionTitle>第3条（知的財産権）</LegalSectionTitle>
           <LegalParagraph>
-            本サービスの提供に用いられるプログラム、コンテンツ、テキスト、画像等に関する一切の権利は、当組織または正当な権利者に帰属します。ユーザーは私的利用の範囲を超えてこれらを使用してはなりません。
+            本サービスの提供に用いられるプログラム、コンテンツ、テキスト、画像等に関する一切の権利は、当組織または正当な権利者に帰属します。ユーザーは私的利用の範囲を超えてこれらを使用してはなりません。ただし、本条は、オープンソースライセンス等により利用者に認められた権利を妨げるものではありません。本サービスのソースコードは
+            AGPL-3.0（GNU Affero General Public License v3）で公開されており（
+            <a
+              href={siteConfig.sourceCodeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2"
+            >
+              ソースコード
+            </a>
+            ）、同ライセンスの条件に従って利用できます。また、トップページのヒーロー写真および共有画像（OGP）に用いている呉港の写真は、redlegsfan21
+            氏による Wikimedia Commons「File:Kure Port (14054928336).jpg」（CC
+            BY-SA 2.0）であり、同ライセンスの条件に従って利用できます。
           </LegalParagraph>
         </section>
 

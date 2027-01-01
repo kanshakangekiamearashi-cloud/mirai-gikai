@@ -38,7 +38,8 @@ export const sources: Source[] = seed.sources;
 
 const sourceByKey = new Map(sources.map((s) => [s.source_key, s]));
 export function resolveSources(keys: string[]): Source[] {
-  return keys
+  // 同じ出典キーが重複していてもリンクは1回だけ出す
+  return [...new Set(keys)]
     .map((k) => sourceByKey.get(k))
     .filter((s): s is Source => Boolean(s));
 }

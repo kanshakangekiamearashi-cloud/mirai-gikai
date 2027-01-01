@@ -33,7 +33,7 @@ export function PreviousSessionSection({
   }
 
   const sessionBillsUrl = `/sessions/${session.slug}/bills`;
-  const startDate = new Date(session.start_date);
+  const _startDate = new Date(session.start_date);
   const sessionDescription = `${formatSessionPeriod(session.start_date, session.end_date)}に実施された${session.name}`;
 
   return (

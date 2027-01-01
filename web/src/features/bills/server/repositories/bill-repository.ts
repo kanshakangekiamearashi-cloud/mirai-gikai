@@ -380,9 +380,7 @@ export async function findPublishedBillsByTag(
   }
 
   // タグ内でも議案番号順にそろえる（取得順は不定のため）
-  return data.sort((a, b) =>
-    compareBillsByNumber(a.bills, b.bills)
-  );
+  return data.sort((a, b) => compareBillsByNumber(a.bills, b.bills));
 }
 
 /**

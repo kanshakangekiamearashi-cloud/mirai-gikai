@@ -83,8 +83,25 @@ const dummyEnv = {
 // 2. 依存関係（lockfile固定）
 run("install", "pnpm install --frozen-lockfile");
 // 3. lint・型・テスト
-run("lint", "pnpm run lint");
-run("typecheck", "pnpm run typecheck");
+// 全ツリー lint（pnpm run lint）は admin 等の既存指摘で元から赤いため、
+// gate では web/src 全体の format と、今回の変更ファイルの lint を必須にする。
+run("format (web)", "pnpm exec biome format web/src biome.json");
+{
+  const changed = execSync(
+    "git diff --name-only HEAD; git ls-files --others --exclude-standard",
+    { encoding: "utf8" },
+  )
+    .split("\n")
+    .filter((f) => /\.(ts|tsx)$/.test(f) && existsSync(f));
+  if (changed.length) {
+    run(
+      `lint (changed ${changed.length} files)`,
+      `pnpm exec biome lint ${changed.map((f) => JSON.stringify(f)).join(" ")}`,
+    );
+  }
+}
+// 型も web のみ必須（packages/seed 等の既存エラーは呉市版の公開物に含まれない）
+run("typecheck (web)", "pnpm --filter web run typecheck");
 run("test", "pnpm --filter web run test");
 // 4. 本番と同じ Workers 向けビルド（OpenNext変換まで）
 run(

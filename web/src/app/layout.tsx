@@ -33,10 +33,10 @@ export const metadata: Metadata = {
   keywords: [...siteConfig.keywords],
   icons: {
     icon: isDev
-      ? "/icons/pwa/icon_dev_192_v3.png"
-      : "/icons/pwa/icon_android_192.png",
-    shortcut: "/icons/pwa/icon_android_192.png",
-    apple: "/icons/pwa/icon_ios.png",
+      ? "/icons/kure/icon_android_192.png"
+      : "/icons/kure/icon_android_192.png",
+    shortcut: "/icons/kure/icon_android_192.png",
+    apple: "/icons/kure/icon_ios.png",
   },
   manifest: "/manifest.json",
   openGraph: {

@@ -141,3 +141,43 @@ describe("isNotFoundReply", () => {
     expect(isNotFoundReply("議第133号は可決されました。")).toBe(false);
   });
 });
+
+describe("findMentionedBills 前方境界（接頭辞つき番号）", () => {
+  it("会議第6号の内側の「議第6号」に誤一致しない", () => {
+    const slugs = findMentionedBills("会議第6号について教えて").map(
+      (b) => b.slug
+    );
+    expect(slugs).toContain("dec-145");
+    expect(slugs).not.toContain("mar-27");
+  });
+
+  it("請議第1号の内側の「議第1号」に誤一致しない", () => {
+    const slugs = findMentionedBills("請議第1号は不採択でした").map(
+      (b) => b.slug
+    );
+    expect(slugs).toContain("jun-67");
+    const gi1 = findMentionedBills("議第1号について");
+    for (const b of gi1) expect(b.bill_number).toBe("議第1号");
+    expect(slugs).not.toContain(gi1[0]?.slug);
+  });
+
+  it("議第141号と議第14号を取り違えない", () => {
+    expect(
+      findMentionedBills("議第141号の賛否は？").map((b) => b.slug)
+    ).toEqual(["dec-146"]);
+    expect(findMentionedBills("議第14号の賛否は？").map((b) => b.slug)).toEqual(
+      ["mar-35"]
+    );
+  });
+
+  it("会議第6号の出典に3月定例会分が混入しない", () => {
+    const sources = collectGroundingSources({
+      reply: "会議第6号は可決されました。",
+      question: "会議第6号について教えて",
+    });
+    expect(sources.length).toBeGreaterThan(0);
+    for (const s of sources) {
+      expect(s.label).not.toContain("3月定例会");
+    }
+  });
+});

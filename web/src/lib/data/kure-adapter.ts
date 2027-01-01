@@ -1,10 +1,12 @@
 /**
- * 県seedデータを広島市版の型（BillWithContent / CouncilSession）へ変換する層。
- * ページ・コンポーネントは広島市版のまま使い、差し替えはデータだけに閉じる。
- * やさしい版(detail_easy)/詳しい版(detail_hard)は166件全件を書き分け済み
- * （2026-12-27、金額・対象・時期は市公式一次資料で裏取り）。
+ * 呉市seedデータを共通の型（BillWithContent / CouncilSession）へ変換する層。
+ * ページ・コンポーネントは共通のまま使い、差し替えはデータだけに閉じる。
+ * やさしい版(detail_easy)/詳しい版(detail_hard)は171件全件を書き分け済み
+ * （金額・対象・時期は呉市公式一次資料で裏取り）。
  * 「詳しく」トグルで要約・本文そのものが切り替わる。推測補完せず、
  * 未公表・推定・賛否の算出注記は両版に明記する。
+ * 結果バッジは status（色・進捗用）とは別に status_label へ公式の
+ * decision_result をそのまま渡し、「同意」等を「可決」と誤表示しない。
  */
 import type {
   BillWithContent,
@@ -14,13 +16,13 @@ import type { CouncilSession } from "@/features/council-sessions/shared/types";
 import { billImageSlugs } from "./bill-image-manifest";
 import {
   billSummaryLabel,
-  generatedAt,
   bills,
   fieldsOfBill,
   formatDate,
+  generatedAt,
+  type Bill as KureBill,
   resolveSources,
   sessions,
-  type Bill as KureBill,
 } from "./kure";
 
 export const kureCouncilSessions: CouncilSession[] = sessions.map((s) => ({
@@ -43,10 +45,15 @@ export function isFeaturedKureBill(b: KureBill): boolean {
   return b.session === "dec" && b.is_split_vote;
 }
 
-function statusOf(b: KureBill): BillWithContent["status"] {
+export function statusOf(b: KureBill): BillWithContent["status"] {
   if (b.is_continued) return "in_committee";
-  if (b.is_report) return "reported";
-  if (b.decision_result === "否決") return "rejected";
+  if (b.is_report || b.decision_result === "報告終了") return "reported";
+  if (b.decision_result === "否決" || b.decision_result === "不採択") {
+    return "rejected";
+  }
+  if (b.decision_result === "未公表") return "preparing";
+  // 可決・同意・承認・決定・当選・異議なしと答申などは色だけ approved 系にし、
+  // 表示ラベルは status_label（decision_result そのまま）で出し分ける。
   return "approved";
 }
 
@@ -70,10 +77,10 @@ export function hardSummary(b: KureBill): string {
   const parts: string[] = [`${b.bill_number}「${b.name}」。`];
   const submitted = b.submitted_date
     ? `${formatDate(b.submitted_date)}に提出され`
-    : "提出日は未公表で";
+    : "提出日は収録した資料では確認できておらず";
   const committee = b.committee_label
     ? `${b.committee_label}に付託され`
-    : "付託委員会は未公表で";
+    : "付託委員会は収録した資料では確認できておらず";
   if (b.is_continued) {
     parts.push(`${session}で${submitted}、${committee}、現在は審査中です。`);
   } else if (b.is_report) {
@@ -206,6 +213,7 @@ export function toBillWithContent(
     bill_number: b.bill_number,
     name: `${b.bill_number}「${b.name}」`,
     status: statusOf(b),
+    status_label: b.decision_result,
     status_note: statusNoteOf(b),
     status_order: b.sort_order,
     council_session_id: sessionSlugByKey.get(b.session) ?? null,

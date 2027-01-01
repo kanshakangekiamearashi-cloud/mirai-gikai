@@ -98,7 +98,7 @@ export function KureNav({ current }: { current?: KureNavCurrent }) {
       href: routes.committees(),
       label: "委員会",
       count: `${committees.length}委員会`,
-      description: "常任委員会6つと決算特別委員会の構成",
+      description: "常任委員会4つ、特別委員会3つ、議会運営委員会の構成",
       key: "committees",
     },
     {

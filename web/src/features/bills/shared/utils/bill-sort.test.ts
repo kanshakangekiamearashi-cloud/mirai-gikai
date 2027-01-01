@@ -16,7 +16,9 @@ describe("getBillSortKey", () => {
   });
 
   it("諮問・議員提出・意見書案・決議案を区別する", () => {
-    expect(getBillSortKey("諮問第7号 人権擁護委員候補者の推薦について")).toEqual({
+    expect(
+      getBillSortKey("諮問第7号 人権擁護委員候補者の推薦について")
+    ).toEqual({
       groupRank: 1,
       number: 7,
     });

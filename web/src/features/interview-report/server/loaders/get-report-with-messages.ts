@@ -54,7 +54,7 @@ export async function getReportWithMessages(
     interview_configs: { bill_id: string } | null;
   } | null;
 
-  if (!session || !session.interview_configs) {
+  if (!session?.interview_configs) {
     console.error("Session or config not found for report");
     return null;
   }

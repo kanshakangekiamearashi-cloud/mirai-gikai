@@ -3,6 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { KureQuestionRonten } from "@/components/kure-question-ronten";
 import {
   emptyQuestionFilter,
   type FilterableQuestion,
@@ -10,7 +11,6 @@ import {
   type QuestionAnswerFilter,
   type QuestionFilter,
 } from "@/lib/data/kure-questions";
-import { KureQuestionRonten } from "@/components/kure-question-ronten";
 import { routes } from "@/lib/routes";
 
 export type QuestionCard = {
@@ -242,7 +242,9 @@ export function KureQuestions({
                 <span className="font-bold">
                   市の答え{q.answerer ? `（${q.answerer}）` : ""}：
                 </span>
-                {q.answerSummary}
+                {q.answerSummary
+                  ? q.answerSummary
+                  : "答弁要旨は未公表です（通告項目のみ収録）。"}
               </p>
               <KureQuestionRonten issuePoint={q.issuePoint} />
               {q.relatedBills.length > 0 ? (

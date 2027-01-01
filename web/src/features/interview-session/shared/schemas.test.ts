@@ -309,14 +309,13 @@ describe("interviewReportSchema", () => {
 });
 
 describe("interviewStageSchema", () => {
-  it.each([
-    "chat",
-    "summary",
-    "summary_complete",
-  ])("%s を受け入れる", (value) => {
-    const result = interviewStageSchema.parse(value);
-    expect(result).toBe(value);
-  });
+  it.each(["chat", "summary", "summary_complete"])(
+    "%s を受け入れる",
+    (value) => {
+      const result = interviewStageSchema.parse(value);
+      expect(result).toBe(value);
+    }
+  );
 
   it("無効な値を拒否する", () => {
     const result = interviewStageSchema.safeParse("invalid");

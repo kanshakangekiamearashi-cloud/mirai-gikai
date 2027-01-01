@@ -55,7 +55,8 @@ describe("filterQuestions", () => {
       ...emptyQuestionFilter,
       questioner: "沖田範彦",
     });
-    expect(byQuestioner).toHaveLength(9);
+    // 9・12月のスペース入り表記を名簿表記へ統一したため全会期分12項目
+    expect(byQuestioner).toHaveLength(12);
     expect(byQuestioner.every((q) => q.questioner_name === "沖田範彦")).toBe(
       true
     );

@@ -78,7 +78,8 @@ export function BillsByTagSection({
                 <CardContent className="flex items-center justify-between py-4 px-5">
                   <span className="font-bold text-base text-black">
                     {tag.label.replace(/[^\p{L}\p{N}・]/gu, "")}
-                    の議案を{sessionCount ? `${sessionCount}定例会分` : ""}すべて見る
+                    の議案を{sessionCount ? `${sessionCount}定例会分` : ""}
+                    すべて見る
                   </span>
                   <ChevronRight className="h-5 w-5 text-gray-400 flex-shrink-0" />
                 </CardContent>
