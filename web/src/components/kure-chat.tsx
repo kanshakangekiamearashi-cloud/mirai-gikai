@@ -85,9 +85,6 @@ export function KureChat() {
           ×
         </button>
       </div>
-      <p className="px-5 pt-3 text-sm leading-[1.7]">
-        収録している令和8年3月・6月・9月・12月定例会の案件・質問・議員の中だけを探して答えます。12月の答弁要旨は未公表のため通告項目のみです。収録に無いことは「収録データにありません」と答えます。会話は保存されません。
-      </p>
       <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
         {turns.length === 0 && (
           <div className="space-y-2">
