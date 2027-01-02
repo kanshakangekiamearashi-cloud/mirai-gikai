@@ -26815,423 +26815,423 @@
   },
   {
    "source_key": "src_11d2d9c6f1",
-   "label": "令和8年9月定例会審議日割（公式）（schedule・2026-09-07）",
+   "label": "令和8年9月定例会審議日割（公式）（会期日程・2026-09-07）",
    "url": "https://www.city.kure.lg.jp/site/gikai/r8-teirei0809-hiwari.html",
    "session": "sep",
-   "source_category": "schedule"
+   "source_category": "会期日程"
   },
   {
    "source_key": "src_d256e3adfd",
-   "label": "令和8年9月定例会議案及び審議結果（公式）（bill_list・2026-09-24）",
+   "label": "令和8年9月定例会議案及び審議結果（公式）（議案及び審議結果・2026-09-24）",
    "url": "https://www.city.kure.lg.jp/site/gikai/reiwa8nen9gatsuteireikaigiannoyobisinngikekka.html",
    "session": "sep",
-   "source_category": "bill_list"
+   "source_category": "議案及び審議結果"
   },
   {
    "source_key": "src_7845835369",
-   "label": "令和8年9月定例会一般質問項目（公式）（question_notice・2026-09-04）",
+   "label": "令和8年9月定例会一般質問項目（公式）（質問通告・2026-09-04）",
    "url": "https://www.city.kure.lg.jp/site/gikai/question0809.html",
    "session": "sep",
-   "source_category": "question_notice"
+   "source_category": "質問通告"
   },
   {
    "source_key": "src_08671201a4",
-   "label": "議員別賛否 令和8年9月定例会（公式PDF）（voting）",
+   "label": "議員別賛否 令和8年9月定例会（公式PDF）（議員別賛否）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/114755.pdf",
    "session": "sep",
-   "source_category": "voting"
+   "source_category": "議員別賛否"
   },
   {
    "source_key": "src_cd2e9afb23",
-   "label": "呉市議会だより「チーム議会くれ」第39号（公式PDF）（council_newsletter・2026-11-10）",
+   "label": "呉市議会だより「チーム議会くれ」第39号（公式PDF）（議会だより・2026-11-10）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115377.pdf",
    "session": "sep",
-   "source_category": "council_newsletter"
+   "source_category": "議会だより"
   },
   {
    "source_key": "src_e31382deb5",
-   "label": "令和8年9月定例会本会議会議録 第2号（9月8日）（minutes・2026-09-08）",
+   "label": "令和8年9月定例会本会議会議録 第2号（9月8日）（会議録・2026-09-08）",
    "url": "https://ssp.kaigiroku.net/tenant/kure/MinuteView.html?council_id=1359&schedule_id=3",
    "session": "sep",
-   "source_category": "minutes"
+   "source_category": "会議録"
   },
   {
    "source_key": "src_fe1e56ce2a",
-   "label": "令和8年9月定例会本会議会議録 第3号（9月9日）（minutes・2026-09-09）",
+   "label": "令和8年9月定例会本会議会議録 第3号（9月9日）（会議録・2026-09-09）",
    "url": "https://ssp.kaigiroku.net/tenant/kure/MinuteView.html?council_id=1359&schedule_id=4",
    "session": "sep",
-   "source_category": "minutes"
+   "source_category": "会議録"
   },
   {
    "source_key": "src_4f46039217",
-   "label": "令和8年9月定例会本会議会議録 第4号（9月10日）（minutes・2026-09-10）",
+   "label": "令和8年9月定例会本会議会議録 第4号（9月10日）（会議録・2026-09-10）",
    "url": "https://ssp.kaigiroku.net/tenant/kure/MinuteView.html?council_id=1359&schedule_id=5",
    "session": "sep",
-   "source_category": "minutes"
+   "source_category": "会議録"
   },
   {
    "source_key": "src_358a2f40e1",
-   "label": "令和8年9月定例会本会議会議録 第5号（9月18日）（minutes・2026-09-18）",
+   "label": "令和8年9月定例会本会議会議録 第5号（9月18日）（会議録・2026-09-18）",
    "url": "https://ssp.kaigiroku.net/tenant/kure/MinuteView.html?council_id=1359&schedule_id=6",
    "session": "sep",
-   "source_category": "minutes"
+   "source_category": "会議録"
   },
   {
    "source_key": "src_1b45282cf5",
-   "label": "令和8年9月定例会本会議会議録 第6号（10月1日）（minutes・2026-10-01）",
+   "label": "令和8年9月定例会本会議会議録 第6号（10月1日）（会議録・2026-10-01）",
    "url": "https://ssp.kaigiroku.net/tenant/kure/MinuteView.html?council_id=1359&schedule_id=7",
    "session": "sep",
-   "source_category": "minutes"
+   "source_category": "会議録"
   },
   {
    "source_key": "src_a95cc4fa1e",
-   "label": "令和8年12月定例会審議日割（公式）（schedule・2026-12-15）",
+   "label": "令和8年12月定例会審議日割（公式）（会期日程・2026-12-15）",
    "url": "https://www.city.kure.lg.jp/site/gikai/r8-teirei0812-hiwari.html",
    "session": "dec",
-   "source_category": "schedule"
+   "source_category": "会期日程"
   },
   {
    "source_key": "src_2f86325609",
-   "label": "令和8年12月定例会議案及び審議結果（公式）（bill_list・2026-12-18）",
+   "label": "令和8年12月定例会議案及び審議結果（公式）（議案及び審議結果・2026-12-18）",
    "url": "https://www.city.kure.lg.jp/site/gikai/reiwa8nen12gatsuteireikaigiannoyobisinngikekka.html",
    "session": "dec",
-   "source_category": "bill_list"
+   "source_category": "議案及び審議結果"
   },
   {
    "source_key": "src_2fead42a65",
-   "label": "令和8年12月定例会一般質問項目（公式）（question_notice・2026-12-03）",
+   "label": "令和8年12月定例会一般質問項目（公式）（質問通告・2026-12-03）",
    "url": "https://www.city.kure.lg.jp/site/gikai/question0812.html",
    "session": "dec",
-   "source_category": "question_notice"
+   "source_category": "質問通告"
   },
   {
    "source_key": "src_2b2f2d789b",
-   "label": "令和8年12月定例会議案質疑項目（公式）（question_notice・2026-12-10）",
+   "label": "令和8年12月定例会議案質疑項目（公式）（質問通告・2026-12-10）",
    "url": "https://www.city.kure.lg.jp/site/gikai/gianshitsugi0812.html",
    "session": "dec",
-   "source_category": "question_notice"
+   "source_category": "質問通告"
   },
   {
    "source_key": "src_166a7c87df",
-   "label": "議員別賛否 令和8年12月定例会（公式PDF）（voting・2026-12-18）",
+   "label": "議員別賛否 令和8年12月定例会（公式PDF）（議員別賛否・2026-12-18）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116377.pdf",
    "session": "dec",
-   "source_category": "voting"
+   "source_category": "議員別賛否"
   },
   {
    "source_key": "src_b3504eedd9",
-   "label": "呉市議会会議録検索システム（公式）（minutes）",
+   "label": "呉市議会会議録検索システム（公式）（会議録）",
    "url": "https://ssp.kaigiroku.net/tenant/kure/pg/index.html",
    "session": "dec",
-   "source_category": "minutes"
+   "source_category": "会議録"
   },
   {
    "source_key": "src_bab908d82c",
-   "label": "委員会提出議案第2号 議案書（公式）（bill_document）",
+   "label": "委員会提出議案第2号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116082.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_f96adcac48",
-   "label": "会議第6号 議案書（公式）（bill_document）",
+   "label": "会議第6号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116083.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_3d6b1960ea",
-   "label": "議第141号 議案書（公式）（bill_document）",
+   "label": "議第141号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116080.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_b2f31de5d5",
-   "label": "議第141号 議案資料（公式）（bill_document）",
+   "label": "議第141号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116081.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_9cedc24ade",
-   "label": "議第122号 議案書（公式）（bill_document）",
+   "label": "議第122号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115771.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_54a3cc13ef",
-   "label": "議第122号 議案資料（公式）（bill_document）",
+   "label": "議第122号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115786.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_d80f9ce74d",
-   "label": "議第123号 議案書（公式）（bill_document）",
+   "label": "議第123号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115772.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_a8519d9f63",
-   "label": "議第123号 議案資料（公式）（bill_document）",
+   "label": "議第123号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115787.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_1790064490",
-   "label": "議第124号 議案書（公式）（bill_document）",
+   "label": "議第124号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115773.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_b14bb1627b",
-   "label": "議第124号 議案資料（公式）（bill_document）",
+   "label": "議第124号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115788.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_616493a118",
-   "label": "議第125号 議案書（公式）（bill_document）",
+   "label": "議第125号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115774.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_0493f5c28b",
-   "label": "議第125号 議案資料（公式）（bill_document）",
+   "label": "議第125号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115789.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_01c83728e6",
-   "label": "議第126号 議案書（公式）（bill_document）",
+   "label": "議第126号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115775.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_2cc4ab5cb7",
-   "label": "議第126号 議案資料（公式）（bill_document）",
+   "label": "議第126号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115790.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_b561812016",
-   "label": "議第127号 議案書（公式）（bill_document）",
+   "label": "議第127号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115776.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_23e3d13e17",
-   "label": "議第127号 議案資料（本文）（公式）（bill_document）",
+   "label": "議第127号 議案資料（本文）（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115791.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_022315e47c",
-   "label": "議第128号 議案書（公式）（bill_document）",
+   "label": "議第128号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115777.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_5ad8c2e2e0",
-   "label": "議第128号 議案資料（公式）（bill_document）",
+   "label": "議第128号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115793.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_74017c9ce6",
-   "label": "議第129号 議案書（公式）（bill_document）",
+   "label": "議第129号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115778.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_88cf8c76eb",
-   "label": "議第129号 議案資料（本文）（公式）（bill_document）",
+   "label": "議第129号 議案資料（本文）（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115794.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_c6440563a1",
-   "label": "議第130号 議案書（公式）（bill_document）",
+   "label": "議第130号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115779.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_99f44af593",
-   "label": "議第130号 議案資料（認定理由・南隠渡2丁目1号線）（公式）（bill_document）",
+   "label": "議第130号 議案資料（認定理由・南隠渡2丁目1号線）（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115797.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_43c8b5d655",
-   "label": "議第130号 議案資料（認定理由・白岳2丁目6号線）（公式）（bill_document）",
+   "label": "議第130号 議案資料（認定理由・白岳2丁目6号線）（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115799.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_3e4aaaad11",
-   "label": "議第131号 議案書（公式）（bill_document）",
+   "label": "議第131号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115780.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_bc6f0efdd9",
-   "label": "議第131号 議案資料（公式）（bill_document）",
+   "label": "議第131号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115801.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_da82b7a1ab",
-   "label": "議第132号 議案書（公式）（bill_document）",
+   "label": "議第132号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115781.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_bc4172689d",
-   "label": "議第132号 議案資料（公式）（bill_document）",
+   "label": "議第132号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116070.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_2fce4c15e9",
-   "label": "議第142号 議案書（公式）（bill_document）",
+   "label": "議第142号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116156.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_988d85e5b0",
-   "label": "議第142号 議案資料（公式）（bill_document）",
+   "label": "議第142号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116159.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_52e15d4d3a",
-   "label": "議第143号 議案書（公式）（bill_document）",
+   "label": "議第143号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116157.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_012024030d",
-   "label": "議第143号 議案資料（公式）（bill_document）",
+   "label": "議第143号 議案資料（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116160.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_6bff866ebb",
-   "label": "議第133号 議案書（公式）（bill_document）",
+   "label": "議第133号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115782.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_7a910cb592",
-   "label": "議第133号 議案資料（本文）（公式）（bill_document）",
+   "label": "議第133号 議案資料（本文）（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115805.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_c789f1bf4c",
-   "label": "議第134号 議案書（公式）（bill_document）",
+   "label": "議第134号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115784.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_2d7c71d46a",
-   "label": "議第134号 議案資料（本文）（公式）（bill_document）",
+   "label": "議第134号 議案資料（本文）（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115807.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_f747034536",
-   "label": "議第135号 議案書（公式）（bill_document）",
+   "label": "議第135号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115809.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_4fc68edd83",
-   "label": "議第136号 議案書（公式）（bill_document）",
+   "label": "議第136号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115810.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_94c7a3f00c",
-   "label": "議第137号 議案書（公式）（bill_document）",
+   "label": "議第137号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115811.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_cab37f50ca",
-   "label": "議第138号 議案書（公式）（bill_document）",
+   "label": "議第138号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115812.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_001d689386",
-   "label": "議第139号 議案書（公式）（bill_document）",
+   "label": "議第139号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115813.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_a0831d8a5f",
-   "label": "議第140号 議案書（公式）（bill_document）",
+   "label": "議第140号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/115814.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_9d0d92d078",
-   "label": "議第144号 議案書（公式）（bill_document）",
+   "label": "議第144号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116346.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_e068fcf712",
-   "label": "議第145号 議案書（公式）（bill_document）",
+   "label": "議第145号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116378.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_dcccc2a0b2",
-   "label": "会議第7号 議案書（公式）（bill_document）",
+   "label": "会議第7号 議案書（公式）（議案書）",
    "url": "https://www.city.kure.lg.jp/uploaded/attachment/116379.pdf",
    "session": "dec",
-   "source_category": "bill_document"
+   "source_category": "議案書"
   },
   {
    "source_key": "src_77c9e23212",

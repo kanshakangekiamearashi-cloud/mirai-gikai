@@ -29,7 +29,24 @@ rt.rubyful-rt {
   letter-spacing: 0;
 }
 
-main :is(p, li, td, th):has(rt.rubyful-rt:not(.hidden)) {
+main
+  :is(p, li, td, th, dt, dd, figcaption, blockquote):has(
+    rt.rubyful-rt:not(.hidden)
+  ) {
+  line-height: 2.05;
+}
+
+/*
+ * div・span・リンクの中の文字にもルビが入る（出典リンク、カード題名、
+ * 質問カードのラベル等）。直接ルビを持つ要素だけ行間を広げ、
+ * 前の行と二重に重なって見えないようにする。
+ * （2027-01-02 実機動画で確認）
+ */
+main :is(div, span, a, dt, dd):has(> ruby > rt.rubyful-rt:not(.hidden)) {
+  line-height: 2.05;
+}
+
+footer :is(p, li, span, a):has(rt.rubyful-rt:not(.hidden)) {
   line-height: 2.05;
 }
 
