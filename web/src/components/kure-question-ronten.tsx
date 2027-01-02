@@ -11,9 +11,14 @@ export function KureQuestionRonten({
 }) {
   if (!issuePoint) return null;
   return (
-    <p className="mt-3 break-words text-base leading-[1.75]">
-      <span className="font-bold">論点：</span>
-      {issuePoint}
-    </p>
+    <>
+      <p className="mt-3 break-words text-base leading-[1.75]">
+        <span className="font-bold">論点：</span>
+        {issuePoint}
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-mirai-text-muted">
+        ※論点は質問・答弁要旨をもとにした編集による整理です。
+      </p>
+    </>
   );
 }

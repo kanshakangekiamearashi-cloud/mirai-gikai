@@ -1,5 +1,4 @@
 import { ExternalLink } from "lucide-react";
-import Image from "next/image";
 import { siteConfig } from "@/config/site.config";
 import type {
   BillWithContent,
@@ -30,13 +29,7 @@ export function CouncilSessionBillList({
       {/* Archiveヘッダー */}
       <div className="flex flex-col gap-1">
         <h1>
-          <Image
-            src="/icons/archive-typography.svg"
-            alt="Archive"
-            width={156}
-            height={36}
-            priority
-          />
+          <span className="text-3xl font-bold">過去の定例会</span>
         </h1>
         <p className="text-sm font-bold text-primary-accent">
           {session.name}に上程された議案

@@ -50,6 +50,7 @@ export const routes = {
   // ── その他 ────────────────────────────────────────
   faq: () => "/faq" as const,
   questions: () => "/questions" as const,
+  questionDetail: (slug: string) => `/questions/${slug}` as const,
   members: () => "/members" as const,
   committees: () => "/committees" as const,
   sources: () => "/sources" as const,

@@ -63,13 +63,17 @@ export function questionsOfSession(key: string): QuestionItem[] {
 export function billBySlug(slug: string): Bill | undefined {
   return bills.find((b) => b.slug === slug);
 }
+export function questionBySlug(slug: string): QuestionItem | undefined {
+  return questionItems.find((q) => q.slug === slug);
+}
 
 /** 答弁要旨の出典区分表示。録画字幕由来を正式会議録と混同しない。 */
 export const questionSourceLabel: Record<string, string> = {
-  council_newsletter: "議会だより掲載の要旨",
-  plenary_recording: "本会議録画の字幕由来（正式会議録ではありません）",
-  formal_minutes: "正式会議録",
-  unpublished: "通告項目のみ（答弁要旨は未収録）",
+  council_newsletter: "確定記録（議会だより掲載の要旨）",
+  plenary_recording:
+    "録画字幕由来（公式記録ではありません・誤変換の可能性あり）",
+  formal_minutes: "確定記録（正式会議録）",
+  unpublished: "答弁未公表（通告項目のみ）",
 };
 
 /** 案件概要の出典区分表示（未公表・推定のみ値を持つ）。 */

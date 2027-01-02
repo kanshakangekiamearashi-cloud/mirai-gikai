@@ -170,7 +170,7 @@ function contentMarkdown(
   if (b.vote_total != null) {
     lines.push(
       `- 賛否：賛成${b.vote_for}・反対${b.vote_against}・投票総数${b.vote_total}${b.opposing_factions ? `（${b.opposing_factions}）` : ""}`,
-      `- ※票数と投票総数は公式「議案等審議結果」PDFの会派別賛否記号と会派人数から算出した値で、公式に印字された票数ではありません。${(b.vote_note ?? "").replace(/^公式「議案等審議結果」PDFの会派別賛否記号と会派人数から算出。/, "")}`
+      `- ※票数と投票総数は公式の議員別賛否表を数えた計算値（算出値）で、公式に印字された票数ではありません。${(b.vote_note ?? "").replace(/^議員別賛否表を数えた計算値（算出値）[^。]*。/, "")}`
     );
   } else if (b.is_report) {
     lines.push("- 報告案件のため、表決の賛否は公表されていません。");

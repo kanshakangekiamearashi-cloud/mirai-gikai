@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { billFields, bills, sessions } from "@/lib/data/kure";
+import { billFields, bills, questionItems, sessions } from "@/lib/data/kure";
 import { env } from "@/lib/env";
 import { routes } from "@/lib/routes";
 
@@ -21,6 +21,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${baseUrl}${routes.questions()}`, priority: 0.8 },
+    ...questionItems.map((q) => ({
+      url: `${baseUrl}${routes.questionDetail(q.slug)}`,
+      priority: 0.7,
+    })),
     { url: `${baseUrl}${routes.members()}`, priority: 0.7 },
     { url: `${baseUrl}${routes.committees()}`, priority: 0.7 },
     { url: `${baseUrl}${routes.sources()}`, priority: 0.6 },

@@ -123,8 +123,11 @@ export function KureChat() {
           </p>
         )}
       </div>
+      <p className="border-t px-5 pt-3 text-sm font-bold leading-[1.7]">
+        個人情報を入れないでください。
+      </p>
       <form
-        className="flex gap-2 border-t px-5 py-3"
+        className="flex gap-2 px-5 py-3"
         onSubmit={(e) => {
           e.preventDefault();
           send(input);

@@ -204,7 +204,7 @@ export function buildBillFocus(bill: Bill): string {
   const hard = bill.detail_hard;
   const vote =
     bill.vote_for != null
-      ? `賛成${bill.vote_for}・反対${bill.vote_against}・投票総数${bill.vote_total}（公式「議案等審議結果」PDFの会派別賛否記号と会派人数からの算出値。公式に印字された票数ではない）`
+      ? `賛成${bill.vote_for}・反対${bill.vote_against}・投票総数${bill.vote_total}（公式の議員別賛否表を数えた計算値（算出値）。公式に印字された票数ではない）`
       : "表決なし";
   const lines = [
     `対象の議案は ${bill.bill_number}「${bill.name}」（${session?.name ?? bill.session}）。利用者はこの議案の詳細ページから質問している。質問がこの議案に関する限り、この議案を前提に答えること。別の案件・質問について聞かれた場合はそちらを優先すること。`,

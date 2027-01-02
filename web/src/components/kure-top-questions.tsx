@@ -43,9 +43,7 @@ export function KureTopQuestions() {
         {picked.map((q) => (
           <Link
             key={q.slug}
-            href={
-              `${routes.questions()}?session=${latest.key}#${q.slug}` as Route
-            }
+            href={routes.questionDetail(q.slug) as Route}
             prefetch={false}
             className="block rounded-2xl border bg-white p-5"
           >

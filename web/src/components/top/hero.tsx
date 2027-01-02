@@ -56,7 +56,7 @@ export function Hero() {
       <div className="absolute bottom-44 sm:bottom-28 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce-gentle">
         <div className="w-[1px] h-[34px] bg-black"></div>
         <p className="mt-2 font-lexend text-[10px] leading-[20px] text-black">
-          Scroll
+          下へ
         </p>
       </div>
     </div>

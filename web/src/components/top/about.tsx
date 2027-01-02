@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { siteConfig } from "@/config/site.config";
 import { LinkButton } from "./link-button";
 
@@ -9,13 +8,7 @@ export function About() {
         {/* ヘッダー */}
         <div className="flex flex-col gap-4">
           <h2>
-            <Image
-              src="/icons/about-typography.svg"
-              alt="About"
-              width={143}
-              height={36}
-              priority
-            />
+            <span className="text-3xl font-bold">このサイトについて</span>
           </h2>
           <p className="text-sm font-bold text-primary-accent">
             {siteConfig.siteName}とは

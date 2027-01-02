@@ -98,7 +98,7 @@ export default async function QuestionsPage({
       </h1>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
         令和8年3月・6月・9月・12月の4定例会で、全{questionItems.length}
-        項目を収録しています。答弁要旨には出典区分を付けています。3月・6月分は公式YouTube本会議録画の字幕由来で、正式会議録ではありません。9月分は正式会議録と議会だより第39号によります。12月分37項目は、議会だより第40号・会議録とも未公表のため、通告項目のみで答弁要旨は未収録です。
+        項目を収録しています。答弁要旨の出典区分は3つです。確定記録は正式会議録・議会だよりによるもの（9月46項目）。録画字幕由来は公式YouTube本会議録画の字幕によるもので、公式記録ではなく誤変換の可能性があります（3月・6月89項目）。答弁未公表は、議会だより第40号・会議録とも未公表のため通告項目のみのもの（12月37項目）です。
       </p>
       <p className="mt-3 max-w-2xl text-base leading-[1.75]">
         項目名は公式の通告項目名で、並びは質問者ごとの掲載順です。答弁者が示されていない項目は、出典資料で確認できていないものです。
@@ -145,6 +145,11 @@ export default async function QuestionsPage({
       <section className="mt-10">
         <h2 className="text-2xl font-bold">質問項目（{list.length}項目）</h2>
         <p className="mt-2 text-base leading-[1.75]">{current.basis}</p>
+        {current.key === "dec" ? (
+          <p className="mt-4 rounded-2xl border bg-white p-5 text-base font-bold leading-[1.75]">
+            12月定例会は答弁未公表です。議会だより第40号・会議録が出次第、答えを更新します。各項目の「答え」は短く表示しています。
+          </p>
+        ) : null}
         <KureQuestions items={cards} fieldOptions={fieldOptions} />
       </section>
     </Container>

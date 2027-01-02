@@ -232,7 +232,13 @@ export function KureQuestions({
                 （{q.questionerFaction}・{q.questionerConstituency}）
               </p>
               <h3 className="mt-2 break-words text-xl font-bold leading-[1.6]">
-                {q.officialItemName}
+                <Link
+                  href={routes.questionDetail(q.slug) as Route}
+                  prefetch={false}
+                  className="underline decoration-primary/30 underline-offset-4 hover:opacity-70"
+                >
+                  {q.officialItemName}
+                </Link>
               </h3>
               <p className="mt-3 break-words text-base leading-[1.75]">
                 <span className="font-bold">問い：</span>
@@ -242,9 +248,9 @@ export function KureQuestions({
                 <span className="font-bold">
                   答え{q.answerer ? `（${q.answerer}）` : ""}：
                 </span>
-                {q.answerSummary
-                  ? q.answerSummary
-                  : "答弁要旨は未公表です（通告項目のみ収録）。"}
+                {q.sourceCategory === "unpublished"
+                  ? "答弁未公表です（上の注記のとおり、公表され次第更新します）。"
+                  : q.answerSummary}
               </p>
               <KureQuestionRonten issuePoint={q.issuePoint} />
               {q.relatedBills.length > 0 ? (
