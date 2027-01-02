@@ -319,9 +319,6 @@ export function ChatWindow({
 
         {/* 入力エリア（固定下部） */}
         <div className="px-6 pb-4 pt-2">
-          <p className="pb-2 text-xs leading-[1.8] text-mirai-text-muted">
-            個人情報を入れないでください。氏名・住所・電話番号など、個人が特定できる内容は入力しないようお願いします。
-          </p>
           <PromptInput
             onSubmit={handleSubmit}
             className="flex items-end gap-2.5 py-2 pl-6 pr-4 bg-white rounded-[50px] border-mirai-gradient divide-y-0"
