@@ -30,7 +30,16 @@ describe("結果バッジ（decision_result の表示）", () => {
         (typeof bills)[number]
       >;
     expect(statusOf(byResult("不採択"))).toBe("rejected");
-    expect(statusOf(byResult("未公表"))).toBe("preparing");
+    // 9月決算認定20件は議会だより第39号で「認定」が確認できたため、
+    // 現在「未公表」の議案はない。変換ロジック自体は合成データで確認する。
+    expect(bills.some((b) => b.decision_result === "未公表")).toBe(false);
+    expect(
+      statusOf({
+        ...byResult("可決"),
+        decision_result: "未公表",
+      })
+    ).toBe("preparing");
+    expect(statusOf(byResult("認定"))).toBe("approved");
     expect(statusOf(byResult("報告終了"))).toBe("reported");
     expect(statusOf(byResult("可決"))).toBe("approved");
   });
