@@ -57,21 +57,21 @@ export function KureTopQuestions() {
             <h3 className="mt-2 break-words text-xl font-bold leading-[1.6]">
               {q.official_item_name}
             </h3>
-            {q.question_summary ? (
+            {q.question_short ? (
               <p className="mt-3 break-words text-base leading-[1.75]">
-                <span className="font-bold">質問：</span>
-                {q.question_summary}
+                <span className="font-bold">問い：</span>
+                {q.question_short}
               </p>
             ) : null}
             <p className="mt-3 break-words text-base leading-[1.75]">
               <span className="font-bold">
-                市の答え{q.answerer ? `（${q.answerer}）` : ""}：
+                答え{q.answerer ? `（${q.answerer}）` : ""}：
               </span>
-              {q.answer_summary
-                ? q.answer_summary
+              {q.answer_short
+                ? q.answer_short
                 : "答弁要旨は未公表です（通告項目のみ収録）。"}
             </p>
-            <KureQuestionRonten issuePoint={q.issue_point} />
+            <KureQuestionRonten issuePoint={q.issue_short ?? q.issue_point} />
             <p className="mt-4 text-sm leading-relaxed">
               出典区分：
               {questionSourceLabel[q.source_category] ?? q.source_category}

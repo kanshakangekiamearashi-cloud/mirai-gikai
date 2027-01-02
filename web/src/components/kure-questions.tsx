@@ -235,12 +235,12 @@ export function KureQuestions({
                 {q.officialItemName}
               </h3>
               <p className="mt-3 break-words text-base leading-[1.75]">
-                <span className="font-bold">質問：</span>
+                <span className="font-bold">問い：</span>
                 {q.questionSummary}
               </p>
               <p className="mt-3 break-words text-base leading-[1.75]">
                 <span className="font-bold">
-                  市の答え{q.answerer ? `（${q.answerer}）` : ""}：
+                  答え{q.answerer ? `（${q.answerer}）` : ""}：
                 </span>
                 {q.answerSummary
                   ? q.answerSummary
