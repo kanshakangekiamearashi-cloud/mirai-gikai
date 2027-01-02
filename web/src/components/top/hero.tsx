@@ -19,9 +19,7 @@ export function Hero() {
       <div className="absolute bottom-[30vh] left-0 right-0 py-4">
         <Container>
           <h1 className="ken-hero-title font-bold text-[19px] sm:text-xl md:text-2xl leading-[1.55]">
-            <span className="inline-block">
-              いま{siteConfig.councilName}で
-            </span>
+            <span className="inline-block">いま{siteConfig.councilName}で</span>
             <span className="inline-block">議論されていること</span>
             <br />
             <span className="inline-block">やさしい言葉で説明します</span>
@@ -55,7 +53,7 @@ export function Hero() {
         </a>
       </p>
       {/* スクロールインジケーター */}
-      <div className="absolute bottom-32 sm:bottom-28 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce-gentle">
+      <div className="absolute bottom-44 sm:bottom-28 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce-gentle">
         <div className="w-[1px] h-[34px] bg-black"></div>
         <p className="mt-2 font-lexend text-[10px] leading-[20px] text-black">
           Scroll
